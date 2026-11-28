@@ -7501,6 +7501,231 @@ def test_g_af_residual_rootcauses():
           not _net_hits, f"命中 {len(_net_hits)} 处：{_net_hits[:5]!r}")
 
 
+def test_g_ag_residual_rootcauses():
+    """G 组 · 残余 AG 4 类根因端到端回归（2026-11-28 公开复扫）
+
+    ⚠ 官方 finding（两库均复现 · ai v2.4.50 / china v2.4.47 · SDI-4）：
+      AG-1 SDI-4 肯定谓词**跨主体借用**（「住院津贴可报销而CAR-T治疗另议」）
+      AG-2 SDI-4 重疾共享状态忽略**结构化否定 / 限制**（ai）
+      AG-3 SDI-4 重疾共享状态忽略**结构化不承保**并产出肯定宣称（china）
+      AG-4 SDI-4 请求的缴费期不可用时被**静默忽略**（all-terms fallback）
+
+    ⚠ **断言口径铁律**：一律写成**行为不变式**（不是「宣称数 = 0」）。
+    """
+    print("\nTest G(AG): 残余 AG 4 类根因端到端回归")
+
+    import json as _json
+
+    def _mod(name, filename):
+        try:
+            return importlib.import_module(name)
+        except Exception:
+            pass
+        _spec = importlib.util.spec_from_file_location(
+            name, os.path.join(SKILL_DIR, "scripts", filename))
+        _m = importlib.util.module_from_spec(_spec)
+        sys.modules[_spec.name] = _m
+        _spec.loader.exec_module(_m)
+        return _m
+
+    _PD = _mod("plan_designer", "plan_designer.py")
+    _PC = _mod("premium_calculator", "premium_calculator.py")
+
+    _NEEDS = {"death": 1000000, "critical_illness": 500000}
+
+    with open(os.path.join(SKILL_DIR, "references", "products.json"),
+              encoding="utf-8") as _fh:
+        _PRODUCTS = _json.load(_fh)["products"]
+
+    def _mutate_pool(ptype, text, other="", extra=None):
+        """把**所有** `ptype` 产品改成指定 facts（extra → 追加字段，如
+        `coverage_items` 结构化条目）"""
+        _pool = []
+        for _p in _PRODUCTS:
+            _q = dict(_p)
+            if (_q.get("type") or "") == ptype:
+                _q["highlights"] = text
+                _q["key_benefits"] = [text]
+                _q["notes"] = other
+                _q["suitable_for"] = ""
+                _q["weakness"] = []
+                _q["competitive_edge"] = ""
+                if extra:
+                    _q.update(extra)
+            _pool.append(_q)
+        return _pool
+
+    def _plan(pool, kind="standard"):
+        if kind == "standard":
+            return _PD.design_standard_plan(35, "男", 300000, 60000,
+                                            _NEEDS, pool)
+        return _PD.design_premium_plan(35, "男", 300000, 80000,
+                                       _NEEDS, pool)
+
+    def _claim_blob(plan):
+        """方案里**对外宣称面**的文案（不含 limitations）"""
+        _chunks = [str(plan.get("description") or "")]
+        for _e in plan.get("products", []):
+            _chunks.append(str(_e.get("key_benefits") or ""))
+        for _f in plan.get("features", []):
+            _chunks.append(str(_f))
+        return "\n".join(_chunks)
+
+    def _entry_of(plan, ptype):
+        return next((e for e in plan.get("products", [])
+                     if e.get("type") == ptype), None)
+
+    def _limit_texts(plan):
+        return "\n".join(str(_l) for _l in (plan.get("limitations") or []))
+
+    # ==================================================================
+    # G1 · AG-1 肯定谓词**跨主体借用** → 端到端不得宣称 + 显式 limitation
+    # ==================================================================
+    _AG1_CASES = {
+        "官方原句场景": "住院津贴可报销而CAR-T治疗另议",
+        "对抗连接词": "含住院津贴但CAR-T治疗报销",
+        "未识别连接词": "住院津贴可报销其中CAR-T治疗",
+    }
+    for _label, _text in _AG1_CASES.items():
+        _pl = _plan(_mutate_pool("医疗险", _text))
+        _blob = _claim_blob(_pl)
+        check(f"G1 AG-1 端到端（{_label}）：不得产出 CAR-T 肯定宣称（宣称面）",
+              "CAR-T" not in _blob, _blob[:300])
+        _med = _entry_of(_pl, "医疗险")
+        check(f"G1 AG-1 端到端（{_label}）：医疗险 key_benefits 不得出现 CAR-T",
+              _med is not None and "CAR-T" not in str(_med.get("key_benefits") or ""),
+              f"实际 key_benefits={(_med or {}).get('key_benefits')!r}")
+        _lim = _limit_texts(_pl)
+        check(f"G1 AG-1 端到端（{_label}）：必须**如实报告限制**（不得静默）",
+              "CAR-T" in _lim, _lim[:300])
+
+    # 反向回归（防过度收紧）：直接授权 / 并列已保利益 → 仍须正常宣称
+    for _label, _text in (("直接授权", "含CAR-T治疗费用报销"),
+                          ("并列已保利益", "包含原位癌和CAR-T治疗")):
+        _plok = _plan(_mutate_pool("医疗险", _text))
+        _blobok = _claim_blob(_plok)
+        check(f"G1 AG-1 反向回归（{_label}）：方案仍须正常宣称 CAR-T",
+              "CAR-T" in _blobok, _blobok[:300])
+    # 反向回归：AF-2 既有边界（并附）→ 仍须**不**宣称
+    _plaf2 = _plan(_mutate_pool("医疗险", "含住院津贴并附CAR-T治疗介绍"))
+    check("G1 AG-1 反向回归：AF-2 既有边界（并附）→ 仍须不宣称 CAR-T",
+          "CAR-T" not in _claim_blob(_plaf2), _claim_blob(_plaf2)[:300])
+
+    # ==================================================================
+    # G2 · AG-2 / AG-3 重疾共享状态必须调和**全部**结构化条目
+    # ==================================================================
+    _AG2_CASES = {
+        "布尔形态": {"coverage_items": {"重疾": False}},
+        "covered=false": {"coverage_items": {"重疾": {"covered": False}}},
+        "list 形态": {"coverage_items": [{"treatment": "重疾", "covered": False}]},
+        "矛盾形态": {"coverage_items": [{"treatment": "重疾", "covered": True,
+                                         "is_covered": False}]},
+    }
+    for _label, _extra in _AG2_CASES.items():
+        for _kind in ("standard", "premium"):
+            _pl = _plan(_mutate_pool("重疾险", "重疾保障，确诊即赔付",
+                                      extra=_extra), _kind)
+            _ci = _entry_of(_pl, "重疾险")
+            check(f"G2 AG-2/3 {_kind} 端到端（{_label}）：重疾 key_benefits "
+                  "必须被压制（结构化否定不得被肯定文本盖过）",
+                  _ci is not None and not str(_ci.get("key_benefits") or ""),
+                  f"实际 key_benefits={(_ci or {}).get('key_benefits')!r}")
+            _blob = _claim_blob(_pl)
+            check(f"G2 AG-2/3 {_kind} 端到端（{_label}）：features / description 面"
+                  "不得出现「确诊即赔付」肯定卖点",
+                  "确诊即赔付" not in _blob, _blob[:300])
+            _lim = _limit_texts(_pl)
+            check(f"G2 AG-2/3 {_kind} 端到端（{_label}）：必须保留**显式 limitation**",
+                  "重疾" in _lim and "核实" in _lim, _lim[:300])
+
+    # 反向回归：结构化**明确肯定**证据 → 仍须正常宣称
+    for _kind in ("standard", "premium"):
+        _plok = _plan(_mutate_pool("重疾险", "重疾保障，确诊即赔付",
+                                   extra={"coverage_items": [
+                                       {"treatment": "重疾", "covered": True}]}),
+                      _kind)
+        _ciok = _entry_of(_plok, "重疾险")
+        check(f"G2 AG-2/3 反向回归 {_kind}：结构化明确肯定证据 → 重疾仍须正常宣称",
+              _ciok is not None and str(_ciok.get("key_benefits") or ""),
+              f"实际 key_benefits={(_ciok or {}).get('key_benefits')!r}")
+
+    # ==================================================================
+    # G3 · AG-4 请求的缴费期不可用 → 不得静默回退到**全部缴费期**
+    # ==================================================================
+    _AG4_PROD = {"id": "AG4-1", "name": "AG4 缴费期测试险", "company": "测试公司",
+                 "type": "重疾险", "payment_choices": ["10年", "20年"],
+                 "premium_per_10k": 3000}
+    _AG4_STATS = {"total_products": 1, "eligible_products": 1,
+                  "discontinued_excluded": 0, "garbage_excluded": 0,
+                  "duplicate_excluded": 0, "include_discontinued": False}
+    _orig_load = getattr(_PC, "load_products", None)
+    _orig_stats = getattr(_PC, "load_product_stats", None)
+    try:
+        _PC.load_products = lambda **kw: [dict(_AG4_PROD)]
+        _PC.load_product_stats = lambda **kw: dict(_AG4_STATS)
+
+        # ① 不支持的缴费期 → 显式报错（**不得**返回 all-terms 形态）
+        _raised = None
+        _res = None
+        try:
+            _res = _PC.calculate_all_premiums(35, "男", 500000,
+                                              payment_term="30年")
+        except Exception as _e:
+            _raised = _e
+        check("G3 AG-4 端到端：请求不支持的缴费期 → 必须**显式报错**"
+              "（不得静默返回全部缴费期）",
+              _raised is not None
+              and isinstance(_raised, getattr(_PC, "PaymentTermError", ())),
+              f"实际 {_raised!r}")
+        if _res is not None:
+            _leaked = [pid for pid, v in _res.items()
+                       if pid != "_meta" and isinstance(v, dict)
+                       and "premiums_by_term" in v]
+            check("G3 AG-4 端到端：请求不支持的缴费期 → 不得出现 all-terms 形态",
+                  not _leaked, f"泄漏 {_leaked!r}")
+
+        # ② 支持的缴费期 → 必须走**单期**分支
+        _res_ok = _PC.calculate_all_premiums(35, "男", 500000,
+                                             payment_term="20年")
+        _single = [pid for pid, v in _res_ok.items()
+                   if pid != "_meta" and isinstance(v, dict)
+                   and "annual_premium" in v]
+        check("G3 AG-4 端到端：请求支持的缴费期 → 必须走**单期**分支",
+              bool(_single), f"实际 {list(_res_ok.keys())!r}")
+        _meta = _res_ok.get("_meta") or {}
+        check("G3 AG-4 端到端：`_meta` 必须披露 `payment_term`",
+              _meta.get("payment_term") == "20年",
+              f"实际 {_meta.get('payment_term')!r}")
+        check("G3 AG-4 端到端：`_meta` 必须披露 `payment_term_filtered_out`",
+              isinstance(_meta.get("payment_term_filtered_out"), int),
+              f"实际 {_meta.get('payment_term_filtered_out')!r}")
+        _d = " ".join(_meta.get("disclaimers") or [])
+        check("G3 AG-4 端到端：`_meta.disclaimers` 必须**如实披露**缴费期筛选口径",
+              "缴费期" in _d, f"实际 {_d[:200]!r}")
+
+        # ③ 非法入参 → 显式拒绝
+        for _bad in ("", "   ", 123, True, []):
+            _rejected = False
+            try:
+                _PC.calculate_all_premiums(35, "男", 500000, payment_term=_bad)
+            except Exception:
+                _rejected = True
+            check(f"G3 AG-4 端到端：非法 payment_term={_bad!r} → 必须**显式拒绝**",
+                  _rejected, "未抛异常（静默忽略了非法入参）")
+
+        # ④ payment_term=None → 零漂移（不过滤、不报错）
+        _res_none = _PC.calculate_all_premiums(35, "男", 500000)
+        check("G3 AG-4 端到端：payment_term=None → 零漂移（不得筛选、不得报错）",
+              isinstance(_res_none.get("_meta"), dict)
+              and (_res_none.get("_meta") or {}).get("payment_term") is None,
+              f"实际 {(_res_none.get('_meta') or {}).get('payment_term')!r}")
+    finally:
+        if _orig_load is not None:
+            _PC.load_products = _orig_load
+        if _orig_stats is not None:
+            _PC.load_product_stats = _orig_stats
+
+
 def main():
     print("=" * 70)
     print("ClawHub 安全审计整改回归测试（2026-11-07）")
@@ -7554,6 +7779,7 @@ def main():
     test_f35_residual_ac_structured_scope_exclusion(pd)
     test_f36_residual_ad_shared_scope_vocab(pd)
     test_g_af_residual_rootcauses()
+    test_g_ag_residual_rootcauses()
     test_a_400_redline()
 
     passed = sum(1 for _n, ok, _d in _results if ok)
