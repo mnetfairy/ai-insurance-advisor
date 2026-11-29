@@ -38,6 +38,47 @@ import importlib.util
 import json
 import os
 import re
+
+
+# ==================================================================
+# 【AE1 脆化修复】AST 精确取函数体
+# ------------------------------------------------------------------
+# 旧实现用脆弱正则 `(?P<body>(?:[ \t].*\n|\n)*)` 取函数体：只吃缩进行与空行。
+# AE1 瘦身把函数体内注释压成顶格注释 → 正则遇首条顶格行即截断 → body 变空。
+# 空 body 会让**否定型**源码断言恒真（假通过），把**肯定型**断言打红（假失败）。
+# 改用 AST 精确取源码段，语义等价且不再受注释缩进影响。
+# ==================================================================
+def _ast_fn_src(src, name):
+    """按函数名精确取 (sig, body)。
+
+    sig  —— def 行的参数列表文本（与旧正则 `(?P<sig>.*?)` 等价）
+    body —— 函数完整源码段（def 行 + 函数体，含 docstring 原文）
+    找不到返回 (None, None)。
+    """
+    try:
+        import ast as _ast
+        tree = _ast.parse(src)
+    except Exception:
+        return None, None
+    for _node in _ast.walk(tree):
+        if isinstance(_node, (_ast.FunctionDef, _ast.AsyncFunctionDef)) and _node.name == name:
+            _seg = _ast.get_source_segment(src, _node)
+            if _seg is None:
+                return None, None
+            # 签名：优先用 AST 取 args 源码段（多行签名也准确）；
+            # 退化时再从 def 行用正则取参数列表。
+            try:
+                _sig = _ast.get_source_segment(src, _node.args)
+            except Exception:
+                _sig = None
+            if not _sig:
+                _first = _seg.split("\n", 1)[0]
+                _m = re.match(r"(?:async\s+)?def\s+[A-Za-z_]\w*\s*\((?P<sig>.*?)\)\s*(?:->[^:]*)?\s*:",
+                              _first, re.DOTALL)
+                _sig = _m.group("sig") if _m else ""
+            return _sig, _seg
+    return None, None
+
 import sys
 
 SCRIPT_DIR = os.path.dirname(os.path.abspath(__file__))
@@ -1681,13 +1722,10 @@ def test_f13_treatment_negation_context(pd):
     # ② 源码级断言：不得再出现无条件 `kw in blob` 直接判定
     # ------------------------------------------------------------------
     src = open(os.path.join(SCRIPT_DIR, "plan_designer.py"), encoding="utf-8").read()
-    fn_m = re.search(
-        r"^def _medical_treatment_claims\(product\):\n(?P<body>(?:[ \t].*\n|\n)*)",
-        src, re.MULTILINE)
-    if fn_m is None:
+    _fn_sig, body = _ast_fn_src(src, "_medical_treatment_claims")
+    if body is None:
         check("F13.4 源码级：定位到 _medical_treatment_claims 函数体", False)
         return False
-    body = fn_m.group("body")
     ok_src = not re.search(r"\bkw\s+in\s+blob\b", body)
     check("F13.4 源码级：_medical_treatment_claims 函数体内不得出现无条件 `kw in blob` 判定",
           ok_src, "命中无条件子串判定" if not ok_src else "")
@@ -1695,10 +1733,9 @@ def test_f13_treatment_negation_context(pd):
           "_keyword_is_negated" in body)
 
     # 事实源口径不得被改动（只对**实际代码**断言，不看 docstring）
-    fact_m = re.search(
-        r"^def _medical_fact_text\(product\):\n(?P<body>(?:[ \t].*\n|\n)*)",
-        src, re.MULTILINE)
-    fact_body = fact_m.group("body") if fact_m else ""
+    _fact_sig, fact_body = _ast_fn_src(src, "_medical_fact_text")
+    if fact_body is None:
+        fact_body = ""
     fact_code = re.sub(r'"""[\s\S]*?"""', "", fact_body, count=1)
     check("F13.6 事实源口径未变：_medical_fact_text 仍只用 key_benefits + highlights",
           ("key_benefits" in fact_code) and ("highlights" in fact_code)
@@ -1787,26 +1824,19 @@ def test_f14_treatment_negation_scope(pd):
     # ==================================================================
     src = open(os.path.join(SCRIPT_DIR, "plan_designer.py"), encoding="utf-8").read()
 
-    aff_m = re.search(
-        r"^def _has_affirmative\((?P<sig>.*?)\):\n(?P<body>(?:[ \t].*\n|\n)*)",
-        src, re.MULTILINE)
-    if aff_m is None:
+    sig, aff_body = _ast_fn_src(src, "_has_affirmative")
+    if aff_body is None:
         check("F14.2 源码级：定位到 _has_affirmative 函数", False)
     else:
-        sig = aff_m.group("sig")
         check("F14.2 源码级：_has_affirmative 签名含 excluded 参数（作用域排除）",
               "excluded" in sig, f"实际签名 ({sig.strip()})")
-        aff_body = aff_m.group("body")
         check("F14.3 源码级：_has_affirmative 函数体使用了 excluded",
               "excluded" in aff_body)
 
-    claims_m = re.search(
-        r"^def _medical_treatment_claims\(product\):\n(?P<body>(?:[ \t].*\n|\n)*)",
-        src, re.MULTILINE)
-    if claims_m is None:
+    _claims_sig, claims_body = _ast_fn_src(src, "_medical_treatment_claims")
+    if claims_body is None:
         check("F14.4 源码级：定位到 _medical_treatment_claims 函数体", False)
     else:
-        claims_body = claims_m.group("body")
         check("F14.4 源码级：_medical_treatment_claims 走 _negation_scope_map 作用域判定",
               "_negation_scope_map" in claims_body)
         check("F14.5 源码级：_negation_scope_map 函数已定义",
@@ -1987,34 +2017,27 @@ def test_f15_whitespace_negation_scope(pd):
         check("F15.4 源码级：_CLAUSE_BREAKS 不得包含制表符",
               "\\t" not in body, f"实际 {body!r}")
 
-    sb_m = re.search(
-        r"^def _scope_bounds\((?P<sig>.*?)\):\n(?P<body>(?:[ \t].*\n|\n)*)",
-        src, re.MULTILINE)
-    if sb_m is None:
+    sb_sig, sb_body = _ast_fn_src(src, "_scope_bounds")
+    if sb_body is None:
         check("F15.5 源码级：定位到 _scope_bounds 函数", False)
     else:
         check("F15.5 源码级：_scope_bounds 签名含 owner 参数（字段边界必须保留）",
-              "owner" in sb_m.group("sig"), f"实际签名 ({sb_m.group('sig').strip()})")
+              "owner" in sb_sig, f"实际签名 ({sb_sig.strip()})")
 
     check("F15.5 源码级：_is_scope_boundary 已定义（空白不是边界、字段边界是边界）",
           "def _is_scope_boundary(" in src)
 
-    nc_m = re.search(
-        r"^def _negation_context\((?P<sig>.*?)\):\n(?P<body>(?:[ \t].*\n|\n)*)",
-        src, re.MULTILINE)
-    if nc_m is None:
+    nc_sig, nc_body = _ast_fn_src(src, "_negation_context")
+    if nc_body is None:
         check("F15.6 源码级：定位到 _negation_context 函数", False)
     else:
         check("F15.6 源码级：_negation_context 签名含 owner 参数",
-              "owner" in nc_m.group("sig"), f"实际签名 ({nc_m.group('sig').strip()})")
+              "owner" in nc_sig, f"实际签名 ({nc_sig.strip()})")
 
-    claims_m = re.search(
-        r"^def _medical_treatment_claims\(product\):\n(?P<body>(?:[ \t].*\n|\n)*)",
-        src, re.MULTILINE)
-    if claims_m is None:
+    _claims_sig2, claims_body = _ast_fn_src(src, "_medical_treatment_claims")
+    if claims_body is None:
         check("F15.6 源码级：定位到 _medical_treatment_claims 函数体", False)
     else:
-        claims_body = claims_m.group("body")
         check("F15.6 源码级：_medical_treatment_claims 把 owner 传给 _negation_context",
               "_negation_context(blob, owner)" in claims_body)
 
