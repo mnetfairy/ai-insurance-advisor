@@ -84,24 +84,36 @@ def test_disclaimers_mention_exclusion():
 
 
 def test_premium_formula_unchanged():
-    """在售产品保费公式未变（与历史基线口径一致）"""
+    """在售产品保费公式未变（与历史基线口径一致）
+
+    ⚠ 2026-11-30 · SDI-4 第 10 轮（官方 P2/P3）：默认路径（`payment_term=None`）
+      改为**只算已验证的真实缴费期**（不再只算硬编造的「年交」）
+      ⇒ 本断言改为**逐缴费期**比对：
+        `premiums_by_term[t] == calculate_premium(p, age, gender, amount, t)`
+      （**保持原意**：保费公式未变；不是把断言删掉 / 放宽）。
+    """
     print("\nTest 4: 在售产品保费公式未变")
     res = premium_calculator.calculate_all_premiums(35, "男", 500000)
     product_ids = [k for k in res if k != "_meta"]
     ok = True
+    checked_terms = 0
     for pid in product_ids[:50]:
         p = _lookup(pid)
-        expected = premium_calculator.calculate_premium(p, 35, "男", 500000)
-        actual = res[pid].get("annual_premium")
-        if actual is None:
-            actual = (res[pid].get("premiums_by_term") or {}).get("20年")
-        if actual is None:
-            continue
-        if abs(round(expected, 2) - actual) > 0.01:
-            ok = False
-            print(f"    mismatch {pid}: expected={expected} actual={actual}")
+        by_term = res[pid].get("premiums_by_term") or {}
+        for term, actual in by_term.items():
+            expected = premium_calculator.calculate_premium(
+                p, 35, "男", 500000, term)
+            if expected is None:
+                continue
+            checked_terms += 1
+            if abs(round(expected, 2) - actual) > 0.01:
+                ok = False
+                print(f"    mismatch {pid}[{term}]: expected={expected} actual={actual}")
+                break
+        if not ok:
             break
-    check("在售产品保费 = calculate_premium() 直算值（前 50 款）", ok)
+    check(f"在售产品保费 = calculate_premium() 逐缴费期直算值"
+          f"（前 50 款 · 实比对 {checked_terms} 项）", ok)
     return ok
 
 

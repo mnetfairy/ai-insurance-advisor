@@ -31,10 +31,10 @@
       "policy": "优先位为业务决策，保留不变；联系方式展示策略按各 skill 现状（见 SKILL.md 权限声明）。",
       "updated_at": "2026-10-26"
     },
-    "version": "2.4.54",
-    "updated_at": "2026-11-28T16:02:57.867558+00:00",
+    "version": "2.4.55",
+    "updated_at": "2026-11-29T16:03:28.034744+00:00",
     "description": "保险产品库整理版，保留在售及有效产品",
-    "total_products": 2594,
+    "total_products": 2597,
     "active_products": 516,
     "dedup_applied": true,
     "verified_count": 50,
@@ -67,7 +67,7 @@
     "new_2025_products_added": 12,
     "enriched_products": 239,
     "cleanup_round2": "removed 8 additional garbage entries",
-    "daily_updated_at": "2026-11-29",
+    "daily_updated_at": "2026-11-30",
     "total_active": 516,
     "total_inactive": 2049,
     "last_updated": "2026-04-18",
@@ -86,8 +86,8 @@
       "定期寿险": 35,
       "终身寿险": 40
     },
-    "active_count": 554,
-    "lastUpdated": "2026-11-28T16:02:57.789453+00:00",
+    "active_count": 557,
+    "lastUpdated": "2026-11-29T16:03:27.955272+00:00",
     "policy_validity_check_at": "2026-07-12T17:15:47.479462+00:00",
     "policy_validity_check_summary": {
       "targets_total": 105,
@@ -100,8 +100,8 @@
       "needs_review": 0,
       "errors": 0
     },
-    "last_refreshed_at": "2026-11-28T16:11:34.028996+00:00",
-    "refresh_count": 173,
+    "last_refreshed_at": "2026-11-29T16:44:09.855839+00:00",
+    "refresh_count": 174,
     "duplicates": [
       {
         "dup_index": 205,
@@ -181835,7 +181835,9 @@
           "validity_status": "MODIFIED"
         },
         "synced_at": "2026-11-05T17:40:10.606314+00:00"
-      }
+      },
+      "source_url": "https://ex.chinadaily.com.cn/exchange/partners/82/rss/channel/cn/columns/sz8srm/stories/WS67498793a310b59111da64cc.html",
+      "last_source": "discovery_channel"
     },
     {
       "name": "小红花2025",
@@ -186054,7 +186056,7 @@
       "type": "医疗险",
       "company": "人保养老保险",
       "source": "discovery_channel",
-      "source_url": "https://zhuanlan.zhihu.com/p/689526156",
+      "source_url": "https://m.huize.com/study/detail-535667.html",
       "needs_human_review": false,
       "is_active": true,
       "addedAt": "2026-11-02T17:32:03.637757+00:00",
@@ -187285,6 +187287,36 @@
       "needs_human_review": true,
       "is_active": true,
       "addedAt": "2026-11-28T16:02:57.691164+00:00"
+    },
+    {
+      "name": "恒大万年禧两全险",
+      "type": "寿险",
+      "company": "恒大人寿",
+      "source": "discovery_channel",
+      "source_url": "https://zhuanlan.zhihu.com/p/581148428",
+      "needs_human_review": false,
+      "is_active": true,
+      "addedAt": "2026-11-29T16:03:27.859031+00:00"
+    },
+    {
+      "name": "微医保少儿长期重疾险",
+      "type": "重疾险",
+      "company": "人保养老保险",
+      "source": "discovery_channel",
+      "source_url": "https://www.xiaoyusan.com/shk/wkpage/bxzs/300015410?type=11",
+      "needs_human_review": true,
+      "is_active": true,
+      "addedAt": "2026-11-29T16:03:27.859036+00:00"
+    },
+    {
+      "name": "长相安3号免健告医疗险",
+      "type": "医疗险",
+      "company": "人保养老保险",
+      "source": "discovery_channel",
+      "source_url": "https://m.huize.com/study/detail-535667.html",
+      "needs_human_review": true,
+      "is_active": true,
+      "addedAt": "2026-11-29T16:03:27.859039+00:00"
     }
   ]
 }
