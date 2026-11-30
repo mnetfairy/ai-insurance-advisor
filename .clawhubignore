@@ -64,3 +64,6 @@ references/backups/**
 **/*.backup
 **/*.backup_*
 .DS_Store
+
+# phase4 备份（原写在 references/ 根目录 → 被夜间发版 git add -A 扫进仓并随包上线）
+*.phase4_backup_*
