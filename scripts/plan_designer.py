@@ -161,6 +161,27 @@ def _has_long_term_renewal(product):
     return unit == "long_term"
 
 
+# ⚠ 官方 SDI-4 残余 AF-S4（2026-12-01 公开复扫 · ai v2.4.57 · Excessive Agency ·
+#   LOW · confidence 0.99）finding 原文：
+#     "L193 explicitly says that when no product meets the guaranteed-renewal
+#      requirement, the function reports the limitation and does not substitute
+#      an arbitrary product. These lines nevertheless return a fallback,
+#      ultimately selecting from all medical candidates when none guarantees
+#      renewal; the standard-plan builder then adds that product."
+#   remediation 原文：
+#     "Return no selected product when the minimum renewal requirement cannot
+#      be met, and propagate the unmet requirement to the plan. If disclosed
+#      fallback selection is intentional, revise the contradictory documentation
+#      and make the downgrade an explicit selection policy."
+#
+# ⇒ 本库采用**「披露式降级」**策略（**显式选品策略**，非静默替换）：
+#   · 要求未达成 → `requirement_met=False` + `selection_policy` **显式标注**
+#     → **不得**再声称满足「保证续保 N 年」；
+#   · 降级后的产品由 `fallback_product` **点名**披露；
+#   · 该 limitation 由调用方写入 `plan["limitations"]` → **要求即被传播**。
+_MEDICAL_RENEWAL_DOWNGRADE_POLICY = "disclosed_best_effort_fallback"
+
+
 def select_medical_product(products, min_guaranteed_years=None, prefer=None):
     """按真实续保字段选医疗险。
 
@@ -190,7 +211,10 @@ def select_medical_product(products, min_guaranteed_years=None, prefer=None):
             chosen = prefer(qualified) if prefer else qualified[0]
             return chosen, None
 
-        # 无合格产品 → 如实报告限制，**不**替换为任意产品
+        # 无合格产品 → **披露式降级**（官方 SDI-4 残余 AF-S4 · 显式选品策略）
+        #   · 要求未达成 → `requirement_met=False` + `selection_policy` 显式标注
+        #   · 降级产品由 `fallback_product` **点名**披露
+        #   · 该 limitation 由调用方写入 `plan["limitations"]` → **要求即被传播**
         guaranteed_any = [p for p in candidates if _is_guaranteed_renewable(p)]
         if guaranteed_any:
             best_years = max(
@@ -219,6 +243,9 @@ def select_medical_product(products, min_guaranteed_years=None, prefer=None):
         ] or candidates
         fallback = prefer(fallback_pool) if prefer else fallback_pool[0]
         limitation["fallback_product"] = fallback.get("name")
+        # ⚠ 官方 SDI-4 残余 AF-S4：**显式**标注降级（要求**未**达成）
+        limitation["requirement_met"] = False
+        limitation["selection_policy"] = _MEDICAL_RENEWAL_DOWNGRADE_POLICY
         return fallback, limitation
 
     # 无年限要求：优先带保证续保的
@@ -1634,16 +1661,40 @@ def _structured_entry_declares_unresolved(entry):
     """
     if not isinstance(entry, dict):
         return False
-    if _structured_entry_resolves_exclusion(entry):
-        return False                   # 显式声明**已**裁决 → 不阻断
+    # ⚠⚠ 官方 SDI-4 残余 AC-S3（2026-12-01 公开复扫 · china v2.4.54 ·
+    #   Excessive Agency · MEDIUM · confidence 0.99）finding 原文：
+    #     "_structured_entry_declares_unresolved() returns False as soon as any
+    #      recognized resolution flag is True, ignoring other recognized flags
+    #      that explicitly indicate an unresolved conflict or contain malformed
+    #      values. Consequently, a coverage entry with covered=True,
+    #      exclusion_resolved=True, and conflict_resolved=False can pass
+    #      _structured_authority_resolves() and authorize a disputed treatment
+    #      claim in the mixed-negation path."
+    #   remediation 原文：
+    #     "Evaluate all recognized resolution flags together rather than
+    #      allowing any True value to short-circuit validation. If any present
+    #      flag is not the boolean True, classify the resolution state as
+    #      unresolved or contradictory, block the coverage claim, and propagate
+    #      an explicit verification limitation into the final plan."
+    #
+    # ⇒ **全部已识别的裁决标志一起判定**（**不再**让任一 True 短路）：
+    #   · 逐个收集**已识别**的裁决标志（`_STRUCTURED_RESOLUTION_KEYS`）
+    #   · 任一标志**不是**布尔 True → 判定为**未裁决 / 自相矛盾** → **阻断**
+    #   · 全部为布尔 True → 显式已裁决 → 不阻断
+    #   · 一个都没有 → 维持既有口径（结构化 `covered=True` 本身即权威裁决，
+    #     **不得**因此过度收紧）
+    present = []
     for key, val in entry.items():
         if not isinstance(key, str):
             continue
         if key.strip().lower() not in _STRUCTURED_RESOLUTION_KEYS:
             continue
-        # 声明了裁决信号但值**不是**布尔 True → 未裁决 / 畸形 → 阻断
-        return True
-    return False
+        present.append(val)
+    if not present:
+        return False                   # 无裁决信号 → 维持既有口径
+    if all(val is True for val in present) and _structured_entry_resolves_exclusion(entry):
+        return False                   # 全部显式声明**已**裁决 → 不阻断
+    return True                        # 任一标志未裁决 / 畸形 / 冲突 → 阻断
 
 
 def _structured_authority_resolves(product, keyword):
@@ -1805,8 +1856,16 @@ def _product_coverage_text_leaves(product):
 
     if isinstance(product, dict):
         for key, value in product.items():
-            if (isinstance(key, str)
-                    and key.strip().lower() in _CRX_CI_IDENTITY_FIELDS):
+            if not isinstance(key, str):
+                continue
+            norm = key.strip().lower()
+            # ⚠ **白名单**：只认承保语义字段（官方 SDI-4 残余 AF-S3 remediation）
+            #   → notes / suitable_for / competitive_edge / tags / weakness /
+            #     sales_tip / **未知字段** 一律**不得**进入肯定证据通道。
+            if norm not in _CRX_CI_COVERAGE_FIELDS:
+                continue
+            # 双重保险：身份 / 元数据字段**永不**作数
+            if norm in _CRX_CI_IDENTITY_FIELDS:
                 continue
             walk(value)
     return out
@@ -3760,6 +3819,57 @@ _CRX_CI_IDENTITY_FIELDS = (
     "channel", "sales_area",
 )
 
+# ⚠⚠ 官方 SDI-4 残余 AF-S3（2026-12-01 公开复扫 · ai v2.4.57 · china v2.4.54 ·
+#   Excessive Agency · MEDIUM · confidence 0.98）finding 原文：
+#     "_product_coverage_text_leaves excludes a metadata blacklist rather than
+#      restricting evidence to verified coverage fields, so marketing notes and
+#      arbitrary fields can reach _crx_ci_clause_is_affirmative."
+#   remediation 原文：
+#     "Use an explicit allowlist of authoritative coverage fields and validate
+#      their schemas. Require an affirmative statement bound to the
+#      critical-illness coverage subject, rejecting informational and marketing
+#      mentions. Add regression tests proving that notes, suitable_for,
+#      competitive_edge, and unknown fields cannot independently authorize
+#      claims, and emit an unverified limitation when authoritative evidence is
+#      absent."
+#
+# ⇒ **白名单**（**单一事实源**）：肯定证据**只**取自下列**承保语义**字段。
+#   元数据 / 营销 / 说明类字段（notes / suitable_for / competitive_edge /
+#   tags / weakness / sales_tip / …）**一律不得**独立授权肯定宣称。
+_CRX_CI_COVERAGE_FIELDS = (
+    "highlights",
+    "key_benefits",
+    "coverage_description",
+    "coverage_items",
+    "covered_treatments",
+    "treatment_coverage",
+    "treatment_responsibilities",
+)
+
+# ⚠ **不变式**：承保语义白名单与身份 / 元数据黑名单**不得**有交集
+#   （否则「name」这类身份字段可能重新进入肯定证据通道）。
+assert not (set(_CRX_CI_COVERAGE_FIELDS) & set(_CRX_CI_IDENTITY_FIELDS))
+
+# ⚠ 官方 SDI-4 残余 AF-S3：**绑定到重疾承保主体**的**承保谓词**
+#   （与 `_CRX_CI_COVERAGE_NOUNS` 是**两个不同概念**：
+#    `_CRX_CI_COVERAGE_NOUNS` = 存疑子句判定用；这里是**肯定证据**绑定用）
+_CRX_CI_BOUND_COVERAGE_TERMS = (
+    "保障", "责任", "保险金", "给付", "赔付", "赔", "医疗",
+    "关爱金", "津贴", "覆盖", "保额",
+)
+
+# ⚠ 重疾**疾病数量**（「120种重疾」「28种核心重疾」「120类重疾」）
+_CRX_CI_QUANTITY_PATTERN = re.compile(r"\d+\s*(?:种|类|款|项)")
+
+# ⚠ 修饰语间隔上限：承保谓词与重疾类词之间最多隔 2 个字
+#   （「重疾住院医疗」「重疾额外关爱金」「重疾多次赔付」✓ · 间隔 3+ ✗）
+_CRX_CI_BIND_GAP = 2
+# ⚠ 重疾**疾病数量**与重疾类词之间最多隔 4 个字
+#   （「120种重疾」「28种核心重疾」✓）
+_CRX_CI_QTY_GAP = 4
+# ⚠ 最长承保谓词长度（「保险金」「关爱金」= 3）
+_CRX_CI_MAX_TERM_LEN = max(len(t) for t in _CRX_CI_BOUND_COVERAGE_TERMS)
+
 # ⚠ 重疾**保障责任**名词（把「重疾」类词与**承保责任**绑定 · AF-3 记录级调和）
 #   ⚠ **不含**「保险 / 险」——否则「XX重疾险可能不保证续保」这类**续保**表述
 #     会被误判成「重疾保障责任存疑」→ **过度收紧**（官方任务书 §③.C.3）。
@@ -4494,6 +4604,39 @@ def _crx_record_mild_excluded(product):
 #   ⚠ 判定**子句级**（一句话里既有肯定又有否定时，否定子句不提供肯定证据）。
 
 
+def _crx_ci_clause_binds_coverage_subject(clause):
+    """该子句是否把**重疾类词**绑定到**承保谓词**或**重疾疾病数量** → bool
+
+    ⚠ 官方 SDI-4 残余 AF-S3（见 `_CRX_CI_BOUND_COVERAGE_TERMS` 注释）——
+      肯定证据必须**绑定到重疾承保主体**，拒绝**信息性 / 营销性**提及：
+        · 「重疾住院医疗」「重疾额外关爱金」「重疾多次赔付」✓（间隔 ≤ 2）
+        · 「120种重疾」「28种核心重疾」✓（重疾**疾病数量**）
+        · 「重疾绿通服务」「重疾知识介绍」「重疾/轻症/特定疾病豁免」✗
+          （**服务 / 知识 / 豁免**均**不是**承保谓词，也**不是**疾病数量）
+    """
+    if not clause or not isinstance(clause, str):
+        return False
+    for tok in _CRX_CI_CATEGORY_TOKENS:
+        start = 0
+        while True:
+            i = clause.find(tok, start)
+            if i < 0:
+                break
+            start = i + 1
+            # ① 承保谓词紧邻重疾类词（允许 ≤ `_CRX_CI_BIND_GAP` 字修饰语）
+            tail = clause[i + len(tok): i + len(tok) + _CRX_CI_BIND_GAP
+                          + _CRX_CI_MAX_TERM_LEN]
+            for term in _CRX_CI_BOUND_COVERAGE_TERMS:
+                pos = tail.find(term)
+                if 0 <= pos <= _CRX_CI_BIND_GAP:
+                    return True
+            # ② 重疾类词**前**带重疾疾病数量（「120种重疾」）
+            head = clause[max(0, i - _CRX_CI_QTY_GAP): i]
+            if _CRX_CI_QUANTITY_PATTERN.search(head):
+                return True
+    return False
+
+
 def _crx_ci_clause_is_affirmative(clause):
     """子句是否构成**肯定的重疾承保证据**（宽口径 · 子句级）
 
@@ -4516,6 +4659,10 @@ def _crx_ci_clause_is_affirmative(clause):
         return False
     # ⚠ 类别级除外（本子句本身就是除外 → 不提供肯定证据）
     if _crx_clause_excludes_ci_category(clause):
+        return False
+    # ⚠⚠ 官方 SDI-4 残余 AF-S3：肯定证据必须**绑定到重疾承保主体**
+    #   （拒绝「重疾绿通服务」「重疾知识介绍」这类服务 / 知识 / 营销提及）。
+    if not _crx_ci_clause_binds_coverage_subject(clause):
         return False
     return True
 
