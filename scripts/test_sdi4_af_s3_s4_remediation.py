@@ -293,6 +293,43 @@ def test_ac_s3_no_resolution_flags_not_blocked():
         "无裁决标志时不得阻断（不得过度收紧）")
 
 
+def test_ac_s3_deny_path_suppresses_unresolved_conflict():
+    """官方 SDI-4（ai v2.4.59）finding 原文：
+       "The non-negated medical-claim path can publish coverage despite an
+        explicitly unresolved conflict."
+    ⇒ **非否定分支**（`_medical_treatment_claims`）在结构化条目**显式声明**
+      「冲突未裁决」时，**不得**发布该治疗手段宣称。
+    ⚠ 此前只修了**授权**路径（`_structured_authority_resolves`），
+      **压制**路径（`_structured_authority_denies`）漏修 → 这里补齐。
+    """
+    conflicted = {
+        "name": "测试医疗险", "type": "医疗险",
+        "coverage_items": {
+            "质子重离子": {"covered": True, "exclusion_resolved": True,
+                           "conflict_resolved": False},
+        },
+        "key_benefits": ["含质子重离子治疗"],
+        "highlights": ["质子重离子治疗100%报销"],
+    }
+    claims = pd._medical_treatment_claims(conflicted)
+    assert "质子重离子" not in claims, (
+        f"显式未裁决冲突不得发布治疗宣称，实际 claims={claims!r}")
+
+    # 对照组①：标志全为布尔 True（已裁决）→ 仍可宣称（不得过度收紧）
+    resolved = dict(conflicted, coverage_items={
+        "质子重离子": {"covered": True, "exclusion_resolved": True,
+                       "conflict_resolved": True}})
+    assert "质子重离子" in pd._medical_treatment_claims(resolved), (
+        "已裁决的条目应仍能发布治疗宣称")
+
+    # 对照组②：无裁决标志 → 自由文本肯定证据照常生效（不得过度收紧）
+    free_text = {"name": "测试医疗险", "type": "医疗险",
+                 "key_benefits": ["含质子重离子治疗"],
+                 "highlights": ["质子重离子治疗100%报销"]}
+    assert "质子重离子" in pd._medical_treatment_claims(free_text), (
+        "无结构化裁决字段时，自由文本肯定证据应照常生效")
+
+
 def test_ac_s3_end_to_end_conflicting_entry_does_not_authorize():
     """端到端：带冲突裁决标志的条目**不得**授权争议治疗手段承保。"""
     conflicting = {

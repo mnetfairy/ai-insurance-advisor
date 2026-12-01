@@ -1783,6 +1783,19 @@ def _structured_authority_denies(product, keyword):
                 if _structured_value_state(val) in ("negative", "contradictory",
                                                   "ambiguous"):
                     return True
+                # ⚠⚠ 官方 SDI-4（2026-12-01 公开复扫 · ai v2.4.59 · Excessive
+                #   Agency · MEDIUM · confidence 0.99）finding 原文：
+                #     "The non-negated medical-claim path can publish coverage
+                #      despite an explicitly unresolved conflict."
+                #   ⇒ 条目**显式声明**「除外冲突**未**裁决」（`_STRUCTURED_RESOLUTION_KEYS`
+                #     里的标志**不是**布尔 True）→ 冲突**未**解决 → **必须压制**。
+                #   ⚠ **必须**与授权路径**同口径**（`_structured_authority_resolves`
+                #     → `_structured_entry_declares_unresolved`）—— 此前只修了
+                #     授权路径，压制路径漏修 → 非否定分支仍会发布争议宣称。
+                #   ⚠ fail-closed 但**不**过度收紧：无裁决标志 → False（不压制）；
+                #     标志全为布尔 True → False（不压制）。
+                if _structured_entry_declares_unresolved(val):
+                    return True
         elif isinstance(value, (list, tuple)):
             for item in value:
                 if isinstance(item, str):
@@ -1805,6 +1818,9 @@ def _structured_authority_denies(product, keyword):
                 # 同上：list 形态的匹配条目同样覆盖 ambiguous（畸形）。
                 if _structured_value_state(item) in ("negative", "contradictory",
                                                    "ambiguous"):
+                    return True
+                # ⚠ 同上：显式声明「冲突未裁决」→ **必须**压制（与授权路径同口径）
+                if _structured_entry_declares_unresolved(item):
                     return True
     return False
 
