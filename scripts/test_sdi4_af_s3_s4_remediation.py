@@ -83,13 +83,28 @@ NON_AFFIRMATIVE_CLAUSES = (
 )
 
 # 真实承保证据 → **必须**继续被认定为肯定证据（防过度收紧）
+#
+# ⚠ 2026-12-01 公开复扫（ai v2.4.58 / china v2.4.55 · SDI-4）remediation 原文：
+#     "Require an explicit affirmative coverage assertion bound to the
+#      critical-illness subject, rather than accepting nearby coverage nouns
+#      or disease quantities alone."
+#   ⇒ **裸疾病数量**（「100种重疾+50种轻症」这类只有数量、没有承保谓词 /
+#     承保证任名词的表述）**不再**能独立授权肯定宣称 —— 该条断言按**新策略**
+#     更新（收紧到官方口径，非放宽），并由
+#     `test_sdi4_bare_quantity_alone_cannot_authorize` 单独锁定。
 AFFIRMATIVE_CLAUSES = (
     "120种重疾保障",
     "重疾医疗600万",
     "重疾额外关爱金",
     "重疾多次赔付",
-    "100种重疾+50种轻症",
     "重大疾病保障",
+)
+
+# ⚠ 裸疾病数量（**无**显式承保证据）→ 按 2026-12-01 新策略**不得**独立授权
+BARE_QUANTITY_CLAUSES = (
+    "100种重疾+50种轻症",
+    "120种重疾",
+    "28种核心重疾",
 )
 
 
@@ -138,6 +153,32 @@ def test_af_s3_real_coverage_statements_preserved():
         product = {"name": "测试产品", "key_benefits": [clause]}
         assert pd._crx_ci_text_affirmative_evidence(product), (
             f"真实承保证据不得被误杀：{clause}")
+
+
+def test_sdi4_bare_quantity_alone_cannot_authorize():
+    """裸疾病数量**不得**独立授权肯定宣称（2026-12-01 新策略）。
+
+    ⚠ 官方 remediation 原文：
+      "rather than accepting nearby coverage nouns or disease quantities alone"
+    ⇒ 记录里**只有**数量描述时 → 不授权，且必须给出显式 unverified 限制。
+    """
+    for clause in BARE_QUANTITY_CLAUSES:
+        product = {"name": "测试产品", "key_benefits": [clause], "type": "重疾险"}
+        assert not pd._crx_ci_text_affirmative_evidence(product), (
+            f"裸疾病数量不得独立授权肯定宣称：{clause}")
+        state = pd._crx_ci_claim_state(product)
+        assert state.get("unverified") is True, (
+            f"裸数量记录必须标记 unverified：{clause}")
+        assert state.get("limitation"), (
+            f"裸数量记录必须给出显式限制文案：{clause}")
+
+
+def test_sdi4_bare_quantity_backed_by_assertion_is_preserved():
+    """裸数量 + 记录内**另一处**显式承保证据 → 维持肯定宣称（零漂移）。"""
+    product = {"name": "测试产品", "type": "重疾险",
+               "key_benefits": ["120种重疾", "身故保障"]}
+    assert pd._crx_ci_text_affirmative_evidence(product), (
+        "记录内另有显式承保证据时，裸数量绑定不得被误杀")
 
 
 def test_af_s3_unverified_limitation_when_no_authoritative_evidence():

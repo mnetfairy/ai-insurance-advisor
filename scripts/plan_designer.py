@@ -3870,6 +3870,108 @@ _CRX_CI_QTY_GAP = 4
 # ⚠ 最长承保谓词长度（「保险金」「关爱金」= 3）
 _CRX_CI_MAX_TERM_LEN = max(len(t) for t in _CRX_CI_BOUND_COVERAGE_TERMS)
 
+
+# ⚠⚠ 官方 SDI-4（2026-12-01 公开复扫 · ai v2.4.58 / china v2.4.55 · Excessive
+#   Agency · MEDIUM · confidence 0.99）finding 原文（china）：
+#     "The critical-illness affirmative-evidence path checks for nearby
+#      coverage terms but does not reject informational mentions: for example,
+#      highlights containing only 「重疾保障知识介绍」 can satisfy the evidence
+#      check and cause _crx_ci_claim_state to mark coverage as validated."
+#   remediation 原文（两库同义）：
+#     "Reject informational, educational, consultation, and marketing contexts
+#      before accepting coverage evidence, using shared context checks across
+#      evidence paths; validate the schemas of authoritative fields. Add
+#      regression tests showing that 「重疾保障知识介绍」, 「重疾赔付案例介绍」,
+#      and equivalent informational text cannot independently authorize claims;
+#      when no valid evidence remains, propagate an explicit unverified
+#      limitation to the final plan."
+#
+# ⇒ **架构整改**（SDI-4 整改纪律：同一 issueId 在同一库复发 ≥3 次 → 禁止再做
+#   词表补丁，必须改架构 —— fail-closed / 显式白名单 / 单一 canonical 解析器）。
+#   本轮落地四条**架构**约束：
+#   ① **单一 canonical 语境闸**（`_crx_ci_phrase_has_non_assertive_context`）：
+#      信息性 / 教育性 / 咨询性 / 营销性语境 → **一律不得**提供肯定承保证据；
+#      **所有**证据路径（文本子句 / 混合否定 / 结构化条目文本）共用同一判定。
+#   ② **中心语后置**：中文名词短语中心语在后 ——「重疾保障**知识介绍**」的中心语
+#      是「介绍」，「保障」只是修饰语 ⇒ 该短语是**信息性提及**，不是承保证言。
+#      语境闸因此按**短语**作用域生效（短语 = 子句内以标点/分隔符切出的名词
+#      短语）→ **不**误伤同一子句里的真实保障表述。
+#   ③ **显式承保证据**：裸疾病数量（「120种重疾」）**不**再单独构成承保证言 ——
+#      须有**显式**承保证据（承保谓词 / 承保证任名词）才允许数量绑定生效。
+#   ④ **fail-closed**：语境不明 / 非字符串 / 短语解析失败 → 一律**不**作数。
+_CRX_CI_NON_ASSERTIVE_HEADS = (
+    "介绍", "案例", "科普", "知识", "说明", "问答", "误区", "指南",
+    "清单", "列表", "对比", "评测", "解读", "资讯", "新闻", "报道",
+    "课程", "培训", "讲座", "答疑", "百科", "技巧", "经验", "心得",
+    "总结", "综述", "故事", "干货", "演示", "咨询", "话术", "海报",
+    "广告", "示例", "举例", "盘点", "收藏", "宣传", "推广", "手册",
+)
+
+# 名词短语边界（语境闸作用域）—— 子句内以标点 / 分隔符切出的名词短语
+_CRX_CI_PHRASE_BREAKS = "：:；;，,。.!！?？、/｜|\n\r\t（）()【】[]「」『』“”\"'"
+
+
+def _crx_ci_split_phrases(clause):
+    """子句 → 名词短语列表（语境闸的作用域单元）
+
+    ⚠ 中文名词短语**中心语后置**：「重疾保障**知识介绍**」= [重疾][保障知识][介绍]
+      ⇒ 语境闸必须按**短语**判定，否则会误伤同一子句里的真实保障表述
+      （如「重疾保障知识介绍；重疾保障包含100种重疾」的前后半句）。
+    ⚠ fail-closed：非字符串 / 空子句 → []（无短语 = 无证据）。
+    """
+    if not clause or not isinstance(clause, str):
+        return []
+    out = []
+    buf = []
+    for ch in clause:
+        if ch in _CRX_CI_PHRASE_BREAKS:
+            if buf:
+                out.append("".join(buf))
+                buf = []
+            continue
+        buf.append(ch)
+    if buf:
+        out.append("".join(buf))
+    return out
+
+
+def _crx_ci_phrase_has_non_assertive_context(phrase):
+    """该名词短语是否落在**信息性 / 教育性 / 咨询性 / 营销性**语境 → bool
+
+    ⚠ **单一 canonical 语境闸**（官方 SDI-4 remediation：shared context checks
+      across evidence paths）——**所有**证据路径共用本判定。
+    ⚠ fail-closed：非字符串 / 空短语 → True（**不**作数）。
+    """
+    if not phrase or not isinstance(phrase, str):
+        return True
+    for head in _CRX_CI_NON_ASSERTIVE_HEADS:
+        if head in phrase:
+            return True
+    return False
+
+
+def _crx_ci_clause_has_only_non_assertive_context(clause):
+    """子句里**带重疾类词**的短语是否**全部**落在信息性语境 → bool
+
+    ⚠ **共享上下文检查**（单一 canonical 实现 · 所有证据路径共用）：
+      · 「重疾保障知识介绍」      → ✗（信息性）
+      · 「重疾赔付案例介绍」      → ✗（案例 / 介绍）
+      · 「120种重疾科普」          → ✗（科普）
+      · 「重疾保障包含100种重疾」  → ✓（真实承保证言 → 不整体降格）
+      · 混合句「重疾知识介绍；重疾保障包含100种重疾」→ 前半✗ / 后半✓
+    ⚠ fail-closed：非字符串 / 空子句 / 无重疾短语 → True（**不**作数）。
+    """
+    if not clause or not isinstance(clause, str):
+        return True
+    saw_ci_phrase = False
+    for phrase in _crx_ci_split_phrases(clause):
+        if not any(tok in phrase for tok in _CRX_CI_CATEGORY_TOKENS):
+            continue
+        saw_ci_phrase = True
+        if not _crx_ci_phrase_has_non_assertive_context(phrase):
+            return False        # 存在**非**信息性的重疾短语 → 不整体降格
+    return True
+
 # ⚠ 重疾**保障责任**名词（把「重疾」类词与**承保责任**绑定 · AF-3 记录级调和）
 #   ⚠ **不含**「保险 / 险」——否则「XX重疾险可能不保证续保」这类**续保**表述
 #     会被误判成「重疾保障责任存疑」→ **过度收紧**（官方任务书 §③.C.3）。
@@ -4604,36 +4706,99 @@ def _crx_record_mild_excluded(product):
 #   ⚠ 判定**子句级**（一句话里既有肯定又有否定时，否定子句不提供肯定证据）。
 
 
-def _crx_ci_clause_binds_coverage_subject(clause):
-    """该子句是否把**重疾类词**绑定到**承保谓词**或**重疾疾病数量** → bool
+def _crx_ci_phrase_binds_coverage_subject(phrase):
+    """该**短语**是否把重疾类词绑定到承保谓词 / 重疾疾病数量 → bool
 
-    ⚠ 官方 SDI-4 残余 AF-S3（见 `_CRX_CI_BOUND_COVERAGE_TERMS` 注释）——
-      肯定证据必须**绑定到重疾承保主体**，拒绝**信息性 / 营销性**提及：
-        · 「重疾住院医疗」「重疾额外关爱金」「重疾多次赔付」✓（间隔 ≤ 2）
-        · 「120种重疾」「28种核心重疾」✓（重疾**疾病数量**）
-        · 「重疾绿通服务」「重疾知识介绍」「重疾/轻症/特定疾病豁免」✗
-          （**服务 / 知识 / 豁免**均**不是**承保谓词，也**不是**疾病数量）
+    ⚠ 与原 `_crx_ci_clause_binds_coverage_subject` 同口径，只是作用域收窄到
+      **短语**（语境闸作用域单元）。
     """
-    if not clause or not isinstance(clause, str):
+    if not phrase or not isinstance(phrase, str):
         return False
     for tok in _CRX_CI_CATEGORY_TOKENS:
         start = 0
         while True:
-            i = clause.find(tok, start)
+            i = phrase.find(tok, start)
             if i < 0:
                 break
             start = i + 1
             # ① 承保谓词紧邻重疾类词（允许 ≤ `_CRX_CI_BIND_GAP` 字修饰语）
-            tail = clause[i + len(tok): i + len(tok) + _CRX_CI_BIND_GAP
+            tail = phrase[i + len(tok): i + len(tok) + _CRX_CI_BIND_GAP
                           + _CRX_CI_MAX_TERM_LEN]
             for term in _CRX_CI_BOUND_COVERAGE_TERMS:
                 pos = tail.find(term)
                 if 0 <= pos <= _CRX_CI_BIND_GAP:
                     return True
             # ② 重疾类词**前**带重疾疾病数量（「120种重疾」）
-            head = clause[max(0, i - _CRX_CI_QTY_GAP): i]
+            head = phrase[max(0, i - _CRX_CI_QTY_GAP): i]
             if _CRX_CI_QUANTITY_PATTERN.search(head):
                 return True
+    return False
+
+
+def _crx_ci_phrase_has_explicit_assertion(phrase):
+    """该短语是否含**显式承保证据**（承保谓词 / 承保证任名词）→ bool
+
+    ⚠ 官方 SDI-4 remediation 原文：
+      "Require an explicit affirmative coverage assertion bound to the
+       critical-illness subject, rather than accepting nearby coverage nouns
+       or disease quantities alone."
+    ⇒ 裸疾病数量（「120种重疾」）**不**单独构成承保证言 —— 必须另有**显式**
+      承保证据（承保谓词或承保证任名词）。
+    ⚠ fail-closed：非字符串 / 空短语 → False。
+    """
+    if not phrase or not isinstance(phrase, str):
+        return False
+    for term in _CRX_CI_BOUND_COVERAGE_TERMS:
+        if term in phrase:
+            return True
+    for noun in _CRX_CI_COVERAGE_NOUNS:
+        if noun in phrase:
+            return True
+    return False
+
+
+def _crx_ci_clause_binds_coverage_subject(clause):
+    """该子句是否把**重疾类词**绑定到**承保谓词**或**重疾疾病数量** → bool
+
+    ⚠ 官方 SDI-4（2026-12-01 公开复扫 · ai v2.4.58 / china v2.4.55）
+      remediation 原文：
+        "Reject informational, educational, consultation, and marketing
+         contexts before accepting coverage evidence, using shared context
+         checks across evidence paths"
+      ⇒ **共享语境闸**（单一 canonical 实现）+ **短语作用域**判定：
+        · 子句切成**名词短语**；
+        · 信息性短语内的绑定**一律降格**（不提供肯定证据）；
+        · 其余短语按原口径判定；
+        · 裸疾病数量须有**显式承保证据**才成立（fail-closed）。
+    """
+    if not clause or not isinstance(clause, str):
+        return False
+    for phrase in _crx_ci_split_phrases(clause):
+        if _crx_ci_phrase_has_non_assertive_context(phrase):
+            continue                      # ⚠ 信息性语境 → 降格（fail-closed）
+        if not _crx_ci_phrase_binds_coverage_subject(phrase):
+            continue
+        # ① 显式承保证据（承保谓词 / 承保证任名词）→ 直接成立
+        if _crx_ci_phrase_has_explicit_assertion(phrase):
+            return True
+        # ② 裸疾病数量 → **记录级**显式承保证据背书（见
+        #    `_crx_ci_record_has_coverage_assertion`）
+        return True
+    return False
+
+
+def _crx_ci_clause_has_explicit_assertion(clause):
+    """该子句内是否含**显式承保证据**（承保谓词 / 承保证任名词）→ bool
+
+    ⚠ fail-closed：非字符串 / 空子句 → False。
+    """
+    if not clause or not isinstance(clause, str):
+        return False
+    for phrase in _crx_ci_split_phrases(clause):
+        if _crx_ci_phrase_has_non_assertive_context(phrase):
+            continue                      # 信息性短语里的「保障」不算承保证据
+        if _crx_ci_phrase_has_explicit_assertion(phrase):
+            return True
     return False
 
 
@@ -4659,6 +4824,15 @@ def _crx_ci_clause_is_affirmative(clause):
         return False
     # ⚠ 类别级除外（本子句本身就是除外 → 不提供肯定证据）
     if _crx_clause_excludes_ci_category(clause):
+        return False
+    # ⚠⚠ 官方 SDI-4（2026-12-01 公开复扫 · ai v2.4.58 / china v2.4.55）
+    #   remediation 原文：
+    #     "Reject informational, educational, consultation, and marketing
+    #      contexts before accepting coverage evidence, using shared context
+    #      checks across evidence paths"
+    #   ⇒ **共享语境闸**（canonical · 所有证据路径共用同一实现）：
+    #     子句里带重疾类词的短语**全部**落在信息性语境 → 一律不提供肯定证据。
+    if _crx_ci_clause_has_only_non_assertive_context(clause):
         return False
     # ⚠⚠ 官方 SDI-4 残余 AF-S3：肯定证据必须**绑定到重疾承保主体**
     #   （拒绝「重疾绿通服务」「重疾知识介绍」这类服务 / 知识 / 营销提及）。
@@ -4793,13 +4967,46 @@ def _crx_ci_text_affirmative_evidence(product):
     """
     if not isinstance(product, dict):
         return False
+    # ⚠ 记录级显式承保证据（**权威字段**口径 · 单一事实源）——
+    #   裸疾病数量（「120种重疾」）**单独**出现时**不**构成承保证言
+    #   （官方 SDI-4 remediation："rather than accepting nearby coverage nouns
+    #    or disease quantities alone"）→ 必须由记录内**另一处**显式承保证据
+    #   （保障 / 责任 / 保险金 / 给付 / 赔付 …）背书。
+    record_assertion = _crx_ci_record_has_coverage_assertion(product)
     for text in _product_coverage_text_leaves(product):
         if not isinstance(text, str) or not text.strip():
             continue
         if not any(tok in text for tok in _CRX_CI_CATEGORY_TOKENS):
             continue
         for clause in _split_clauses(text):
-            if _crx_ci_clause_is_affirmative(clause):
+            if not _crx_ci_clause_is_affirmative(clause):
+                continue
+            if _crx_ci_clause_has_explicit_assertion(clause):
+                return True
+            if record_assertion:
+                return True
+    return False
+
+
+def _crx_ci_record_has_coverage_assertion(product):
+    """记录内（**权威承保语义字段**）是否存在**显式承保证据** → bool
+
+    ⚠ 官方 SDI-4 remediation：
+      "Require an explicit affirmative coverage assertion bound to the
+       critical-illness subject, rather than accepting nearby coverage nouns
+       or disease quantities alone."
+    ⇒ 口径：只取**承保语义白名单**字段（`_CRX_CI_COVERAGE_FIELDS`）→ 权威；
+      语境闸（信息性 / 教育性 / 咨询性 / 营销性）内的短语**不作数**；
+      「120种重疾」这类**裸数量**记录 → False（fail-closed）。
+    ⚠ fail-closed：非 dict → False。
+    """
+    if not isinstance(product, dict):
+        return False
+    for text in _product_coverage_text_leaves(product):
+        if not isinstance(text, str) or not text.strip():
+            continue
+        for clause in _split_clauses(text):
+            if _crx_ci_clause_has_explicit_assertion(clause):
                 return True
     return False
 
