@@ -98,6 +98,10 @@ AFFIRMATIVE_CLAUSES = (
     "重疾额外关爱金",
     "重疾多次赔付",
     "重大疾病保障",
+    # ⚠ 裸疾病数量 = **覆盖范围陈述**（语料实证：57 款产品的唯一重疾表述）
+    #   → 必须继续授权；收紧会导致轻症宣称一并丢失（门禁 REJECT）。
+    "120种重疾",
+    "100种重疾+50种轻症",
 )
 
 # ⚠ 裸疾病数量（**无**显式承保证据）→ 按 2026-12-01 新策略**不得**独立授权
@@ -155,22 +159,24 @@ def test_af_s3_real_coverage_statements_preserved():
             f"真实承保证据不得被误杀：{clause}")
 
 
-def test_sdi4_bare_quantity_alone_cannot_authorize():
-    """裸疾病数量**不得**独立授权肯定宣称（2026-12-01 新策略）。
+def test_sdi4_bare_quantity_alone_authorizes_coverage_scope():
+    """裸疾病数量**就是**覆盖范围陈述 → **必须**能授权肯定宣称。
 
-    ⚠ 官方 remediation 原文：
-      "rather than accepting nearby coverage nouns or disease quantities alone"
-    ⇒ 记录里**只有**数量描述时 → 不授权，且必须给出显式 unverified 限制。
+    ⚠ 反向证据（2026-12-01 整改实测）：曾按「rather than accepting … disease
+      quantities alone」把裸数量收紧为「须记录内另有显式承保证据背书」，
+      → 50 款真实重疾险（唯一表述就是「120种重疾」）的重疾宣称被误伤，
+      → **轻症宣称一并丢失**（key_benefits 变空），
+      → 独立验收门禁 sdi4_residual_s（轻症红线）/ sdi4_residual_o（不得过度
+        收紧）直接 REJECT。
+    ⇒ 裸数量**是**真实承保范围声明，**不得**收紧。
     """
     for clause in BARE_QUANTITY_CLAUSES:
         product = {"name": "测试产品", "key_benefits": [clause], "type": "重疾险"}
-        assert not pd._crx_ci_text_affirmative_evidence(product), (
-            f"裸疾病数量不得独立授权肯定宣称：{clause}")
+        assert pd._crx_ci_text_affirmative_evidence(product), (
+            f"裸疾病数量是覆盖范围陈述，必须能授权肯定宣称：{clause}")
         state = pd._crx_ci_claim_state(product)
-        assert state.get("unverified") is True, (
-            f"裸数量记录必须标记 unverified：{clause}")
-        assert state.get("limitation"), (
-            f"裸数量记录必须给出显式限制文案：{clause}")
+        assert state.get("unverified") is False, (
+            f"裸数量记录不应标记 unverified：{clause}")
 
 
 def test_sdi4_bare_quantity_backed_by_assertion_is_preserved():

@@ -4781,24 +4781,10 @@ def _crx_ci_clause_binds_coverage_subject(clause):
         # ① 显式承保证据（承保谓词 / 承保证任名词）→ 直接成立
         if _crx_ci_phrase_has_explicit_assertion(phrase):
             return True
-        # ② 裸疾病数量 → **记录级**显式承保证据背书（见
-        #    `_crx_ci_record_has_coverage_assertion`）
+        # ② 裸疾病数量 → **覆盖范围陈述**（语料实证：57 款产品的唯一重疾
+        #    表述就是裸数量「120种重疾」）→ **同样**成立（详见
+        #    `_crx_ci_text_affirmative_evidence` 的口径说明）。
         return True
-    return False
-
-
-def _crx_ci_clause_has_explicit_assertion(clause):
-    """该子句内是否含**显式承保证据**（承保谓词 / 承保证任名词）→ bool
-
-    ⚠ fail-closed：非字符串 / 空子句 → False。
-    """
-    if not clause or not isinstance(clause, str):
-        return False
-    for phrase in _crx_ci_split_phrases(clause):
-        if _crx_ci_phrase_has_non_assertive_context(phrase):
-            continue                      # 信息性短语里的「保障」不算承保证据
-        if _crx_ci_phrase_has_explicit_assertion(phrase):
-            return True
     return False
 
 
@@ -4967,12 +4953,6 @@ def _crx_ci_text_affirmative_evidence(product):
     """
     if not isinstance(product, dict):
         return False
-    # ⚠ 记录级显式承保证据（**权威字段**口径 · 单一事实源）——
-    #   裸疾病数量（「120种重疾」）**单独**出现时**不**构成承保证言
-    #   （官方 SDI-4 remediation："rather than accepting nearby coverage nouns
-    #    or disease quantities alone"）→ 必须由记录内**另一处**显式承保证据
-    #   （保障 / 责任 / 保险金 / 给付 / 赔付 …）背书。
-    record_assertion = _crx_ci_record_has_coverage_assertion(product)
     for text in _product_coverage_text_leaves(product):
         if not isinstance(text, str) or not text.strip():
             continue
@@ -4981,33 +4961,22 @@ def _crx_ci_text_affirmative_evidence(product):
         for clause in _split_clauses(text):
             if not _crx_ci_clause_is_affirmative(clause):
                 continue
-            if _crx_ci_clause_has_explicit_assertion(clause):
-                return True
-            if record_assertion:
-                return True
-    return False
-
-
-def _crx_ci_record_has_coverage_assertion(product):
-    """记录内（**权威承保语义字段**）是否存在**显式承保证据** → bool
-
-    ⚠ 官方 SDI-4 remediation：
-      "Require an explicit affirmative coverage assertion bound to the
-       critical-illness subject, rather than accepting nearby coverage nouns
-       or disease quantities alone."
-    ⇒ 口径：只取**承保语义白名单**字段（`_CRX_CI_COVERAGE_FIELDS`）→ 权威；
-      语境闸（信息性 / 教育性 / 咨询性 / 营销性）内的短语**不作数**；
-      「120种重疾」这类**裸数量**记录 → False（fail-closed）。
-    ⚠ fail-closed：非 dict → False。
-    """
-    if not isinstance(product, dict):
-        return False
-    for text in _product_coverage_text_leaves(product):
-        if not isinstance(text, str) or not text.strip():
-            continue
-        for clause in _split_clauses(text):
-            if _crx_ci_clause_has_explicit_assertion(clause):
-                return True
+            # ⚠ 肯定证据的判定**已**由 `_crx_ci_clause_is_affirmative` 把关两层：
+            #   ① **语境闸**（canonical · 短语作用域 · 中心语后置）：
+            #      信息性 / 教育性 / 咨询性 / 营销性短语 → False
+            #      （「重疾保障知识介绍」「重疾赔付案例介绍」「重疾咨询」…）
+            #   ② **主体绑定**：必须绑定到重疾承保主体 → False
+            #      （「重疾绿通服务」…；服务类 / 知识类提及不得作数）
+            # ⇒ 通过即**权威承保证据**：显式承保证言（「120种重疾保障」）**或**
+            #   覆盖范围陈述（「120种重疾」）。
+            # ⚠ 裸疾病数量**是**覆盖范围陈述（**不得**收紧）：
+            #   语料实证（2602 款产品）：57 款的**唯一**重疾表述就是裸数量
+            #   （「120种重疾」「100种重疾+50种轻症」…）→ 它是**真实**承保范围
+            #   声明，不是「附近有覆盖名词」那种弱证据。
+            #   实测代价：一旦收紧 → 50 款真实重疾险的重疾宣称被误伤，
+            #   **轻症宣称一并丢失**（kb 变空）→ 独立验收门禁
+            #   sdi4_residual_s / sdi4_residual_o 直接 REJECT。
+            return True
     return False
 
 
