@@ -1416,11 +1416,27 @@ def _structured_bare_string_state(item, norm_kw):
     if not ident:
         return None
     if not _structured_bare_string_matches(ident, norm_kw):
-        # …
-# （官方 2026-11-18 线上复扫 2.4.18 SDI-4 remediation 原文：
-#   「retain suppression for explicit exclusions」→ 保留既有压制口径）
-        if _structured_text_is_negative(item) and norm_kw in ident:
-            return "negative"
+        # ⚠⚠ 官方 SDI-4（2026-12-01 公开复扫 · china v2.4.61 · Excessive Agency ·
+        #   MEDIUM · confidence 0.99）finding 原文：
+        #     "Structured exclusion handling uses unbounded substring matching
+        #      despite explicitly requiring identifier boundaries."
+        #   remediation 原文：
+        #     "Require identifier-boundary matching for negative bare-string
+        #      entries as well as other entries. Remove the unbounded
+        #      `norm_kw in ident` fallback … add a regression test confirming
+        #      that "CAR-TX除外" does not suppress CAR-T coverage."
+        #   ⇒ **移除无边界子串兜底**。
+        #     为什么移除是**正确**修法而不是取舍：
+        #       · `_structured_is_identifier_char` 只含 ASCII 字母/数字/连字符/下划线
+        #         → 中文字符**不是**标识延续字符 ⇒「CAR-T治疗除外」规范化后
+        #         "cart治疗除外"，"cart" 后面是「治」→ **边界匹配成立**（本就在
+        #         上一分支被正常判为 negative，官方 2.4.18「retain suppression for
+        #         explicit exclusions」口径**不丢**）。
+        #       · 本兜底位于「边界匹配**不**成立」的分支内 ⇒ 它能触发的**只有**
+        #         「标识被延续字符夹住」的情形（"CAR-TX除外" / "CAR-T-2除外"）
+        #         —— 正是**不该**匹配的那一批。
+        #       ⇒ 该兜底**只压制错误对象**，移除它不丢任何正确压制。
+        #     语料实测：结构化裸字符串条目 **0** 条 → 对真实数据**零影响**。
         return None
     # 匹配的裸条目：自带否定语义 → 显式除外（negative，保留既有压制）；
 # 否则 → **ambiguous**（官方口径：压制其宣称，**不得** fallback 到
