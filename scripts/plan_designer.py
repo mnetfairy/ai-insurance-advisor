@@ -3912,8 +3912,16 @@ _CRX_CI_MAX_TERM_LEN = max(len(t) for t in _CRX_CI_BOUND_COVERAGE_TERMS)
 #      是「介绍」，「保障」只是修饰语 ⇒ 该短语是**信息性提及**，不是承保证言。
 #      语境闸因此按**短语**作用域生效（短语 = 子句内以标点/分隔符切出的名词
 #      短语）→ **不**误伤同一子句里的真实保障表述。
-#   ③ **显式承保证据**：裸疾病数量（「120种重疾」）**不**再单独构成承保证言 ——
-#      须有**显式**承保证据（承保谓词 / 承保证任名词）才允许数量绑定生效。
+#   ③ **病种数宣称 = 覆盖范围陈述**：裸疾病数量（「120种重疾」）**是**重疾覆盖
+#      范围声明，**同样**构成肯定承保证据（语料实证：2602 款产品里 57 款的**唯一**
+#      重疾表述就是裸数量；若不算证据，这些真实重疾险会被误判为「待核实」）。
+#      ⚠ 官方 2.4.28 口径（独立验收 `sdi4_residual_o` ①②③④⑥）：压制病种数宣称的是
+#        **记录级调和** —— 除外 / 适用条件 / 不确定 / **病种数冲突** → 压制并如实
+#        标注 unverified；**正常记录仍须产出「N种重疾+轻症保障」**。
+#      ⚠ 2026-12-02 修正：本段此前仍写着「裸疾病数量**不**再单独构成承保证言」，
+#        与代码口径矛盾 → 被官方扫描器判为
+#        "accepts bare disease quantities despite documentation explicitly
+#         requiring an affirmative coverage assertion"。**文档与代码必须同口径**。
 #   ④ **fail-closed**：语境不明 / 非字符串 / 短语解析失败 → 一律**不**作数。
 _CRX_CI_NON_ASSERTIVE_HEADS = (
     "介绍", "案例", "科普", "知识", "说明", "问答", "误区", "指南",
@@ -4945,6 +4953,26 @@ def _crx_ci_structured_coverage_state(product):
         return "none"
     states = []
     for _ident, entry, kind in entries:
+        # ⚠⚠ 官方 SDI-4（2026-12-01 公开复扫 · ai v2.4.64 · Excessive Agency ·
+        #   MEDIUM · confidence 0.99）finding 原文：
+        #     "Structured critical-illness evidence bypasses the documented
+        #      shared check against informational mentions."
+        #   remediation 原文（要点）：
+        #     "Apply shared informational-context rejection and coverage-subject
+        #      validation before accepting structured affirmative evidence;
+        #      reject ambiguous or informational entries and propagate an
+        #      unverified limitation into the final plan. Add tests covering
+        #      informational identifiers with covered=true in both dictionary and
+        #      list representations."
+        #   ⇒ 结构化条目的**标识**（dict 的 key / 裸字符串条目本身）若落在
+        #     **信息性语境**（「重疾知识介绍」「重疾赔付案例介绍」…）→ **不得**被当作
+        #     肯定承保证据 → 判 **ambiguous** → 走压制集合 → 如实产出 unverified 限制。
+        #   ⚠ 与**文本**路径共用**同一语境闸**（官方明写 "shared context checks
+        #     across evidence paths"）——`_crx_ci_phrase_has_non_assertive_context`。
+        #   ⚠ 覆盖 dict 与 list 两种形态（官方 remediation 明确要求）。
+        if _crx_ci_phrase_has_non_assertive_context(_ident):
+            states.append("ambiguous")
+            continue
         if kind == "bare":
             state = _structured_bare_string_state(
                 entry, _normalize_treatment_identifier(entry))
