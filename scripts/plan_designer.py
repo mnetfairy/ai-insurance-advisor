@@ -4475,6 +4475,19 @@ def _crx_disease_claim(product):
 #     「重疾保障，确诊即赔付N万」（不另造文案口径）
     if _crx_record_disease_count_issue(product, m.group(0)):
         return ""
+    # ⚠⚠ 官方 SDI-4 自洽性（独立验收 sdi4_residual_ad G.2）：
+    #   「宣称的产品不得带除外证据」—— 本宣称**同时**断言了**重疾**保障范围
+    #   （「N种重疾」）与**轻症**保障；若记录级**重疾**覆盖状态不是 allowed
+    #   （待核实 / 除外 / 自相矛盾），就**不得**同时宣称「N种重疾」→
+    #   返回空串 → 自动落回 `_crx_key_benefits` 的降级口径，不另造文案。
+    #   ⚠ 起因：2026-12-02 语料刷新后 `金诺人生终身寿险（B款）` 的
+    #     key_benefits 混入了产品说明书样板文字 → 重疾覆盖状态判为待核实，
+    #     但 `_crx_disease_claim` **从不查**该状态 → 仍输出
+    #     「120种重疾+轻症保障」，与同一条记录里的「不作对外宣称」**自相矛盾**。
+    #   ⚠ 无递归风险：`_crx_disease_claim` 只被 `_crx_key_benefits` 调用，
+    #     而 `_crx_ci_claim_state` 的调用图**不**回到这里。
+    if not _crx_ci_claim_state(product).get("allowed"):
+        return ""
     return f"{m.group(1)}种重疾+轻症保障"
 
 
@@ -4785,7 +4798,13 @@ def _crx_ci_clause_binds_coverage_subject(clause):
         · 子句切成**名词短语**；
         · 信息性短语内的绑定**一律降格**（不提供肯定证据）；
         · 其余短语按原口径判定；
-        · 裸疾病数量须有**显式承保证据**才成立（fail-closed）。
+        · **裸疾病数量**（「120种重疾」「100种重疾+50种轻症」）= **覆盖范围
+          陈述**（语料实证：2602 款产品里 57 款的**唯一**重疾表述就是裸数量）
+          → **同样**构成肯定承保证据（与本函数下面的分支 ② 一致）。
+          ⚠ **病种数宣称**另按官方 2.4.28 口径做**记录级调和**：除外 / 适用
+            条件 / 不确定 / **病种数冲突** → 压制该宣称并如实标注 unverified
+            （见 `_crx_ci_structured_coverage_state` 与
+            `sdi4_residual_o_accept_check.py` 的 ①②③④⑥）。
     """
     if not clause or not isinstance(clause, str):
         return False
@@ -4937,6 +4956,21 @@ def _crx_ci_structured_coverage_state(product):
 #   `_structured_entry_has_condition` → 带编码准入 / 指定医院等
 #   …
             state = "conditioned"
+        # ⚠⚠ 官方 SDI-4（2026-12-01 公开复扫 · ai v2.4.62 / china v2.4.59 ·
+        #   Excessive Agency · MEDIUM）finding 原文：
+        #     "The critical-illness validation path ignores explicit
+        #      unresolved-conflict flags that the documented resolution policy
+        #      says must block claims."
+        #   ⇒ 结构化重疾条目**显式声明**「除外冲突**未**裁决」（裁决标志**不是**
+        #     布尔 True）→ 判定为**自相矛盾 / 未裁决** → 走**压制**集合
+        #     （`_STRUCTURED_CI_SUPPRESS_STATES`）。
+        #   ⚠ 与**授权**路径（`_structured_authority_resolves`）与
+        #     **医疗宣称压制**路径（`_structured_authority_denies`）**同口径**。
+        #   ⚠ fail-closed 但**不**过度收紧：无裁决标志 → 不压制；标志全为布尔
+        #     True → 不压制（语料实测：带裁决标志的结构化重疾条目 **0** 条
+        #     → 对真实数据**零影响**）。
+        if _structured_entry_declares_unresolved(entry):
+            state = "contradictory"
         states.append(state)
     # ⚠ 调和规则：**任一**匹配条目非肯定 → 压制（官方明写：文本肯定证据与
 #   …
