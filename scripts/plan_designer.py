@@ -2327,27 +2327,6 @@ def _is_informational_mention(text):
     return False
 
 
-def _treatment_informational_only(product, keyword):
-    """该治疗手段在事实源里是否**只**以「介绍 / 咨询」等非承保语境出现 → True
-
-    ⚠ 官方 SDI-4 残余 AF-2 remediation 原文：
-      …
-    ⇒ 只做「介绍 / 咨询 / 科普」性提及的治疗手段 → 不得宣称，
-      …
-    """
-    blob = _medical_fact_text(product)
-    if not blob:
-        return False
-    occ = [o for o in _treatment_occurrences(blob) if o[0] == keyword]
-    if not occ:
-        return False
-    _owner_blob, owner = _medical_fact_owner_map(product)
-    for (_kw, s, e) in occ:
-        el_lo, el_hi = _element_bounds(blob, owner, s, e)
-        tail, _off = _clause_tail(blob[e:el_hi])
-        if not _is_informational_mention(tail):
-            return False
-    return True
 
 
 def _treatment_informational_only(product, keyword):
@@ -2367,10 +2346,66 @@ def _treatment_informational_only(product, keyword):
     _owner_blob, owner = _medical_fact_owner_map(product)
     for (_kw, s, e) in occ:
         el_lo, el_hi = _element_bounds(blob, owner, s, e)
-        tail, _off = _clause_tail(blob[e:el_hi])
-        if not _is_informational_mention(tail):
+        # ⚠ 官方 SDI-4 残余 AF-2（2026-12-03 公开复扫）remediation：
+        #   信息性语境判定范围 = **整个子句**（头 + 尾），不是只看尾巴 →
+        #   「介绍CAR-T治疗」与「CAR-T治疗介绍」口径**一致**。
+        clause = _occurrence_clause_context(blob, (_kw, s, e), owner)
+        head, tail = clause["clause_head"], clause["clause_tail"]
+        if not (_is_informational_mention(head)
+                or _is_informational_mention(tail)):
             return False
     return True
+
+
+def _occurrence_clause_context(blob, occ, owner):
+    """该次出现所在的**完整语义子句**上下文（canonical · 单一作用域）→ dict
+
+    ⚠ 官方 SDI-4（2026-12-03 公开复扫 · scanner 2.13.7）remediation：信息性
+      语境判定必须用**完整语义子句**（标点 + 字段元素边界），**不是**被邻近
+      治疗手段关键词截断的窗口；邻近窗口只用于谓词绑定；宣称生成与限制报告
+      **共用**同一份判定。官方原文与回归测试在本地维护（不随产物分发）。
+    ⇒ **单一 canonical 解析器**：完整语义子句 = 字段元素边界（`_element_bounds`）
+      × 标点边界（`_CLAUSE_BREAKS`）—— **不受**邻近治疗手段关键词截断。
+      邻近窗口（`win_lo` / `win_hi`）**只**用于谓词绑定（predicate binding）。
+    """
+    _kw, s, e = occ
+    el_lo, el_hi = _element_bounds(blob, owner, s, e)
+    head, head_off = _clause_head(blob[el_lo:s])
+    tail, tail_off = _clause_tail(blob[e:el_hi])
+    return {
+        "el_lo": el_lo, "el_hi": el_hi,
+        "clause_head": head, "clause_head_base": el_lo + head_off,
+        "clause_tail": tail, "clause_tail_base": e + tail_off,
+    }
+
+
+def _occurrence_informational_context(ctx):
+    """该次出现**所在子句**是否落在信息性 / 非承保语境 → bool（**canonical**）
+
+    ⚠ 官方 SDI-4 残余 AF-2（2026-12-03 公开复扫 · Excessive Agency · MEDIUM）
+      finding 原文（两库同文）：
+        "Medical-benefit generation can turn an informational mention into a
+         coverage claim despite explicitly prohibiting this."
+      remediation 原文（要点）：
+        "Evaluate the informational context of the whole clause containing the
+         treatment occurrence — not only the trailing fragment — before
+         treating that occurrence as affirmative coverage evidence."
+    ⇒ **单一 canonical 作用域**（两库同口径 · 所有调用点共用同一实现）：
+      信息性语境判定 = **整个子句**（子句头 + 子句尾），**不是**只看尾巴。
+      ⇒ 「介绍CAR-T治疗」（标记在**前**）与「CAR-T治疗介绍」（标记在**后**）
+        口径**一致** → 都不得产出肯定宣称。
+    ⚠ fail-closed：上下文缺失 / 非 dict → True（按信息性语境压制，不得宣称）。
+    """
+    if not isinstance(ctx, dict):
+        return True
+    # ⚠ 官方 SDI-4（2026-12-03 公开复扫）remediation：信息性语境判定 =
+    #   **完整语义子句**（标点 + 字段元素边界），**不是**被邻近治疗手段关键词
+    #   截断的窗口（反例：「介绍质子重离子和CAR-T治疗报销」）。
+    head = ctx.get("clause_head")
+    tail = ctx.get("clause_tail")
+    if head is None or tail is None:
+        return True          # fail-closed：缺完整子句 → 按信息性语境压制，不得宣称
+    return _is_informational_mention(head) or _is_informational_mention(tail)
 
 
 def _occurrence_is_affirmative(blob, occ, occurrences, spans, scope_map=None,
@@ -2407,7 +2442,7 @@ def _occurrence_is_affirmative(blob, occ, occurrences, spans, scope_map=None,
         return False
     # ⚠ 官方 SDI-4 残余 AF-2 ②：**信息性 / 非承保提及** → 不得产出肯定宣称
 #   …
-    if _is_informational_mention(ctx["tail"]):
+    if _occurrence_informational_context(ctx):
         return False
     # ⚠ 官方 SDI-4 残余 AF-2 ① + AG-1：肯定词**绑定到它真正的主体**
     #   → 肯定词与本次出现之间若存在**别的受益主体边界**
@@ -2438,11 +2473,17 @@ def _occurrence_context(blob, occ, occurrences, owner):
     win_hi = min(next_start, el_hi)
     head, head_off = _clause_head(blob[win_lo:s])
     tail, tail_off = _clause_tail(blob[e:win_hi])
+    clause = _occurrence_clause_context(blob, occ, owner)
     return {
         "el_lo": el_lo, "el_hi": el_hi,
         "win_lo": win_lo, "win_hi": win_hi,
         "head": head, "head_base": win_lo + head_off,
         "tail": tail, "tail_base": e + tail_off,
+        # ⚠ 完整语义子句（canonical）—— 信息性语境判定**只**用这份作用域
+        "clause_head": clause["clause_head"],
+        "clause_head_base": clause["clause_head_base"],
+        "clause_tail": clause["clause_tail"],
+        "clause_tail_base": clause["clause_tail_base"],
     }
 
 
@@ -4810,6 +4851,43 @@ def _crx_ci_phrase_has_explicit_assertion(phrase):
     return False
 
 
+def _crx_ci_structured_identifier_binds_coverage_subject(ident):
+    """结构化标识是否**绑定到重疾承保主体** → bool（canonical · 两库同口径）
+
+    ⚠ 官方 SDI-4（2026-12-03 公开复扫 · china v2.4.63 · Excessive Agency ·
+      MEDIUM）finding 原文：
+        "Structured service entries can authorize critical-illness coverage
+         claims without the documented coverage-subject validation."
+      remediation 原文（要点）：
+        "Apply the documented coverage-subject validation to structured
+         identifiers before accepting structured affirmative evidence."
+    ⇒ **三档口径**（fail-closed，但**不得**过度收紧）：
+      ① 标识把重疾类词绑定到承保谓词 / 重疾疾病数量（「重疾保险金」「120种重疾」）
+         → 绑定成立（**复用文本路径同一闸门**
+         `_crx_ci_clause_binds_coverage_subject` —— 单一 canonical 实现）。
+      ② 标识**就是**重疾类目本身（「重大疾病」「重疾」）→ 主体即重疾承保主体 →
+         绑定成立（**不得**误伤：AG-2/AG-3 对照组要求「结构化字段显式承保决定
+         + 重疾类目标识」这类**明确肯定证据仍可宣称**）。
+      ③ 其余（典型如「重疾绿通服务」这类**服务 / 咨询 / 营销**提及）→ **不**绑定 →
+         **不得**授权重疾承保宣称 → 判 ambiguous → 走压制集合 → 如实产出
+         unverified 限制。
+    ⚠ fail-closed：空 / 非字符串标识 → False（不绑定）。
+    """
+    if not ident or not isinstance(ident, str):
+        return False
+    if _crx_ci_clause_binds_coverage_subject(ident):
+        return True
+    stripped = "".join(
+        ch for ch in ident
+        if not ch.isspace()
+        and ch not in "\uFF1A:\uFF1B;\uFF0C,\u3002.!\uFF01?\uFF1F\u3001/|\uFF08\uFF09()\u3010\u3011[]\u300C\u300D\u300E\u300F\u201C\u201D\"'"
+    )
+    for tok in _CRX_CI_CATEGORY_TOKENS:
+        if stripped == tok:
+            return True
+    return False
+
+
 def _crx_ci_clause_binds_coverage_subject(clause):
     """该子句是否把**重疾类词**绑定到**承保谓词**或**重疾疾病数量** → bool
 
@@ -4987,6 +5065,16 @@ def _crx_ci_structured_coverage_state(product):
         #     across evidence paths"）——`_crx_ci_phrase_has_non_assertive_context`。
         #   ⚠ 覆盖 dict 与 list 两种形态（官方 remediation 明确要求）。
         if _crx_ci_phrase_has_non_assertive_context(_ident):
+            states.append("ambiguous")
+            continue
+        # ⚠⚠ 官方 SDI-4（2026-12-03 公开复扫 · china v2.4.63 · Excessive Agency ·
+        #   MEDIUM）finding 原文：
+        #     "Structured service entries can authorize critical-illness coverage
+        #      claims without the documented coverage-subject validation."
+        #   ⇒ **结构化标识也必须过 coverage-subject 校验**（canonical 单一实现
+        #     `_crx_ci_structured_identifier_binds_coverage_subject`）→
+        #     「重疾绿通服务」这类**服务 / 咨询 / 营销**提及**不得**授权重疾宣称。
+        if not _crx_ci_structured_identifier_binds_coverage_subject(_ident):
             states.append("ambiguous")
             continue
         if kind == "bare":
