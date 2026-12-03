@@ -31,10 +31,10 @@
       "policy": "优先位为业务决策，保留不变；联系方式展示策略按各 skill 现状（见 SKILL.md 权限声明）。",
       "updated_at": "2026-10-26"
     },
-    "version": "2.4.70",
-    "updated_at": "2026-12-02T16:03:09.509504+00:00",
+    "version": "2.4.71",
+    "updated_at": "2026-12-03T16:03:31.382694+00:00",
     "description": "保险产品库整理版，保留在售及有效产品",
-    "total_products": 2608,
+    "total_products": 2614,
     "active_products": 565,
     "dedup_applied": true,
     "verified_count": 0,
@@ -67,7 +67,7 @@
     "new_2025_products_added": 12,
     "enriched_products": 239,
     "cleanup_round2": "removed 8 additional garbage entries",
-    "daily_updated_at": "2026-12-03",
+    "daily_updated_at": "2026-12-04",
     "total_active": 565,
     "total_inactive": 2042,
     "last_updated": "2026-04-18",
@@ -86,8 +86,8 @@
       "定期寿险": 35,
       "终身寿险": 40
     },
-    "active_count": 566,
-    "lastUpdated": "2026-12-02T16:03:09.460297+00:00",
+    "active_count": 572,
+    "lastUpdated": "2026-12-03T16:03:31.333167+00:00",
     "policy_validity_check_at": "2026-07-12T17:15:47.479462+00:00",
     "policy_validity_check_summary": {
       "targets_total": 105,
@@ -100,8 +100,8 @@
       "needs_review": 0,
       "errors": 0
     },
-    "last_refreshed_at": "2026-12-02T16:19:23.580723+00:00",
-    "refresh_count": 181,
+    "last_refreshed_at": "2026-12-03T16:21:16.136726+00:00",
+    "refresh_count": 182,
     "duplicate_count": 78,
     "action_a_applied": {
       "at": "2026-07-26T19:54",
@@ -118155,7 +118155,7 @@
       "coverage_period_is_lifetime": false,
       "coverage_period_guaranteed_renewable": false,
       "id": "noid-e82ffa9d0983",
-      "last_source": "discovery_channel",
+      "last_source": "comprehensive_scraper",
       "tags": [
         "健康险",
         "疾病保险",
@@ -118985,7 +118985,7 @@
       "coverage_period_is_lifetime": false,
       "coverage_period_guaranteed_renewable": false,
       "id": "noid-96e8fee4ac24",
-      "last_source": "discovery_channel",
+      "last_source": "comprehensive_scraper",
       "tags": [
         "健康险",
         "疾病保险",
@@ -122749,6 +122749,66 @@
       "needs_human_review": false,
       "is_active": true,
       "addedAt": "2026-12-02T16:03:09.387352+00:00"
+    },
+    {
+      "name": "小神童6号",
+      "type": "意外险",
+      "company": "平安人寿保险",
+      "source": "discovery_channel",
+      "source_url": "https://www.pulanbx.com/bxzs/228332.html",
+      "needs_human_review": true,
+      "is_active": true,
+      "addedAt": "2026-12-03T16:03:31.240696+00:00"
+    },
+    {
+      "name": "世纪才俊投资连结保险",
+      "type": "终身寿险",
+      "company": "平安人寿保险",
+      "source": "discovery_channel",
+      "source_url": "https://www.pulanbx.com/bxzs/228332.html",
+      "needs_human_review": true,
+      "is_active": true,
+      "addedAt": "2026-12-03T16:03:31.240702+00:00"
+    },
+    {
+      "name": "超级玛丽18号",
+      "type": "重疾险",
+      "company": "中国人保健康",
+      "source": "discovery_channel",
+      "source_url": "https://m.huize.com/special/detail-44063.html",
+      "needs_human_review": true,
+      "is_active": true,
+      "addedAt": "2026-12-03T16:03:31.240706+00:00"
+    },
+    {
+      "name": "小顽童8号意外险",
+      "type": "意外险",
+      "company": "平安",
+      "source": "discovery_channel",
+      "source_url": "https://post.smzdm.com/p/ae6n8p93",
+      "needs_human_review": true,
+      "is_active": true,
+      "addedAt": "2026-12-03T16:03:31.240722+00:00"
+    },
+    {
+      "name": "大护甲8号意外险",
+      "type": "意外险",
+      "company": "平安人寿保险",
+      "source": "discovery_channel",
+      "source_url": "https://post.smzdm.com/p/ae6n8p93",
+      "needs_human_review": true,
+      "is_active": true,
+      "addedAt": "2026-12-03T16:03:31.240723+00:00"
+    },
+    {
+      "name": "大护甲8号旗舰版意外险",
+      "type": "意外险",
+      "company": "平安人寿保险",
+      "source": "discovery_channel",
+      "source_url": "https://post.smzdm.com/p/ae6n8p93",
+      "needs_human_review": true,
+      "is_active": true,
+      "addedAt": "2026-12-03T16:03:31.240725+00:00"
     }
   ]
 }
