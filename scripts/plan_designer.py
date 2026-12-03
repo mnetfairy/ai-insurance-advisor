@@ -400,6 +400,27 @@ _SHARED_NONPAYMENT_NEGATIONS = (
     "不予报销", "不可报销", "不报销", "无法报销", "不能报销",
     "不予支付", "不可支付", "不可赔付",
 )
+# ⚠ 官方 SDI-4（2026-12-04 公开复扫 · china v2.4.67 / ai v2.4.70 ·
+#   Excessive Agency · MEDIUM）remediation 原文（要点）：
+#     "Add 「不保」 to the shared exclusion vocabulary and propagate it into
+#      medical occurrence-level and record-level checks, with appropriate
+#      subject binding in both word orders. Distinguish 「不保证」 renewal
+#      language from treatment exclusions to avoid false positives. Add
+#      regression tests covering 「不保CAR-T治疗」, 「CAR-T治疗不保」, and
+#      conflicting statements across key_benefits and highlights; unresolved
+#      conflicts must not produce coverage claims."
+#
+# ⇒ **单一事实源**（共享语义族 · 两库同口径）：
+#   「不保」= **承保层面的否定**（与「不承保」同族）→ **双向**绑定：
+#     · 前置除外：「不保CAR-T治疗」
+#     · 后置除外：「CAR-T治疗不保」
+#   ⇒ 自由文本侧（`_NEG_MARKERS` → 医疗**出现级** + **记录级**除外）与
+#     结构化侧（`_STRUCTURED_NEGATION_TOKENS`）**同源**（一处增词，两路生效）。
+#   ⚠ 「不保证」（续保不保证）**不是**治疗除外 → 由 canonical 守卫剔除。
+_SHARED_EXCLUSION_NOT_COVERED = (
+    "不保",
+)
+
 _NEG_MARKERS_BOTH = (
     # 共享「不予给付」词表（结构化校验**同源** · 官方残余 W / Y）
     *_SHARED_NONPAYMENT_NEGATIONS,
@@ -411,6 +432,7 @@ _NEG_MARKERS_BOTH = (
 #   路径（`_record_exclusion_keywords`）**同口径**（同一份 `_NEG_MARKERS`）。
 #   …
     *_SHARED_EXCLUSION_SCOPE,
+    *_SHARED_EXCLUSION_NOT_COVERED,
 )
 _NEG_MARKERS = tuple(sorted(
     set(_NEG_MARKERS_FORWARD + _NEG_MARKERS_BACKWARD + _NEG_MARKERS_BOTH),
@@ -471,6 +493,7 @@ _EXCL_ALL_LITERALS = (
     *_EXCL_CATEGORY_EXTRA_LITERALS,
     *_EXCL_SUBJECT_EXTRA_LITERALS,
     *_EXCL_GENERAL_LITERALS,
+    *_SHARED_EXCLUSION_NOT_COVERED,
 )
 
 # ── 语义族**别名**（任务书口径 · 共享族 + 补充族的完整并集）──
@@ -683,6 +706,25 @@ def _treatment_occurrences(blob):
     return occ
 
 
+def _marker_is_renewal_phrase(text, pos, marker):
+    """该否定标记是否落在**续保类表述**（「不保证」）上 → bool（canonical）
+
+    ⚠ 官方 SDI-4（2026-12-04 公开复扫）remediation 原文（要点）：
+      "Distinguish 「不保证」 renewal language from treatment exclusions to
+       avoid false positives."
+    ⇒ 「不保证」（续保不保证）**不是**治疗除外 —— 保证 ≠ 承保 →
+      **不**登记为除外标记（避免误压制真实承保宣称）。
+    ⚠ fail-closed：只对「不保 + 证」这一组合生效（其余标记不受影响）。
+    """
+    if not text or not isinstance(text, str):
+        return False
+    if marker != "不保":
+        return False
+    if pos < 0 or pos + len(marker) > len(text):
+        return False
+    return text[pos + len(marker): pos + len(marker) + 1] == "证"
+
+
 def _negation_marker_spans(blob):
     """blob 中全部否定/除外词的出现位置 → [(start, end, marker), ...]
 
@@ -695,7 +737,11 @@ def _negation_marker_spans(blob):
     for m in _NEG_MARKERS:
         i = blob.find(m)
         while i != -1:
-            spans.append((i, i + len(m), m))
+            # ⚠ 官方 SDI-4（2026-12-04 公开复扫）remediation：
+            #   「不保证」是**续保**表述 → **不**登记为治疗除外标记
+            #   （canonical 守卫 · 与类别级路径共用同一实现）。
+            if not _marker_is_renewal_phrase(blob, i, m):
+                spans.append((i, i + len(m), m))
             i = blob.find(m, i + 1)
     # ⚠ 通用模式命中（**单一事实源** · 官方残余 AC 一次性修法 C）——
 #   …
@@ -4153,7 +4199,8 @@ def _crx_ci_marker_positions(segment):
                 break
             pos = i + len(mk)
             # 「不保证」（续保不保证）不是除外标记 —— 保证 ≠ 承保
-            if mk == "不保" and segment[i + len(mk):i + len(mk) + 1] == "证":
+            #   （canonical 守卫 · 与医疗侧共用同一实现）
+            if _marker_is_renewal_phrase(segment, i, mk):
                 continue
             hits.append((i, i + len(mk), mk))
     hits.sort()
@@ -4800,6 +4847,49 @@ def _crx_record_mild_excluded(product):
 #   ⚠ 判定**子句级**（一句话里既有肯定又有否定时，否定子句不提供肯定证据）。
 
 
+# ⚠ 官方 SDI-4（2026-12-04 公开复扫 · ai v2.4.70 / china v2.4.67 · Excessive
+#   Agency · MEDIUM）remediation 原文（要点）：
+#     "Require typed, schema-validated evidence of an actual critical-illness
+#      insurance benefit, distinguishing service availability from coverage
+#      and payout obligations. Apply the same validation to text and
+#      structured identifiers, treating service-only or ambiguous
+#      descriptions as unverified and propagating a limitation into the
+#      final plan. Add regression tests for 「重疾医疗服务」 and
+#      「重疾保障服务」 in highlights."
+#
+# ⇒ **显式白名单**（单一事实源 · 两库同口径 · 文本路径与结构化标识路径**共用**）：
+#   **服务可得性**类中心语（≠ 承保责任 / 给付义务）。
+#   语料实证：本地产品库出现「重疾绿通服务」「重疾一日赔服务」；
+#   官方复扫点名「重疾医疗服务」「重疾保障服务」。
+#   ⚠ **不得**并入 `_CRX_CI_NON_ASSERTIVE_HEADS`（那是**整短语**降格）——
+#     服务类提及只降格**它自己那一处绑定**，同一短语里的真实承保证据**必须**保留。
+_CRX_CI_SERVICE_OFFER_HEADS = ("服务", "绿通")
+
+
+def _crx_ci_binding_is_service_offer(segment, pos, term_len):
+    """该绑定点是否落在**服务类中心语**（服务可得性）之上 → bool（canonical）
+
+    ⚠ 官方 SDI-4（2026-12-04 公开复扫）finding / remediation 原文见
+      `_CRX_CI_SERVICE_OFFER_HEADS` 上方注释（两库同文）。
+
+    ⇒ **单一 canonical 判定**（两库同口径 · 文本路径与结构化标识路径**共用**）：
+      中文名词短语**中心语后置** → 承保谓词后面紧跟**服务类中心语**时，
+      该谓词只是**服务可得性**的修饰语（「保障服务」= 提供保障的**服务**，
+      不是**承保责任**）→ **不得**授权重疾承保宣称。
+    ⚠ fail-closed：命中服务类中心语 → 该绑定点按「非承保证据」处理。
+    ⚠ 非字符串 / 越界 → False（无法判定 → 不误伤既有口径）。
+    """
+    if not segment or not isinstance(segment, str):
+        return False
+    if pos < 0 or term_len <= 0 or pos + term_len > len(segment):
+        return False
+    tail = segment[pos + term_len:]
+    for head in _CRX_CI_SERVICE_OFFER_HEADS:
+        if tail.startswith(head):
+            return True
+    return False
+
+
 def _crx_ci_phrase_binds_coverage_subject(phrase):
     """该**短语**是否把重疾类词绑定到承保谓词 / 重疾疾病数量 → bool
 
@@ -4819,8 +4909,21 @@ def _crx_ci_phrase_binds_coverage_subject(phrase):
             tail = phrase[i + len(tok): i + len(tok) + _CRX_CI_BIND_GAP
                           + _CRX_CI_MAX_TERM_LEN]
             for term in _CRX_CI_BOUND_COVERAGE_TERMS:
-                pos = tail.find(term)
-                if 0 <= pos <= _CRX_CI_BIND_GAP:
+                # ⚠ 同一谓词可能出现多次：逐个绑定点判定（服务类提及只降格
+                #   **它自己那一处**，其余绑定点**必须**保留）。
+                _find_from = 0
+                while True:
+                    pos = tail.find(term, _find_from)
+                    if pos < 0:
+                        break
+                    _find_from = pos + 1
+                    if pos > _CRX_CI_BIND_GAP:
+                        break
+                    # ⚠ 官方 SDI-4（2026-12-04 公开复扫）remediation：
+                    #   「…保障服务」「…医疗服务」= **服务可得性**提及，
+                    #   **不是**承保责任 / 给付义务 → 该绑定点**不得**授权。
+                    if _crx_ci_binding_is_service_offer(tail, pos, len(term)):
+                        continue
                     return True
             # ② 重疾类词**前**带重疾疾病数量（「120种重疾」）
             head = phrase[max(0, i - _CRX_CI_QTY_GAP): i]
