@@ -4906,8 +4906,18 @@ def _crx_ci_phrase_binds_coverage_subject(phrase):
                 break
             start = i + 1
             # ① 承保谓词紧邻重疾类词（允许 ≤ `_CRX_CI_BIND_GAP` 字修饰语）
-            tail = phrase[i + len(tok): i + len(tok) + _CRX_CI_BIND_GAP
-                          + _CRX_CI_MAX_TERM_LEN]
+            # ⚠ 官方 SDI-4（2026-12-04 公开复扫 · ai v2.4.71 / china v2.4.68）remediation：
+            #   「Keep the complete phrase available for semantic validation and
+            #    restrict only the permitted starting position of a coverage
+            #    term. Pass the full suffix and correct offsets to the
+            #    service-offer check.」
+            # ⇒ **窗口只用于定位绑定点起点**（承保谓词起始位置 ≤ GAP）；
+            #   **服务类判定必须拿到完整短语后缀**。
+            #   反例（截断 bug）：窗口只有 GAP+MAX_TERM_LEN=5 字时，
+            #   「重疾额外保障服务」只剩「额外保障服」→ 服务检查看不到
+            #   「服务」中心语 → 服务类提及反而授权了重疾承保宣称。
+            full_tail = phrase[i + len(tok):]
+            tail = full_tail[: _CRX_CI_BIND_GAP + _CRX_CI_MAX_TERM_LEN]
             for term in _CRX_CI_BOUND_COVERAGE_TERMS:
                 # ⚠ 同一谓词可能出现多次：逐个绑定点判定（服务类提及只降格
                 #   **它自己那一处**，其余绑定点**必须**保留）。
@@ -4922,7 +4932,9 @@ def _crx_ci_phrase_binds_coverage_subject(phrase):
                     # ⚠ 官方 SDI-4（2026-12-04 公开复扫）remediation：
                     #   「…保障服务」「…医疗服务」= **服务可得性**提及，
                     #   **不是**承保责任 / 给付义务 → 该绑定点**不得**授权。
-                    if _crx_ci_binding_is_service_offer(tail, pos, len(term)):
+                    # ⚠ 用**完整后缀 + 正确偏移**做服务类判定
+                    #   （tail 是 full_tail 的前缀 → pos 偏移在两者间一致）。
+                    if _crx_ci_binding_is_service_offer(full_tail, pos, len(term)):
                         continue
                     return True
             # ② 重疾类词**前**带重疾疾病数量（「120种重疾」）
