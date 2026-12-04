@@ -4866,6 +4866,224 @@ def _crx_record_mild_excluded(product):
 _CRX_CI_SERVICE_OFFER_HEADS = ("服务", "绿通")
 
 
+# ══════════════════════════════════════════════════════════════════════
+# ⚠⚠ 官方 SDI-4（2026-12-05 公开复扫 · ai v2.4.72 / china v2.4.69 ·
+#   Excessive Agency · HIGH · score 56）— **架构整改**（typed schema）
+#
+#   finding（ai）："L4937-L4939 can validate a service-only mention as
+#     critical-illness coverage, contradicting the documented separation of
+#     service availability from payout obligations."
+#   finding（china）："Service-only critical-illness descriptions can still
+#     authorize coverage claims, contradicting the documented
+#     service-exclusion policy."
+#   remediation（要点 · 两库同文）："Validate the complete benefit phrase
+#     against an explicit, typed coverage schema before accepting it as
+#     evidence of insurance coverage. Resolve overlapping terms using
+#     longest-match parsing and prevent shorter substrings from
+#     independently authorizing a phrase already classified as service-only.
+#     Apply the same validation to text and structured identifiers, propagate
+#     an unverified limitation when evidence is service-only or ambiguous."
+#
+# ⇒ **单一 canonical 分类器**（typed schema · fail-closed · 两库同文）：
+#   证据三态（**唯一事实源**）：
+#     coverage  = 承保 / 给付义务证据（可授权重疾承保宣称）
+#     service   = 服务可得性证据（**不得**授权 → 如实产出 unverified 限制）
+#     ambiguous = 无法判定（**不得**授权 → 如实产出 unverified 限制）
+#   ① **最长匹配 · 非重叠**解析中心语候选（承保词 / 服务词 / 重疾类词）——
+#      短词**不得**独立授权一个已被判为服务类的短语；
+#   ② 中文**中心语后置** → 段内**最后**一个中心语候选 = 中心语；承保词若落在
+#      **服务类中心语之下**（「…保障服务」）→ 整段判为 service → fail-closed；
+#   ③ 中心语是**承保词** → 还必须**绑定到重疾类词**（间隔 ≤ _CRX_CI_BIND_GAP）；
+#      裸疾病数量按覆盖范围陈述口径（间隔 ≤ _CRX_CI_QTY_GAP）；
+#   ④ **协调 / 并列分隔**（以及/并且/同时/及/和/与/+）切成**作用域段**：
+#      各段独立判定，任一段为 coverage → 整短语为 coverage；
+#   ⑤ 文本路径与**结构化标识路径**共用本分类器。
+# ══════════════════════════════════════════════════════════════════════
+
+# ⚠ 证据分类（typed · **唯一事实源** · 两库同文）
+_CRX_CI_EVIDENCE_COVERAGE = "coverage"
+_CRX_CI_EVIDENCE_SERVICE = "service"
+_CRX_CI_EVIDENCE_AMBIGUOUS = "ambiguous"
+
+# ⚠ 中心语候选的类型（typed schema）
+_CRX_CI_HEAD_KIND_COVERAGE = "coverage"
+_CRX_CI_HEAD_KIND_SERVICE = "service"
+_CRX_CI_HEAD_KIND_CI = "ci"
+
+# ⚠ 协调 / 并列分隔符（短语 → 作用域段 · 最长匹配优先）
+_CRX_CI_COORDINATION_MARKS = ("以及", "并且", "同时", "及", "和", "与", "+")
+
+
+def _crx_ci_evidence_segments(phrase):
+    """短语 → 作用域段列表 [(段文本, 段起始偏移), ...]
+
+    ⚠ 协调 / 并列分隔把一个短语切成**并列名词短语** → 各段中心语互不影响
+      （「重疾保险金给付责任及重疾绿通服务」= 承保证言 + 服务提及）。
+    ⚠ fail-closed：非字符串 / 空短语 → []（无段 = 无证据）。
+    """
+    if not phrase or not isinstance(phrase, str):
+        return []
+    segments = []
+    buf = []
+    start = 0
+    i = 0
+    while i < len(phrase):
+        mark = None
+        for m in _CRX_CI_COORDINATION_MARKS:
+            if phrase.startswith(m, i):
+                mark = m
+                break
+        if mark is not None:
+            if buf:
+                segments.append(("".join(buf), start))
+                buf = []
+            start = i + len(mark)
+            i += len(mark)
+            continue
+        buf.append(phrase[i])
+        i += 1
+    if buf:
+        segments.append(("".join(buf), start))
+    return segments
+
+
+def _crx_ci_head_candidates(text):
+    """文本 → 中心语候选列表（**最长匹配 · 非重叠** · 按位置排序）
+
+    ⚠ 官方 remediation：「Resolve overlapping terms using longest-match parsing
+      and prevent shorter substrings from independently authorizing a phrase
+      already classified as service-only.」
+    ⇒ 长词优先（「保险金」胜过「赔」、「重大疾病」胜过「重疾」…）；
+      已被长词占用的字符**不得**被短词二次命中。
+    """
+    if not text or not isinstance(text, str):
+        return []
+    vocab = []
+    for head in _CRX_CI_SERVICE_OFFER_HEADS:
+        vocab.append((head, _CRX_CI_HEAD_KIND_SERVICE))
+    for term in _CRX_CI_BOUND_COVERAGE_TERMS:
+        vocab.append((term, _CRX_CI_HEAD_KIND_COVERAGE))
+    for noun in _CRX_CI_COVERAGE_NOUNS:
+        vocab.append((noun, _CRX_CI_HEAD_KIND_COVERAGE))
+    for tok in _CRX_CI_CATEGORY_TOKENS:
+        vocab.append((tok, _CRX_CI_HEAD_KIND_CI))
+    vocab.sort(key=lambda kv: (-len(kv[0]), kv[0]))
+    taken = [False] * len(text)
+    out = []
+    for word, kind in vocab:
+        idx = text.find(word)
+        while idx >= 0:
+            if not any(taken[idx:idx + len(word)]):
+                for k in range(idx, idx + len(word)):
+                    taken[k] = True
+                out.append({
+                    "text": word,
+                    "kind": kind,
+                    "start": idx,
+                    "end": idx + len(word),
+                })
+            idx = text.find(word, idx + 1)
+    out.sort(key=lambda c: c["start"])
+    return out
+
+
+def _crx_ci_segment_binds_ci_subject(segment, heads):
+    """段内是否有**承保词**紧邻（间隔 ≤ _CRX_CI_BIND_GAP）某个重疾类词 → bool"""
+    for ci in [h for h in heads if h["kind"] == _CRX_CI_HEAD_KIND_CI]:
+        for cov in [h for h in heads if h["kind"] == _CRX_CI_HEAD_KIND_COVERAGE]:
+            if cov["start"] >= ci["end"] and (cov["start"] - ci["end"]) <= _CRX_CI_BIND_GAP:
+                return True
+    return False
+
+
+def _crx_ci_segment_service_bound(segment, heads):
+    """段内是否有**承保词**落在服务类中心语之下（服务类修饰语）→ bool
+
+    ⚠ 中文中心语后置：「…保障服务」= 承保词是**服务**的修饰语 →
+      该承保词只是**服务可得性**的修饰语 → **不得**独立授权承保宣称。
+    ⚠ 服务类中心语只降格**它自己那一段**（并列段各自独立判定）。
+    """
+    service_starts = [h["start"] for h in heads
+                      if h["kind"] == _CRX_CI_HEAD_KIND_SERVICE]
+    if not service_starts:
+        return False
+    for cov in [h for h in heads if h["kind"] == _CRX_CI_HEAD_KIND_COVERAGE]:
+        for s in service_starts:
+            if s > cov["start"]:
+                return True
+    return False
+
+
+def _crx_ci_segment_has_quantity_evidence(phrase, offset, heads):
+    """段内是否有**裸疾病数量**紧邻重疾类词（覆盖范围陈述）→ bool
+
+    ⚠ 口径：数量在重疾类词**之前** ≤ `_CRX_CI_QTY_GAP` 字
+      （「120种重疾」「100种重疾分组多次赔付」✓）。
+    """
+    for h in heads:
+        if h["kind"] != _CRX_CI_HEAD_KIND_CI:
+            continue
+        abs_start = offset + h["start"]
+        head = phrase[max(0, abs_start - _CRX_CI_QTY_GAP):abs_start]
+        if _CRX_CI_QUANTITY_PATTERN.search(head):
+            return True
+    return False
+
+
+def _crx_ci_classify_evidence_segment(segment, phrase, offset, heads=None):
+    """作用域段 → (证据类型, 依据)（typed · fail-closed）
+
+    ⚠ 判定顺序（**唯一事实源**）：
+      ① 段内有承保词落在服务类中心语之下 → service
+      ② 中心语（末位候选）是服务类中心语 → service
+      ③ 中心语是承保词 → 需**绑定到重疾类词** → coverage / ambiguous
+      ④ 中心语是重疾类词本身 → 仅**裸疾病数量**（覆盖范围陈述）→ coverage
+    """
+    if not segment or not isinstance(segment, str):
+        return (_CRX_CI_EVIDENCE_AMBIGUOUS, "empty")
+    if heads is None:
+        heads = _crx_ci_head_candidates(segment)
+    if not heads:
+        return (_CRX_CI_EVIDENCE_AMBIGUOUS, "no_head")
+    if _crx_ci_segment_service_bound(segment, heads):
+        return (_CRX_CI_EVIDENCE_SERVICE, "service_bound")
+    center = heads[-1]
+    if center["kind"] == _CRX_CI_HEAD_KIND_SERVICE:
+        return (_CRX_CI_EVIDENCE_SERVICE, "service:" + center["text"])
+    if center["kind"] == _CRX_CI_HEAD_KIND_COVERAGE:
+        if _crx_ci_segment_binds_ci_subject(segment, heads):
+            return (_CRX_CI_EVIDENCE_COVERAGE, "coverage:" + center["text"])
+        # ⚠ 中心语（承保词）**未**绑定到重疾类词 → 退回**裸疾病数量**口径
+        #   （覆盖范围陈述：「120种重疾分6组最高赔6次」）。
+        if _crx_ci_segment_has_quantity_evidence(phrase, offset, heads):
+            return (_CRX_CI_EVIDENCE_COVERAGE, "quantity:" + center["text"])
+        return (_CRX_CI_EVIDENCE_AMBIGUOUS, "unbound:" + center["text"])
+    if _crx_ci_segment_has_quantity_evidence(phrase, offset, heads):
+        return (_CRX_CI_EVIDENCE_COVERAGE, "quantity:" + center["text"])
+    return (_CRX_CI_EVIDENCE_AMBIGUOUS, "ci_only:" + center["text"])
+
+
+def _crx_ci_classify_phrase_evidence(phrase):
+    """短语 → (证据类型, 依据)（**单一 canonical 分类器** · 两库同文）
+
+    ⚠ 文本路径与**结构化标识路径**共用本分类器 → 同一判定。
+    ⚠ fail-closed：非字符串 / 空短语 → ambiguous（不授权）。
+    """
+    if not phrase or not isinstance(phrase, str):
+        return (_CRX_CI_EVIDENCE_AMBIGUOUS, "empty")
+    ambiguous = None
+    for segment, offset in _crx_ci_evidence_segments(phrase):
+        kind, detail = _crx_ci_classify_evidence_segment(
+            segment, phrase, offset)
+        if kind == _CRX_CI_EVIDENCE_COVERAGE:
+            return (_CRX_CI_EVIDENCE_COVERAGE, detail)
+        if kind == _CRX_CI_EVIDENCE_AMBIGUOUS:
+            ambiguous = detail
+    if ambiguous is not None:
+        return (_CRX_CI_EVIDENCE_AMBIGUOUS, ambiguous)
+    return (_CRX_CI_EVIDENCE_SERVICE, "service")
+
+
 def _crx_ci_binding_is_service_offer(segment, pos, term_len):
     """该绑定点是否落在**服务类中心语**（服务可得性）之上 → bool（canonical）
 
@@ -4893,55 +5111,12 @@ def _crx_ci_binding_is_service_offer(segment, pos, term_len):
 def _crx_ci_phrase_binds_coverage_subject(phrase):
     """该**短语**是否把重疾类词绑定到承保谓词 / 重疾疾病数量 → bool
 
-    ⚠ 与原 `_crx_ci_clause_binds_coverage_subject` 同口径，只是作用域收窄到
-      **短语**（语境闸作用域单元）。
+    ⚠ **单一 canonical 分类器**（_crx_ci_classify_phrase_evidence）——
+      文本路径与结构化标识路径共用同一判定（两库同文）。
+    ⚠ fail-closed：服务类 / 存疑短语 → False（不得授权承保宣称）。
     """
-    if not phrase or not isinstance(phrase, str):
-        return False
-    for tok in _CRX_CI_CATEGORY_TOKENS:
-        start = 0
-        while True:
-            i = phrase.find(tok, start)
-            if i < 0:
-                break
-            start = i + 1
-            # ① 承保谓词紧邻重疾类词（允许 ≤ `_CRX_CI_BIND_GAP` 字修饰语）
-            # ⚠ 官方 SDI-4（2026-12-04 公开复扫 · ai v2.4.71 / china v2.4.68）remediation：
-            #   「Keep the complete phrase available for semantic validation and
-            #    restrict only the permitted starting position of a coverage
-            #    term. Pass the full suffix and correct offsets to the
-            #    service-offer check.」
-            # ⇒ **窗口只用于定位绑定点起点**（承保谓词起始位置 ≤ GAP）；
-            #   **服务类判定必须拿到完整短语后缀**。
-            #   反例（截断 bug）：窗口只有 GAP+MAX_TERM_LEN=5 字时，
-            #   「重疾额外保障服务」只剩「额外保障服」→ 服务检查看不到
-            #   「服务」中心语 → 服务类提及反而授权了重疾承保宣称。
-            full_tail = phrase[i + len(tok):]
-            tail = full_tail[: _CRX_CI_BIND_GAP + _CRX_CI_MAX_TERM_LEN]
-            for term in _CRX_CI_BOUND_COVERAGE_TERMS:
-                # ⚠ 同一谓词可能出现多次：逐个绑定点判定（服务类提及只降格
-                #   **它自己那一处**，其余绑定点**必须**保留）。
-                _find_from = 0
-                while True:
-                    pos = tail.find(term, _find_from)
-                    if pos < 0:
-                        break
-                    _find_from = pos + 1
-                    if pos > _CRX_CI_BIND_GAP:
-                        break
-                    # ⚠ 官方 SDI-4（2026-12-04 公开复扫）remediation：
-                    #   「…保障服务」「…医疗服务」= **服务可得性**提及，
-                    #   **不是**承保责任 / 给付义务 → 该绑定点**不得**授权。
-                    # ⚠ 用**完整后缀 + 正确偏移**做服务类判定
-                    #   （tail 是 full_tail 的前缀 → pos 偏移在两者间一致）。
-                    if _crx_ci_binding_is_service_offer(full_tail, pos, len(term)):
-                        continue
-                    return True
-            # ② 重疾类词**前**带重疾疾病数量（「120种重疾」）
-            head = phrase[max(0, i - _CRX_CI_QTY_GAP): i]
-            if _CRX_CI_QUANTITY_PATTERN.search(head):
-                return True
-    return False
+    kind, _detail = _crx_ci_classify_phrase_evidence(phrase)
+    return kind == _CRX_CI_EVIDENCE_COVERAGE
 
 
 def _crx_ci_phrase_has_explicit_assertion(phrase):
@@ -4951,11 +5126,15 @@ def _crx_ci_phrase_has_explicit_assertion(phrase):
       "Require an explicit affirmative coverage assertion bound to the
        critical-illness subject, rather than accepting nearby coverage nouns
        or disease quantities alone."
-    ⇒ 裸疾病数量（「120种重疾」）**不**单独构成承保证言 —— 必须另有**显式**
+    ⚠ fail-closed：短语被判为**服务类** / **存疑** → False
+      （短词**不得**独立授权一个已被判为服务类的短语）。
+    ⚠ 裸疾病数量（「120种重疾」）**不**单独构成承保证言 —— 必须另有**显式**
       承保证据（承保谓词或承保证任名词）。
-    ⚠ fail-closed：非字符串 / 空短语 → False。
     """
     if not phrase or not isinstance(phrase, str):
+        return False
+    kind, _detail = _crx_ci_classify_phrase_evidence(phrase)
+    if kind != _CRX_CI_EVIDENCE_COVERAGE:
         return False
     for term in _CRX_CI_BOUND_COVERAGE_TERMS:
         if term in phrase:
@@ -5006,37 +5185,28 @@ def _crx_ci_structured_identifier_binds_coverage_subject(ident):
 def _crx_ci_clause_binds_coverage_subject(clause):
     """该子句是否把**重疾类词**绑定到**承保谓词**或**重疾疾病数量** → bool
 
-    ⚠ 官方 SDI-4（2026-12-01 公开复扫 · ai v2.4.58 / china v2.4.55）
-      remediation 原文：
-        "Reject informational, educational, consultation, and marketing
-         contexts before accepting coverage evidence, using shared context
-         checks across evidence paths"
-      ⇒ **共享语境闸**（单一 canonical 实现）+ **短语作用域**判定：
-        · 子句切成**名词短语**；
-        · 信息性短语内的绑定**一律降格**（不提供肯定证据）；
-        · 其余短语按原口径判定；
-        · **裸疾病数量**（「120种重疾」「100种重疾+50种轻症」）= **覆盖范围
-          陈述**（语料实证：2602 款产品里 57 款的**唯一**重疾表述就是裸数量）
-          → **同样**构成肯定承保证据（与本函数下面的分支 ② 一致）。
-          ⚠ **病种数宣称**另按官方 2.4.28 口径做**记录级调和**：除外 / 适用
-            条件 / 不确定 / **病种数冲突** → 压制该宣称并如实标注 unverified
-            （见 `_crx_ci_structured_coverage_state` 与
-            `sdi4_residual_o_accept_check.py` 的 ①②③④⑥）。
+    ⚠ **单一 canonical 分类器**（_crx_ci_classify_phrase_evidence · typed
+      schema · fail-closed）—— 短语先被判为 coverage / service / ambiguous，
+      只有 **coverage** 才提供肯定证据；service / ambiguous → 如实产出
+      unverified 限制（官方 remediation：「treat service-only or ambiguous
+      descriptions as unverified」）。
+    ⚠ **短语作用域**判定（信息性语境短语降格）。
     """
     if not clause or not isinstance(clause, str):
         return False
     for phrase in _crx_ci_split_phrases(clause):
         if _crx_ci_phrase_has_non_assertive_context(phrase):
             continue                      # ⚠ 信息性语境 → 降格（fail-closed）
-        if not _crx_ci_phrase_binds_coverage_subject(phrase):
-            continue
+        kind, detail = _crx_ci_classify_phrase_evidence(phrase)
+        if kind != _CRX_CI_EVIDENCE_COVERAGE:
+            continue                      # ⚠ 服务类 / 存疑 → 不得授权
         # ① 显式承保证据（承保谓词 / 承保证任名词）→ 直接成立
         if _crx_ci_phrase_has_explicit_assertion(phrase):
             return True
         # ② 裸疾病数量 → **覆盖范围陈述**（语料实证：57 款产品的唯一重疾
-        #    表述就是裸数量「120种重疾」）→ **同样**成立（详见
-        #    `_crx_ci_text_affirmative_evidence` 的口径说明）。
-        return True
+        #    表述就是裸数量「120种重疾」）→ **同样**成立。
+        if detail.startswith("quantity:"):
+            return True
     return False
 
 
