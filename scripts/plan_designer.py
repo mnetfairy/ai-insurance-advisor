@@ -1175,6 +1175,13 @@ def _structured_text_is_negative(text):
     ⚠ 命中**字面词表**或**通用模式**即判否定；**存疑对冲**的命中
       （`_excl_hit_is_hedged`）**不算**否定 → 由 `_structured_contains_uncertainty`
       判 **ambiguous** → **仍然压制**（官方残余 AC 已知坑 · 任务书 §④·1）。
+
+    ⚠⚠ 官方 SDI-4（2026-12-06 公开复扫 · ai v2.4.76）finding 原文：
+      "Structured coverage validation treats renewal-disclaimer language as a
+       treatment exclusion, contrary to the documented distinction."
+    ⇒ **续保类表述 ≠ 治疗除外**：「不保证续保」里的「不保」
+      **不得**当除外证据 → 与自由文本侧 `_marker_is_renewal_phrase`
+      **同一份 canonical 守卫**（不新增词表 · 不做表达式补丁）。
     """
     if not isinstance(text, str):
         return False
@@ -1183,10 +1190,12 @@ def _structured_text_is_negative(text):
     if not s:
         return False
     # ① 字面词表（**单一事实源**派生）—— 逐处命中判定（存疑对冲除外）
+    #    ⚠ 续保守卫（canonical · 与自由文本侧同实现）—— 「不保证」不得当除外证据
     for _tok in _STRUCTURED_NEGATION_TOKENS:
         _start = s.find(_tok)
         while _start != -1:
-            if not _excl_hit_is_hedged(s, _start):
+            if (not _marker_is_renewal_phrase(s, _start, _tok)
+                    and not _excl_hit_is_hedged(s, _start)):
                 return True
             _start = s.find(_tok, _start + 1)
     # ② 通用模式（**与自由文本侧同一份** `_EXCL_PATTERNS` · 官方残余 AC
