@@ -39,6 +39,13 @@ import json
 import os
 import re
 
+# 🆕 2026-12-06：F35 用例直接引用模块级 plan_designer（原先只 importlib 加载别的模块，
+#   导致 NameError: name 'plan_designer' is not defined → 该用例从来没跑过）
+try:
+    import plan_designer  # noqa: E402,F401
+except Exception:  # pragma: no cover
+    plan_designer = None
+
 
 # ==================================================================
 # 【AE1 脆化修复】AST 精确取函数体

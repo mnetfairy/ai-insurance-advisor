@@ -1448,6 +1448,32 @@ def _structured_bare_string_matches(ident, norm_kw):
         start = idx + 1
 
 
+def _strip_trailing_negation(text):
+    """剥离「标识 + 否定词」形态里的**尾部**否定词（只动尾部，中间不动）。
+
+    🆕 2026-12-06（F20.4）："CAR-T excluded" 若不剥离，规范化后是 "cartexcluded"，
+    ASCII 字母属标识符延续字符 → 标识边界不成立 → 显式除外信号被吞掉。
+
+    ⚠ 边界语义不变：
+      "CAR-T excluded" → "CAR-T"        （该压制的现在压住了）
+      "CAR-TX除外"      → "CAR-TX"       （仍不匹配 CAR-T → 不误压制）
+      "CAR-T治疗除外"   → "CAR-T治疗"    （中文路径行为不变）
+      "excluded"        → "excluded"     （整串就是否定词 → 不动）
+    """
+    if not isinstance(text, str) or not text.strip():
+        return text
+    low = text.lower()
+    for tok in _STRUCTURED_NEGATION_TOKENS:
+        if not tok or len(tok) < 2:
+            continue
+        if not low.endswith(tok.lower()):
+            continue
+        head = text[: len(text) - len(tok)].rstrip(" \t\u3000:：,，;；-—_、")
+        if head:
+            return head
+    return text
+
+
 def _structured_bare_string_state(item, norm_kw):
     """**裸字符串**治疗条目的承保决定状态（授权与压制**共用**的唯一 schema）。
 
@@ -1458,7 +1484,14 @@ def _structured_bare_string_state(item, norm_kw):
     """
     if not isinstance(item, str) or not norm_kw:
         return None
-    ident = _normalize_treatment_identifier(item)
+    # 🆕 2026-12-06（修复 F20.4 · 英文否定词被并进标识符）：
+    #   「CAR-T excluded」规范化后是 "cartexcluded" —— ASCII 字母是**标识符延续字符**
+    #   → 标识边界不成立 → _structured_bare_string_matches 判不匹配 → **不压制**
+    #   → 显式除外信号被吞掉（Excessive Agency 类缺陷）。
+    #   中文没这问题（"CAR-T治疗除外" → "cart治疗除外"，中文字符不是标识符延续字符）。
+    #   修法：**先剥离尾部否定词再规范化标识符**；否定判定仍用原串。
+    #   ⚠ 边界语义不变：「CAR-TX除外」→ 剥成 "CAR-TX" → 仍不匹配 CAR-T → 不误压制。
+    ident = _normalize_treatment_identifier(_strip_trailing_negation(item))
     if not ident:
         return None
     if not _structured_bare_string_matches(ident, norm_kw):
