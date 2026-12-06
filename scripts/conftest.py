@@ -67,33 +67,32 @@ def products_json_path():
 
 @pytest.fixture(scope="session")
 def db():
-    """**真实** `references/products.json` 的解析结果。
-
-    返回 dict：`{"_meta": {...}, "products": [...]}`。
-
-    ⚠ 关键点：这里读的是**真实库**，不是合成样本。
-       合成样本的测试再多，也拦不住「真实库被污染」（见 2026-12-06 事故）。
-    """
+    """正式测试必须加载真实产品库；文件缺失、损坏或结构异常均视为失败。"""
     if not os.path.exists(PRODUCTS_JSON):
-        pytest.skip(
-            "产品库不存在：%s —— 无法执行依赖真实数据的用例"
-            "（skill=%s）" % (PRODUCTS_JSON, SKILL_NAME)
+        pytest.fail(
+            "产品库不存在：%s（skill=%s）" % (PRODUCTS_JSON, SKILL_NAME),
+            pytrace=False,
         )
     try:
         with open(PRODUCTS_JSON, "r", encoding="utf-8") as f:
             data = json.load(f)
     except (ValueError, OSError) as exc:
-        pytest.skip(
+        pytest.fail(
             "产品库无法解析：%s —— %s（skill=%s）"
-            % (PRODUCTS_JSON, exc, SKILL_NAME)
+            % (PRODUCTS_JSON, exc, SKILL_NAME),
+            pytrace=False,
         )
-    if not isinstance(data, dict) or "products" not in data:
-        pytest.skip(
-            "产品库结构异常（缺 _meta / products）：%s —— 顶层键=%r"
-            % (PRODUCTS_JSON, sorted(data) if isinstance(data, dict) else type(data).__name__)
+    if (
+        not isinstance(data, dict)
+        or not isinstance(data.get("_meta"), dict)
+        or not isinstance(data.get("products"), list)
+    ):
+        pytest.fail(
+            "产品库结构异常（必须包含对象 _meta 和数组 products）：%s"
+            % PRODUCTS_JSON,
+            pytrace=False,
         )
     return data
-
 
 @pytest.fixture(scope="session")
 def products(db):

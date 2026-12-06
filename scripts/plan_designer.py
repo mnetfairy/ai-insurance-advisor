@@ -27,6 +27,8 @@ import re
 import sys
 import unicodedata
 
+import premium_calculator as _premium_calculator
+
 # 产品有效性判定（与 premium_calculator.py 同一口径）
 #
 # references/products.json 字段取值分布探查结论（2536 款）：
@@ -86,6 +88,7 @@ def _is_product_eligible(product, include_discontinued=False):
 _RE_GUARANTEED_YEARS = re.compile(r"guaranteed_renewable_(\d+)\s*年")
 # 长期保证续保标记
 _RE_LONG_TERM_MARK = re.compile(r"long_term_with_guaranteed_renewable")
+_RE_GUARANTEED_YEARS_TEXT = re.compile(r"保证续保\s*(\d+)\s*年|(\d+)\s*年保证续保")
 
 
 def _parse_notes_list(product):
@@ -101,65 +104,62 @@ def _parse_notes_list(product):
 # ---------------------------------------------------------------------------
 
 def _renewal_duration_years(product):
-    """返回该产品保证续保的年限（年）。无法确定时返回 None。
+    """返回产品保证续保年限（年）；无法确定时返回 None。
 
-    判定口径（**只用结构化字段**，不做子串猜测）：
-      1. `coverage_period_parse_notes` 是产品库解析器写入的**权威标记**：
-         …
-         - 'long_term_with_guaranteed_renewable' → None（长期，不按年限计）
-         ⚠️ 该标记**优先于** duration_value：实测有 14 款「1年（保证续保20年）」的
-         duration_value=1（保险期间 1 年），但保证续保期是 20 年 —— 只看
-         duration_value 会把 20 年保证续保误判成 1 年。
-      2. 次选 `coverage_period_duration_unit == 'year'` → 取 `coverage_period_duration_value`。
-      3. `coverage_period_duration_unit == 'long_term'` → None（长期）。
-      4. `coverage_period_is_lifetime is True` → None（终身）。
+    优先级：解析器标记 → 原始保险期间文字中的明确保证续保表述 →
+    在没有续保文字冲突时才使用结构化期限字段。
+    绝不把「1年（保证续保20年）」的保险期间 1 年误当成保证续保年限。
     """
     notes = _parse_notes_list(product)
-    # ⚠️ SDI-4 整改 2026-11-10（v2.4.1）：**必须分两轮扫描，且 long_term 轮在前**。
-#
-# 审计原文：「The loop returns immediately upon finding a numeric renewal marker,
-# …
-# 'long_term_with_guaranteed_renewable'] cause the tool to report one-year
-# …
-#
-# 修法：**先扫完整张 notes 列表找 long_term 标记**（只要有一个就返回 None，
-# 长期保证续保不按年限计）；**没有 long_term 标记时**再扫数值型标记。
-# → 结果不再依赖 notes 的排列顺序。
     for note in notes:
         if _RE_LONG_TERM_MARK.search(note):
             return None
     for note in notes:
-        m = _RE_GUARANTEED_YEARS.search(note)
-        if m:
-            return int(m.group(1))
+        match = _RE_GUARANTEED_YEARS.search(note)
+        if match:
+            return int(match.group(1))
+
+    raw_period = product.get("coverage_period")
+    if isinstance(raw_period, str):
+        renewal_matches = list(_RE_GUARANTEED_YEARS_TEXT.finditer(raw_period))
+        if renewal_matches:
+            match = renewal_matches[0]
+            years = int(match.group(1) or match.group(2))
+            return years if years > 0 else None
+        if "长期保证续保" in raw_period:
+            return None
+        if "续保" in raw_period:
+            return None
 
     if product.get("coverage_period_is_lifetime") is True:
         return None
     unit = (product.get("coverage_period_duration_unit") or "").strip().lower()
     if unit == "long_term":
-        # 单位本身就是 long_term → 长期，不按年限计
         return None
     value = product.get("coverage_period_duration_value")
-    if unit == "year" and isinstance(value, (int, float)):
-        return int(value)
+    if unit == "year" and isinstance(value, int) and not isinstance(value, bool) and value > 0:
+        return value
     return None
 
 
 def _is_guaranteed_renewable(product):
-    """产品是否明确标注「保证续保」。"""
+    """产品是否明确标注保证续保。"""
     return product.get("coverage_period_guaranteed_renewable") is True
 
 
 def _has_long_term_renewal(product):
-    """产品是否带长期保证续保（long_term 单位、解析标记或终身）。"""
+    """产品是否带长期保证续保（结构化标记或原始文本明确表述）。"""
     for note in _parse_notes_list(product):
         if _RE_LONG_TERM_MARK.search(note):
+            return True
+    raw_period = product.get("coverage_period")
+    if product.get("coverage_period_guaranteed_renewable") is True and isinstance(raw_period, str):
+        if "长期保证续保" in raw_period:
             return True
     if product.get("coverage_period_is_lifetime") is True:
         return True
     unit = (product.get("coverage_period_duration_unit") or "").strip().lower()
     return unit == "long_term"
-
 
 # ⚠ 官方 SDI-4 残余 AF-S4（2026-12-01 公开复扫 · ai v2.4.57 · Excessive Agency ·
 #   LOW · confidence 0.99）finding 原文：
@@ -5661,62 +5661,73 @@ def select_products(products, product_type, criteria="recommended"):
         return sorted(filtered, key=lambda x: x.get("premium_per_10k", 999))
     return filtered
 
+def _plan_product_has_supported_pricing(product):
+    """方案设计只使用可计算保费且支持方案默认缴费期的产品。
+
+    方案原有默认缴费期保持不变：定期寿险/重疾险 20 年，储蓄险 10 年；
+    医疗险/意外险仍沿用原有年度通用费率口径。
+    """
+    product_type = product.get("type")
+    if not _premium_calculator._product_rate_available(product):
+        return False
+    if product_type in ("医疗险", "意外险"):
+        return True
+    if product_type in ("定期寿险", "重疾险", "储蓄险"):
+        required_term = "10年" if product_type == "储蓄险" else "20年"
+        return _premium_calculator._product_supports_payment_term(product, required_term)
+    return True
+
+
 def design_plan(plan_type, age, gender, annual_income, annual_budget, coverage_needs):
-    """设计保险方案"""
-    products = load_products()
+    """设计保险方案；未验证费率或默认缴费期的产品不参与方案报价。"""
+    all_products = load_products()
+    products = [p for p in all_products if _plan_product_has_supported_pricing(p)]
+    excluded_for_pricing = len(all_products) - len(products)
 
     if plan_type == "基础版":
-        return design_basic_plan(age, gender, annual_income, annual_budget, coverage_needs, products)
+        plan = design_basic_plan(age, gender, annual_income, annual_budget, coverage_needs, products)
     elif plan_type == "标准版":
-        return design_standard_plan(age, gender, annual_income, annual_budget, coverage_needs, products)
+        plan = design_standard_plan(age, gender, annual_income, annual_budget, coverage_needs, products)
     elif plan_type == "全面版":
-        return design_premium_plan(age, gender, annual_income, annual_budget, coverage_needs, products)
+        plan = design_premium_plan(age, gender, annual_income, annual_budget, coverage_needs, products)
     else:
         return None
 
+    if plan is not None:
+        plan["pricing_basis"] = _premium_calculator._PRICING_BASIS
+        plan["premium_is_estimate"] = True
+        plan.setdefault("limitations", [])
+        if excluded_for_pricing:
+            plan["limitations"].append({
+                "type": "pricing_data",
+                "product_count": excluded_for_pricing,
+                "reason": (
+                    f"有 {excluded_for_pricing} 款候选产品缺少可用费率或不支持方案默认缴费期，"
+                    "未纳入方案测算；未使用默认费率补价。"
+                ),
+            })
+        plan["limitations"].append({
+            "type": "pricing_basis",
+            "reason": (
+                "本方案保费为非绑定启发式估算，不构成保险公司正式报价；"
+                "实际保费以保险公司核保及出单结果为准。"
+            ),
+        })
+        plan["limitations"].append({
+            "type": "product_validity",
+            "reason": (
+                "产品状态来自静态产品库记录，并非实时在售或可投保确认；"
+                "请在投保前核对产品库状态、单品核查日期及保险公司最新信息。"
+            ),
+        })
+    return plan
+
 
 def calculate_product_premium(product, age, gender, coverage, payment_term):
-    """计算产品保费"""
-    age_factor = 1.0
-    if age >= 18 and age <= 30:
-        age_factor = 0.8
-    elif age >= 31 and age <= 40:
-        age_factor = 1.0
-    elif age >= 41 and age <= 50:
-        age_factor = 1.3
-    elif age >= 51 and age <= 55:
-        age_factor = 1.6
-
-    gender_factor = 1.0 if gender in ["男", "男性"] else 0.85
-
-    if product["type"] == "医疗险":
-        if age <= 30:
-            return max(coverage * 0.0003, 200)
-        elif age <= 40:
-            return max(coverage * 0.0004, 200)
-        elif age <= 50:
-            return max(coverage * 0.0006, 200)
-        else:
-            return max(coverage * 0.001, 200)
-
-    if product["type"] == "意外险":
-        return max(coverage * 0.001, 100)
-
-    payment_factor = 1.0
-    if payment_term == "趸交":
-        payment_factor = 0.85
-    elif payment_term == "3年":
-        payment_factor = 0.95
-    elif payment_term == "5年":
-        payment_factor = 1.0
-    elif payment_term == "10年":
-        payment_factor = 1.05
-    elif payment_term == "20年":
-        payment_factor = 1.15
-
-    base = (coverage / 10000) * product.get("premium_per_10k", 250)
-    return round(base * age_factor * gender_factor * payment_factor, 2)
-
+    """统一调用 premium_calculator 的保费核心，保持不同模块计算口径一致。"""
+    return _premium_calculator.calculate_premium(
+        product, age, gender, coverage, payment_term
+    )
 
 
 
@@ -7053,7 +7064,7 @@ def main():
             params = json.loads(raw)
         except Exception as e:
             print(json.dumps({"error": str(e)}, ensure_ascii=False))
-            return 0
+            return 1
     try:
         plans = generate_all_plans(
             params.get("age", 35),
@@ -7064,7 +7075,7 @@ def main():
         )
     except Exception as e:
         print(json.dumps({"error": str(e)}, ensure_ascii=False))
-        return 0
+        return 1
     print(json.dumps(plans, ensure_ascii=False, indent=2))
     return 0
 

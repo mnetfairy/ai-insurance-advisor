@@ -5151,9 +5151,10 @@ def test_f28_residual_s_shared_mild_state(pd=None):
           f"状态定义={_i_state} 记录级调用={_i_mild}")
     check("F28.8 源码级：宣称面必须过记录级轻症状态闸",
           '_crx_record_mild_state(product)["unverified"]' in src)
+    _limitation_count = src.count('_crx_ci_claim_state(crx_product).get("limitation")')
     check("F28.8 源码级：两个 plan builder 都必须传导共享状态的 limitation",
-          src.count('_crx_ci_claim_state(crx_product).get("limitation")') == 2,
-          f"命中 {src.count('_crx_ci_claim_state(crx_product).get("limitation")')} 次")
+          _limitation_count == 2,
+          f"命中 {_limitation_count} 次")
     check("F28.8 源码级：不得回退到只挂类别级限制",
           "_crx_lim = _crx_ci_category_limitation(crx_product)" not in src)
     return True
@@ -7380,6 +7381,8 @@ def test_g_af_residual_rootcauses():
                 _q["suitable_for"] = ""
                 _q["weakness"] = []
                 _q["competitive_edge"] = ""
+                # 清除外部汇总的旧文本，保证用例只检验本次注入的事实。
+                _q["enriched_sources"] = []
             _pool.append(_q)
         return _pool
 
@@ -7580,6 +7583,8 @@ def test_g_ag_residual_rootcauses():
                 _q["suitable_for"] = ""
                 _q["weakness"] = []
                 _q["competitive_edge"] = ""
+                # 清除外部汇总的旧文本，保证用例只检验本次注入的事实。
+                _q["enriched_sources"] = []
                 if extra:
                     _q.update(extra)
             _pool.append(_q)

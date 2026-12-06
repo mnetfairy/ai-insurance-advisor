@@ -55,16 +55,6 @@ def _is_index_shape(value):
     return False
 
 
-@pytest.fixture(scope="module")
-def db():
-    if not os.path.exists(PRODUCTS_JSON):
-        pytest.skip(f"产品库不存在：{PRODUCTS_JSON}")
-    with open(PRODUCTS_JSON, encoding="utf-8") as f:
-        try:
-            return json.load(f)
-        except Exception as exc:  # pragma: no cover
-            pytest.skip(f"产品库无法解析：{exc}")
-
 
 @pytest.fixture(scope="module")
 def products(db):
