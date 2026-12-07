@@ -29,3 +29,9 @@ references/products_v2.json
 
 # phase4 备份（原写在 references/ 根目录 → 被夜间发版 git add -A 扫进仓并随包上线）
 *.phase4_backup_*
+
+# 保险库索引污染自愈（audits/restore_catalog_fields.py --apply）的自动备份
+# 原名 products.json.bak-pre-catalogrestore-<ts> —— 不被任何 *.bak* 规则命中
+# → 会被 git add -A 扫进仓并随包上线（2×6.3MB）→ 必须显式排除
+*.bak-pre-catalogrestore-*
+**/*.bak-pre-catalogrestore-*
