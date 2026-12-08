@@ -21,8 +21,11 @@
   ① **路径相对 skill 根目录解析**（`scripts/` 的上一级），
      **不写死绝对路径** → 两个 skill（ai-insurance-advisor / insurance-advisor-china）
      目录结构完全相同，本文件可**逐字复用**；
-  ② **产品库缺失 / 损坏时 `skip`（而不是 ERROR）**，并给出可读原因
-     —— ERROR 是「测试坏了」，skip 是「环境不具备条件」，二者必须区分开。
+  ② **产品库缺失 / 损坏 / 结构异常时 `fail`（fail-closed，绝不 `skip`）**，
+     并给出可读原因
+     —— 依据 2026-12-06 事故：产品库缺失时若 `skip`，「真实数据回归」会**静默失效**
+       （连续 5 天静默放过一个真实数据缺陷）⇒ 缺库 = 回归失败，必须显红。
+     —— ⚠ 本条与 `db` fixture 的实际行为**逐字一致**（文档即行为，不得漂移）。
 
 用法：
     cd skills/<skill>/scripts && python3 -m pytest -q
