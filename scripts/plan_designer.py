@@ -305,6 +305,27 @@ def derive_medical_key_benefits(product, base_benefits, coverage_period=None):
 # …
 _TREATMENT_CLAIMS = ("质子重离子", "CAR-T", "靶向药", "外购药", "特药", "进口药")
 
+# 治疗手段压制的**限制理由模板**（canonical 决定逐类生成 · 限制通道原样报告）
+_MEDICAL_TREATMENT_REASON_TMPL = {
+    "denied": ("产品结构化保障条目对「%s」的承保决定自相矛盾或无法解释，"
+               "相关治疗手段保障范围待核实，已不作对外宣称"),
+    "conditioned": ("产品结构化保障条目对「%s」附带适用条件 / 限制"
+                    "（如指定医院、编码准入、需转诊），条件无法完整呈现，"
+                    "相关治疗手段不作无条件宣称"),
+    "subject_unclear": ("产品条款中「%s」的肯定表述与该治疗手段的**主体关系不明确**"
+                        "（肯定表述可能指向其它保障，或该保障仍处于未决状态），"
+                        "未构成对该治疗手段保障责任的肯定授权，已不作对外宣称"),
+    "informational": ("产品条款中「%s」仅以介绍 / 咨询等非承保语境出现，"
+                      "未构成对治疗手段保障责任的肯定授权，已不作对外宣称"),
+}
+# 每类压制的**未决证据**说明（决定载荷的一部分）
+_MEDICAL_TREATMENT_UNRESOLVED = {
+    "denied": ("结构化权威条目自相矛盾或无法解释",),
+    "conditioned": ("附带适用条件 / 限制，条件无法完整呈现",),
+    "subject_unclear": ("肯定表述与该治疗手段的主体关系不明确",),
+    "informational": ("仅以介绍 / 咨询等非承保语境出现",),
+}
+
 # 否定语境判定（SDI-4 官方 2.4.7 复扫整改 · 2026-11-14）
 #
 # 官方 finding（scanner 2.12.0 · SDI-4 · Excessive Agency · MEDIUM · 置信 0.99）：
@@ -2773,6 +2794,8 @@ def _medical_treatment_claims(product):
          …
          除外作用域之外的**明确肯定表述**才可对外宣称；找不到 → 按官方口径
          …
+
+    ⚠ 出口 = `_medical_treatment_decision` 的**决定**（只认 status == "allowed"）。
     """
     blob = _medical_fact_text(product)
     if not blob:
@@ -2907,20 +2930,102 @@ def _medical_treatment_claims(product):
             ok = False
         if ok:
             claims.append(kw)
-    # 🚫 官方 SDI-4 残余（2026-12-08 复扫 · ai v2.4.79 · score 16 · LOW ·
-    #   verdict benign）finding 原文：
-    #     「Medical-treatment claims can remain published while the plan
-    #       explicitly says they were suppressed.」
-    #   ⇒ **架构级根治**（SDI-4 整改纪律：同一 issueId 复发 ≥3 次 → 禁止词表补丁，
-    #     必须改架构）：对外宣称通道与限制通道**共用同一个 canonical 压制清单**
-    #     （_medical_treatment_suppressions）。
-    #   ⇒ 不变式（fail-closed）：对外宣称集合 ∩ canonical 压制清单 = ∅
-    #     —— 结构上不可能再出现「方案已声明压制、却仍对外宣称」的矛盾。
-    if claims:
-        _suppressed = _medical_treatment_suppressions(product)
-        if _suppressed:
-            claims = [kw for kw in claims if kw not in _suppressed]
-    return claims
+    # 🚫 官方 SDI-4 残余（2026-12-08 复扫 · ai v2.4.79）：「Medical-treatment
+    #   claims can remain published while the plan explicitly says they were
+    #   suppressed.」⇒ **架构级根治**：宣称通道与限制通道**共用同一份
+    #   canonical 决定**（`_medical_treatment_decision`）⇒ 对外宣称集合 =
+    #   决定里 status == "allowed" 的那些（fail-closed）。
+    if not claims:
+        return []
+    dec = _medical_treatment_decision(product, claims)
+    return [kw for kw in claims if dec.get(kw, {}).get("status") == "allowed"]
+
+
+def _medical_treatment_decision(product, authorized=None):
+    """**单一 canonical 决定**（按治疗手段）—— 宣称通道与限制通道读**同一份**。
+
+    官方 2.4.79 复扫残余 SDI-4（MEDIUM · L2960-2988）finding 原文：
+      「Medical-treatment claims can remain published while the plan
+        explicitly says they were suppressed.」
+    remediation 原文：
+      「Compute a shared per-treatment decision containing the final claim
+        status, supporting evidence, unresolved evidence, and limitation
+        reason; use it for both benefits generation and limitation reporting.
+        If unresolved subject binding must suppress a treatment, enforce that
+        decision in every claim-generation path.」
+
+    ⇒ {治疗手段: 决定}，每条含 status（最终宣称状态）/ reason_code（压制原因码）/
+      evidence（支撑证据：记录里提到它的字段）/ unresolved（未决证据）/
+      reason（限制理由：限制通道**原样**报告的那一句）。
+      三态：allowed（有肯定授权）→ 可宣称；suppressed（明示压制）→ 不得宣称 +
+      必须如实报告；unresolved（提到但无肯定授权 · 残余 C）→ 不得宣称。
+    · `authorized` = 已算出的授权集合（宣称通道传入，避免重复计算）；限制通道
+      不传 → 内部回读宣称通道（同一份事实源、同一套口径）。
+    ⇒ 不变式：对外宣称集合 = {status == "allowed"}；限制通道只报 suppressed 的
+      reason ⇒ 两条通道**不可能**互相矛盾。
+    """
+    if not product:
+        return {}
+    text = _medical_fact_text(product)
+    if not text:
+        return {}
+    if authorized is None:
+        # 限制通道：回读宣称通道的授权结果（**同一份事实源** · 同一套口径）
+        authorized = _medical_treatment_claims(product)
+    auth = set(authorized)
+    cond_kws = set(_structured_condition_keywords(product))
+    codes = {}
+    for kw in _TREATMENT_CLAIMS:
+        if kw not in text:
+            continue
+        if _structured_authority_denies(product, kw):
+            codes[kw] = "denied"
+        elif kw in cond_kws:
+            codes[kw] = "conditioned"
+        elif _treatment_subject_binding_unclear(product, kw):
+            codes[kw] = "subject_unclear"
+        elif _treatment_informational_only(product, kw):
+            codes[kw] = "informational"
+    # 支撑证据：记录里提到该治疗手段的**字段**
+    ev = {}
+    for kw in _TREATMENT_CLAIMS:
+        hit = []
+        for f in ("key_benefits", "highlights"):
+            v = product.get(f)
+            vals = ([v] if isinstance(v, str)
+                    else ([str(x) for x in v]
+                          if isinstance(v, (list, tuple)) else []))
+            if any(kw in s for s in vals):
+                hit.append(f)
+        ev[kw] = hit
+    # 决定覆盖**记录里提到的每一个**治疗手段（宣称 / 压制 / 未决三态）
+    in_decision = [kw for kw in _TREATMENT_CLAIMS if kw in text]
+    reasons = {}
+    for code in codes.values():
+        kws = [kw for kw in in_decision if codes.get(kw) == code]
+        if kws and code not in reasons:
+            reasons[code] = _MEDICAL_TREATMENT_REASON_TMPL[code] % "、".join(kws)
+    dec = {}
+    for kw in in_decision:
+        code = codes.get(kw)
+        if code:
+            status = "suppressed"
+            unres = list(_MEDICAL_TREATMENT_UNRESOLVED.get(code, ()))
+        elif kw in auth:
+            status = "allowed"
+            unres = []
+        else:
+            # 记录提到但**没有肯定授权**（残余 C：没否定 ≠ 有授权）→ 未决
+            status = "unresolved"
+            unres = ["记录提到该治疗手段但缺少肯定授权证据（未决）"]
+        dec[kw] = {
+            "status": status,
+            "reason_code": code,
+            "evidence": ev[kw],
+            "unresolved": unres,
+            "reason": reasons.get(code),
+        }
+    return dec
 
 
 def _medical_treatment_suffix(product):
@@ -2929,50 +3034,6 @@ def _medical_treatment_suffix(product):
     if not claims:
         return ""
     return "，含" + "、".join(claims) + "治疗"
-
-
-def _medical_treatment_suppressions(product):
-    """治疗手段**压制清单** —— 单一 canonical 事实源（SDI-4 架构级根治 · 2026-12-08）。
-
-    返回 dict：{治疗手段关键词: 压制原因码}。
-
-    原因码（优先级从高到低；与限制说明文案一一对应）：
-      · denied          —— 结构化权威条目对该治疗手段**自相矛盾 / 无法解释**
-                          （含编码准入、医院限制等无法可靠渲染的嵌套条件）
-                          ⇒ 不得宣称，且必须**如实报告限制**。
-      · conditioned     —— 该治疗手段附带**适用条件 / 限制**（指定医院、编码准入、
-                          需转诊 …）→ 条件无法完整呈现 ⇒ 不得**无条件**宣称。
-      · subject_unclear —— 肯定谓词与治疗手段的**主体关系不明确**
-                          （肯定表述可能指向其它保障，或该保障仍处于未决状态）
-                          ⇒ 未构成肯定授权 ⇒ 不得宣称。
-      · informational   —— 该治疗手段仅以「介绍 / 咨询」等**非承保语境**出现
-                          ⇒ 未构成肯定授权 ⇒ 不得宣称。
-
-    ⚠ **不变式（fail-closed）**：凡命中本清单的治疗手段，
-      ① 对外宣称通道（_medical_treatment_claims）**一律不得**再对外宣称；
-      ② 限制通道（_medical_treatment_unverified_limitation）**必须如实报告**限制
-        （不得静默留空）。
-      两条通道读同一份清单 → 不可能出现「声明压制却仍宣称」的矛盾。
-    """
-    if not product:
-        return {}
-    text = _medical_fact_text(product)
-    if not text:
-        return {}
-    cond_kws = set(_structured_condition_keywords(product))
-    sup = {}
-    for kw in _TREATMENT_CLAIMS:
-        if kw not in text:
-            continue
-        if _structured_authority_denies(product, kw):
-            sup[kw] = "denied"
-        elif kw in cond_kws:
-            sup[kw] = "conditioned"
-        elif _treatment_subject_binding_unclear(product, kw):
-            sup[kw] = "subject_unclear"
-        elif _treatment_informational_only(product, kw):
-            sup[kw] = "informational"
-    return sup
 
 
 def _medical_treatment_unverified_limitation(product):
@@ -2997,41 +3058,18 @@ def _medical_treatment_unverified_limitation(product):
     """
     if not product:
         return None
-    text = _medical_fact_text(product)
-    if not text:
+    # ⚠ **同一份 canonical 决定**（官方 2.4.79 复扫残余 SDI-4）：本通道与宣称通道
+    #   **都**读 `_medical_treatment_decision`，限制理由**原样**取自该决定。
+    dec = _medical_treatment_decision(product)
+    reason = None
+    for code in ("denied", "conditioned", "subject_unclear", "informational"):
+        hit = [kw for kw in _TREATMENT_CLAIMS
+               if dec.get(kw, {}).get("reason_code") == code]
+        if hit:
+            reason = dec[hit[0]]["reason"]
+            break
+    if not reason:
         return None
-    # ⚠ **单一 canonical 压制清单**（SDI-4 架构级根治 · 2026-12-08）：
-    #   官方 2.4.79 复扫残余「Medical-treatment claims can remain published while
-    #   the plan explicitly says they were suppressed.」
-    #   ⇒ 本限制通道与对外宣称通道（_medical_treatment_claims）**必须读同一份**
-    #     压制清单 → 不变式「对外宣称集合 ∩ 压制清单 = ∅」。
-    #   原因码语义（denied / conditioned / subject_unclear / informational）
-    #   见 _medical_treatment_suppressions 文档。
-    _sup = _medical_treatment_suppressions(product)
-    denied = [kw for kw, code in _sup.items() if code == "denied"]
-    conditioned = [kw for kw, code in _sup.items() if code == "conditioned"]
-    informational = [kw for kw, code in _sup.items() if code == "informational"]
-    subject_unclear = [kw for kw, code in _sup.items() if code == "subject_unclear"]
-    if not denied and not conditioned and not informational and not subject_unclear:
-        return None
-    if denied:
-        reason = ("产品结构化保障条目对「%s」的承保决定自相矛盾或无法解释，"
-                  "相关治疗手段保障范围待核实，已不作对外宣称"
-                  % "、".join(denied))
-    elif conditioned:
-        reason = ("产品结构化保障条目对「%s」附带适用条件 / 限制"
-                  "（如指定医院、编码准入、需转诊），条件无法完整呈现，"
-                  "相关治疗手段不作无条件宣称"
-                  % "、".join(conditioned))
-    elif subject_unclear:
-        reason = ("产品条款中「%s」的肯定表述与该治疗手段的**主体关系不明确**"
-                  "（肯定表述可能指向其它保障，或该保障仍处于未决状态），"
-                  "未构成对该治疗手段保障责任的肯定授权，已不作对外宣称"
-                  % "、".join(subject_unclear))
-    else:
-        reason = ("产品条款中「%s」仅以介绍 / 咨询等非承保语境出现，"
-                  "未构成对治疗手段保障责任的肯定授权，已不作对外宣称"
-                  % "、".join(informational))
     return {
         "type": "coverage_limit",
         "product_type": "医疗险",
@@ -3039,8 +3077,6 @@ def _medical_treatment_unverified_limitation(product):
         "requirement": "治疗手段保障责任",
         "reason": reason,
     }
-
-
 def _medical_form_claim(product):
     """医疗险形态宣称：只认 subtype（如「百万医疗」）。无 subtype 返回空串。"""
     if not product:
