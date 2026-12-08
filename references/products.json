@@ -31,11 +31,11 @@
       "policy": "优先位为业务决策，保留不变；联系方式展示策略按各 skill 现状（见 SKILL.md 权限声明）。",
       "updated_at": "2026-10-26"
     },
-    "version": "2.4.81",
-    "updated_at": "2026-12-07T20:52:27+00:00",
+    "version": "2.4.82",
+    "updated_at": "2026-12-08T20:02:45.592037+00:00",
     "description": "保险产品库整理版，保留在售及有效产品",
-    "total_products": 2616,
-    "active_products": 560,
+    "total_products": 2617,
+    "active_products": 561,
     "dedup_applied": true,
     "verified_count": 50,
     "enriched_count": 0,
@@ -67,8 +67,8 @@
     "new_2025_products_added": 12,
     "enriched_products": 239,
     "cleanup_round2": "removed 8 additional garbage entries",
-    "daily_updated_at": "2026-12-08",
-    "total_active": 560,
+    "daily_updated_at": "2026-12-09",
+    "total_active": 561,
     "total_inactive": 2056,
     "last_updated": "2026-12-06",
     "total_stats": {
@@ -88,8 +88,8 @@
       "健康险": 6,
       "科技保险": 5
     },
-    "active_count": 560,
-    "lastUpdated": "2026-12-07T20:42:49.007872+00:00",
+    "active_count": 561,
+    "lastUpdated": "2026-12-08T20:02:45.498579+00:00",
     "policy_validity_check_at": "2026-07-12T17:15:47.479462+00:00",
     "policy_validity_check_summary": {
       "targets_total": 105,
@@ -102,8 +102,8 @@
       "needs_review": 0,
       "errors": 0
     },
-    "last_refreshed_at": "2026-12-07T20:55:54.844174+00:00",
-    "refresh_count": 189,
+    "last_refreshed_at": "2026-12-08T20:06:15.700127+00:00",
+    "refresh_count": 190,
     "duplicate_count": 78,
     "action_a_applied": {
       "at": "2026-07-26T19:54",
@@ -144601,7 +144601,7 @@
       "coverage_period_is_lifetime": false,
       "coverage_period_guaranteed_renewable": false,
       "id": "noid-59fba0c1e7b1",
-      "last_source": "comprehensive_scraper",
+      "last_source": "discovery_channel",
       "tags": [
         "健康险",
         "疾病保险",
@@ -144620,7 +144620,8 @@
           "validity_status": "MODIFIED"
         },
         "synced_at": "2026-11-05T17:40:10.606407+00:00"
-      }
+      },
+      "source_url": "https://news.vobao.com/article/1166605153298833601.shtml"
     },
     {
       "name": "小青龙4号",
@@ -145713,7 +145714,7 @@
       "type": "意外险",
       "company": "平安人寿保险",
       "source": "discovery_channel",
-      "source_url": "https://post.smzdm.com/p/ae6n8p93",
+      "source_url": "https://post.m.smzdm.com/p/ae6n8p93",
       "is_active": true,
       "id": "noid-5ec58a03bd9e",
       "validity_status": "信息缺失",
@@ -149096,6 +149097,16 @@
       "needs_human_review": false,
       "is_active": true,
       "addedAt": "2026-12-07T20:42:48.924518+00:00"
+    },
+    {
+      "name": "君龙小青龙6号",
+      "type": "少儿重疾险",
+      "company": "君龙人寿",
+      "source": "discovery_channel",
+      "source_url": "https://www.naibabao.com/wenda/25080.html",
+      "needs_human_review": false,
+      "is_active": true,
+      "addedAt": "2026-12-08T20:02:45.415688+00:00"
     }
   ]
 }
