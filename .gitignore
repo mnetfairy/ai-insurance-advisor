@@ -22,6 +22,11 @@ references/backups_pre_*/
 references/validation_report_*.md
 references/products_v2.json
 
+# 发布期临时分片（publish 上下文内存在，正常退出即清理）
+# 兜底：发布进程被 kill 时残留的分片 —— 既不该进 git（5.7MB），
+# 也不该留在库里挡住下次发布（分片器拒绝覆盖已存在文件）。
+references/products.part-*.json
+
 # 编辑器临时文件
 *.swp
 *.swo
