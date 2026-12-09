@@ -208,7 +208,49 @@ def test_limitation_reason_is_taken_from_the_decision():
 
 
 # ==================================================================
-# ④ monkeypatch：把决定换掉 → 两条通道必须**同时**跟着变（同一事实源）
+# ④ 多类别限制必须全部披露（ClawHub 2026-12-08 security-audit）
+# ==================================================================
+def test_limitation_reports_all_suppressed_categories():
+    product = {"name": "多限制医疗险"}
+    original = pd._medical_treatment_decision
+    fake_decision = {
+        "质子重离子": {
+            "status": "suppressed", "reason_code": "denied",
+            "reason": "结构化条目对「质子重离子」的承保决定自相矛盾，待核实",
+        },
+        "CAR-T": {
+            "status": "suppressed", "reason_code": "conditioned",
+            "reason": "「CAR-T」附带指定医院及转诊条件，不作无条件宣称",
+        },
+        "靶向药": {
+            "status": "suppressed", "reason_code": "subject_unclear",
+            "reason": "「靶向药」肯定表述的保障主体不明确",
+        },
+        "外购药": {
+            "status": "suppressed", "reason_code": "informational",
+            "reason": "「外购药」仅出现在介绍语境，未构成承保授权",
+        },
+    }
+
+    def fake_decision_fn(_product, authorized=None):
+        return fake_decision
+
+    pd._medical_treatment_decision = fake_decision_fn
+    try:
+        limitation = pd._medical_treatment_unverified_limitation(product)
+    finally:
+        pd._medical_treatment_decision = original
+
+    assert limitation is not None, "多类别限制未生成披露"
+    reason = limitation.get("reason") or ""
+    for keyword in ("质子重离子", "CAR-T", "靶向药", "外购药"):
+        assert keyword in reason, "限制披露遗漏 %s：%r" % (keyword, reason)
+    for category_reason in (item["reason"] for item in fake_decision.values()):
+        assert category_reason in reason, "限制披露遗漏完整类别理由：%r" % category_reason
+
+
+# ==================================================================
+# ⑤ monkeypatch：把决定换掉 → 两条通道必须**同时**跟着变（同一事实源）
 # ==================================================================
 def test_both_channels_follow_the_same_decision():
     product, kw = _real_product_with_allowed_treatment()

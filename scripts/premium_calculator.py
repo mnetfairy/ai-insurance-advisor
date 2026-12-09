@@ -122,6 +122,8 @@ import os
 import re
 import sys
 
+from product_catalog import load_product_catalog
+
 # 已停售判定：delisting_time 为日期串（2021-12 / 2025-02-14 / 2021 等）
 _RE_DELIST_DATE = re.compile(r"^\d{4}(-\d{2}(-\d{2})?)?$")
 
@@ -560,8 +562,7 @@ def load_products(filter_garbage=True, include_discontinued=False):
         list[dict]: 产品列表（已过滤 garbage、重复记录与停售产品）
     """
     product_file = os.path.join(os.path.dirname(__file__), "../references/products.json")
-    with open(product_file, 'r', encoding='utf-8') as f:
-        data = json.load(f)
+    data = load_product_catalog(product_file)
     products = [
         p for p in data["products"]
         if is_eligible_for_pool(p, filter_garbage=filter_garbage,
@@ -573,8 +574,7 @@ def load_products(filter_garbage=True, include_discontinued=False):
 def load_product_stats(include_discontinued=False):
     """产品池计数口径（含全部产品总数与停售排除数）。"""
     product_file = os.path.join(os.path.dirname(__file__), "../references/products.json")
-    with open(product_file, "r", encoding="utf-8") as f:
-        data = json.load(f)
+    data = load_product_catalog(product_file)
     all_products = data["products"]
     meta = data.get("_meta") or {}
 

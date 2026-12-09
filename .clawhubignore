@@ -17,15 +17,16 @@
 #   - __pycache__/ / *.pyc       : Python 字节码缓存。
 #   - .DS_Store                  : macOS 目录元数据。
 #
-# ⚠️ 运行时白名单仅 3 个脚本：
+# ⚠️ 运行时入口白名单为 3 个脚本，另含 1 个只读本地加载模块：
 #      scripts/needs_analyzer.py
 #      scripts/premium_calculator.py
 #      scripts/plan_designer.py
+#      scripts/product_catalog.py（由 premium_calculator 导入，不作为独立命令执行）
 #
 # ⚠️ 以上仅为发布面收敛；本地维护链路（runtime_patches / 清洗 / 测试）
 #    在开发机上照常可用，不受本文件影响。
 #
-# ⚠️ 发布面应为 7 个文件：SKILL.md + 3 个只读参考文件 + 3 个运行时脚本。
+# ⚠️ 发布面应为 16 个文件：SKILL.md + 产品库清单/8 个分片 + 2 个只读参考文档 + 3 个入口脚本/1 个只读加载模块。
 #    2026-11-10 实测修正：此前缺 `*.bak` 与 `__pycache__` 规则，
 #    导致 premium_calculator.py.bak.* 与 __pycache__ 被打进发布产物（发布面 9 个）。
 

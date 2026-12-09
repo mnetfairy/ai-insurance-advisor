@@ -3061,15 +3061,22 @@ def _medical_treatment_unverified_limitation(product):
     # ⚠ **同一份 canonical 决定**（官方 2.4.79 复扫残余 SDI-4）：本通道与宣称通道
     #   **都**读 `_medical_treatment_decision`，限制理由**原样**取自该决定。
     dec = _medical_treatment_decision(product)
-    reason = None
+    # 同一产品可能同时存在多类被压制的治疗限制。必须汇总全部类别，
+    # 不能在命中第一类后 break，否则会遗漏其余重要限制披露。
+    reasons = []
     for code in ("denied", "conditioned", "subject_unclear", "informational"):
         hit = [kw for kw in _TREATMENT_CLAIMS
                if dec.get(kw, {}).get("reason_code") == code]
-        if hit:
-            reason = dec[hit[0]]["reason"]
-            break
-    if not reason:
+        if not hit:
+            continue
+        # 每个类别的 canonical decision 已将该类涉及的治疗手段合并到 reason；
+        # 这里保留原始理由，不另行推断或改写保险责任。
+        reason = dec[hit[0]].get("reason")
+        if reason and reason not in reasons:
+            reasons.append(reason)
+    if not reasons:
         return None
+    reason = "；".join(reasons)
     return {
         "type": "coverage_limit",
         "product_type": "医疗险",
@@ -5729,8 +5736,7 @@ def _crx_feature(product):
 def load_products(include_discontinued=False):
     """加载产品数据（默认已应用有效性过滤，排除已停售/重复/脏数据）。"""
     product_file = os.path.join(os.path.dirname(__file__), "../references/products.json")
-    with open(product_file, 'r', encoding='utf-8') as f:
-        data = json.load(f)
+    data = _premium_calculator.load_product_catalog(product_file)
     products = [p for p in data["products"]
                 if _is_product_eligible(p, include_discontinued=include_discontinued)]
     return products
