@@ -721,10 +721,32 @@ def _treatment_occurrences(blob):
     for kw in _TREATMENT_CLAIMS:
         i = blob.find(kw)
         while i != -1:
-            occ.append((kw, i, i + len(kw)))
+            if _treatment_occurrence_respects_identifier_boundary(
+                    blob, kw, i, i + len(kw)):
+                occ.append((kw, i, i + len(kw)))
             i = blob.find(kw, i + 1)
     occ.sort(key=lambda o: o[1])
     return occ
+
+
+def _treatment_occurrence_respects_identifier_boundary(blob, kw, start, end):
+    """该次出现是否**标识边界**成立 → bool
+
+    ⚠ 官方 SDI-4（2026-12-10 公开复扫 · ai v2.4.86 / china v2.4.81）remediation
+      原文（要点）："preserving identifier boundaries" ——
+      标识边界**不成立**的写法（"CAR-TX"）**不得**被当成 "CAR-T" 的出现，
+      更**不得**据此绑定除外语义（否则「CAR-TX excluded」会误压制 CAR-T）。
+    ⚠ **只对含 ASCII 字母的治疗标识生效**（"CAR-T"）：
+      中文关键词（"特药" / "靶向药" / "进口药"…）**不做**边界判定 ——
+      否则「CAR-T特药」里的「特药」会被误丢（语料实测存在该写法）。
+    """
+    if not any(ch.isascii() and ch.isalpha() for ch in kw):
+        return True
+    before = blob[start - 1] if start > 0 else ""
+    after = blob[end] if end < len(blob) else ""
+    if _structured_is_identifier_char(before) or _structured_is_identifier_char(after):
+        return False
+    return True
 
 
 def _marker_is_renewal_phrase(text, pos, marker):
@@ -764,6 +786,13 @@ def _negation_marker_spans(blob):
             if not _marker_is_renewal_phrase(blob, i, m):
                 spans.append((i, i + len(m), m))
             i = blob.find(m, i + 1)
+    # ⚠ 英文否定词（官方 SDI-4 · 2026-12-10 公开复扫 · ai v2.4.86）：
+    #   "the free-text exclusion scanner also misses the English negation"
+    #   ⇒ 自由文本侧**补齐英文否定词**（词表从结构化侧派生 · 大小写不敏感）。
+    #   ⚠ 既有中文词表**口径不变**（本段只是**新增**英文命中）。
+    for _pat in _NEG_MARKERS_EN_PATTERNS:
+        for _mm in _pat.finditer(blob):
+            spans.append((_mm.start(), _mm.end(), _mm.group(0)))
     # ⚠ 通用模式命中（**单一事实源** · 官方残余 AC 一次性修法 C）——
 #   …
 #   与结构化侧**共用同一份** `_EXCL_PATTERNS` → 两路口径永远一致。
@@ -1124,6 +1153,26 @@ _STRUCTURED_NEGATION_TOKENS = (
     *_EXCL_GENERAL_LITERALS,
     # ── 中文否定词：结构化侧既有额外口径（**保持不变**）──
     "不保", "未覆盖", "拒绝承保", "非承保",
+)
+
+# ⚠ 官方 SDI-4（2026-12-10 公开复扫 · ai v2.4.86 · Excessive Agency · MEDIUM）
+#   explanation 原文：
+#     "…the free-text exclusion scanner also misses the English negation, so
+#      the final benefits can still advertise CAR-T coverage."
+#   ⇒ 自由文本侧的除外扫描器**必须认得英文否定词**。
+#   ⚠ 词表**从结构化侧既有词表派生**（**不另造一套**）→ 两路永远同口径。
+#   ⚠ "false" **不入**自由文本侧（"false positive" 之类不是除外语义）。
+_NEG_MARKERS_EN = tuple(
+    tok for tok in _STRUCTURED_NEGATION_TOKENS
+    if tok.isascii() and tok not in ("false",)
+)
+
+# ⚠ 英文否定词的**匹配模式**：**大小写不敏感** + 允许**词内空白**
+#   （"not covered" 与 "notcovered" 都要认得；空白在语义上透明，
+#   与既有「普通空白不是子句边界」口径一致）。
+_NEG_MARKERS_EN_PATTERNS = tuple(
+    re.compile(r"\s*".join(re.escape(ch) for ch in tok), re.IGNORECASE)
+    for tok in _NEG_MARKERS_EN
 )
 
 # ⚠⚠ **超集不变量**（模块级自检 · 官方残余 AC 一次性修法 B）——
@@ -1504,6 +1553,104 @@ def _strip_trailing_negation(text):
     return text
 
 
+# ── 前缀式否定的剥离（官方 SDI-4 · 2026-12-10 公开复扫 · ai v2.4.86）──
+# ⚠ 官方 finding 原文：
+#     "Prefix-form structured exclusions can be ignored, allowing a treatment
+#      coverage claim despite explicit exclusion evidence."
+#   explanation 原文：
+#     "…an entry such as covered_treatments=["excluded CAR-T"] is normalized to
+#      "excludedcar-t"; identifier-boundary matching then fails and returns None
+#      before the recognized English exclusion is evaluated. With
+#      key_benefits=["含CAR-T治疗"], the free-text exclusion scanner also misses
+#      the English negation, so the final benefits can still advertise CAR-T
+#      coverage."
+#   remediation 原文：
+#     "Parse recognized leading and trailing exclusion expressions before
+#      normalizing the treatment identifier, preserving identifier boundaries.
+#      Add a regression test combining "excluded CAR-T" in a structured
+#      authority field with affirmative CAR-T text, and verify that the final
+#      plan suppresses the claim and reports the limitation."
+#
+# ⇒ 与 `_strip_trailing_negation`（F20.4 · **后缀式**）**对称**的前缀式剥离：
+#   ① 剥离发生在**规范化之前** —— 否则 ASCII 字母被并进标识符
+#      → 标识边界不成立 → 显式除外信号被吞（官方 finding 的病根）；
+#   ② 否定词表**复用**既有 `_STRUCTURED_NEGATION_TOKENS`（**不另造一套**）；
+#   ③ **标识边界语义不变**："CAR-TX excluded" 仍不匹配 CAR-T → 不得误压制。
+#
+# ⚠ 中文否定词（「不保CAR-T治疗」）**不受影响**：中文字符不是标识符延续字符
+#   → 标识边界本就成立 → 走既有路径（既有口径零漂移）。
+_LEADING_EXCLUSION_CONNECTORS = (
+    # 否定词与标识之间的**句法连接词**（只用于把 "excluded from CAR-T"
+    # 这类「否定词 + 连接词 + 标识」拆开；**不是**否定词表的组成部分）。
+    "from", "in", "of", "for", "the", "to",
+)
+
+
+def _leading_ascii_words(text, limit=4):
+    """文本开头的连续 **ASCII 字母词** → [(start, end, word), ...]
+
+    ⚠ 只认 ASCII 字母（中文否定词不在此路径 → 既有行为零漂移）。
+    ⚠ 词与词之间只允许**空白**分隔（"not covered" → 两个词）。
+    """
+    out = []
+    i = 0
+    n = len(text)
+    while len(out) < limit:
+        j = i
+        while j < n and text[j] in _WHITESPACE_CHARS:
+            j += 1
+        if j >= n or not (text[j].isascii() and text[j].isalpha()):
+            break
+        k = j
+        while k < n and text[k].isascii() and text[k].isalpha():
+            k += 1
+        out.append((j, k, text[j:k]))
+        i = k
+    return out
+
+
+def _strip_leading_negation(text):
+    """剥离「否定词 + 标识」形态里的**前缀**否定词（与 `_strip_trailing_negation` 对称）。
+
+    🆕 2026-12-10（官方 SDI-4 · ai v2.4.86 · Excessive Agency · MEDIUM）：
+    "excluded CAR-T" 若不剥离，规范化后是 "excludedcar-t" —— ASCII 字母属
+    **标识符延续字符** → 标识边界不成立 → `_structured_bare_string_matches`
+    判不匹配 → **不压制** → 显式除外信号被吞（官方 finding 原文）。
+
+    ⚠ 边界语义不变：
+      "excluded CAR-T"      → "CAR-T"      （该压制的现在压住了）
+      "excludes CAR-T"      → "CAR-T"      （既有词表命中 · 词形后缀）
+      "not covered CAR-T"   → "CAR-T"      （既有词表 "notcovered" 跨词命中）
+      "excluded from CAR-T" → "CAR-T"      （连接词拆开）
+      "CAR-TX excluded"     → "CAR-TX"     （仍不匹配 CAR-T → 不误压制）
+      "excluded"            → "excluded"   （整串就是否定词 → 不动）
+    """
+    if not isinstance(text, str) or not text.strip():
+        return text
+    words = _leading_ascii_words(text)
+    if not words:
+        return text
+    for count in range(1, len(words) + 1):
+        prefix = "".join(
+            _normalize_treatment_identifier(w[2]) for w in words[:count])
+        for tok in _STRUCTURED_NEGATION_TOKENS:
+            tok_norm = _normalize_treatment_identifier(tok)
+            if not tok_norm or len(tok_norm) < 2:
+                continue
+            if not prefix.startswith(tok_norm):
+                continue
+            # 否定词之后若还有**连接词** → 一并剥掉（"excluded from CAR-T"）
+            end = count
+            while (end < len(words)
+                   and words[end][2].lower() in _LEADING_EXCLUSION_CONNECTORS):
+                end += 1
+            rest = text[words[end - 1][1]:].lstrip(" \t\u3000:：,，;；-—_、")
+            if rest:
+                return rest
+            return text          # 整串就是否定词 → 不动（与尾部剥离对称）
+    return text
+
+
 def _structured_bare_string_state(item, norm_kw):
     """**裸字符串**治疗条目的承保决定状态（授权与压制**共用**的唯一 schema）。
 
@@ -1521,7 +1668,15 @@ def _structured_bare_string_state(item, norm_kw):
     #   中文没这问题（"CAR-T治疗除外" → "cart治疗除外"，中文字符不是标识符延续字符）。
     #   修法：**先剥离尾部否定词再规范化标识符**；否定判定仍用原串。
     #   ⚠ 边界语义不变：「CAR-TX除外」→ 剥成 "CAR-TX" → 仍不匹配 CAR-T → 不误压制。
-    ident = _normalize_treatment_identifier(_strip_trailing_negation(item))
+    # 🆕 2026-12-10（官方 SDI-4 · ai v2.4.86 · Excessive Agency · MEDIUM）：
+    #   **前缀式**否定（"excluded CAR-T"）此前**同样**被吞：
+    #   规范化后是 "excludedcar-t" —— 标识边界不成立 → 判不匹配 → **不压制**
+    #   → 显式除外信号丢失 → 方案仍宣称 CAR-T 覆盖（官方 finding 原文）。
+    #   修法：**先剥离前缀否定词**（`_strip_leading_negation`）**再**剥离尾部否定词，
+    #   **最后**才规范化标识符；否定判定仍用**原串**（`_structured_text_is_negative`）。
+    #   ⚠ 边界语义不变：「CAR-TX excluded」→ 剥成 "CAR-TX" → 仍不匹配 CAR-T → 不误压制。
+    ident = _normalize_treatment_identifier(
+        _strip_trailing_negation(_strip_leading_negation(item)))
     if not ident:
         return None
     if not _structured_bare_string_matches(ident, norm_kw):
@@ -5505,6 +5660,38 @@ def _crx_ci_structured_coverage_state(product):
             state = state or "ambiguous"
         else:
             state = _structured_value_state(entry)
+        # ⚠⚠ 官方 SDI-4（2026-12-10 公开复扫 · china v2.4.81 · Excessive Agency ·
+        #   MEDIUM · confidence 0.97）finding 原文：
+        #     "The documented policy says affirmative structured decisions
+        #      accompanied by exclusion evidence must be treated as
+        #      contradictory and suppressed (L1286-L1288). However, a dictionary
+        #      entry such as coverage_items={"不保重疾保险金": true} passes
+        #      coverage-subject binding, while _structured_value_state receives
+        #      only True and never examines the negated key; record-level text
+        #      scanning also omits dictionary keys. Consequently,
+        #      _crx_ci_claim_state can mark this contradictory benefit as
+        #      allowed, enabling affirmative critical-illness benefit text in
+        #      the generated plan."
+        #   remediation 原文：
+        #     "Validate structured identifiers for negation and uncertainty in
+        #      addition to informational context and subject binding before
+        #      accepting their affirmative values. Combine identifier evidence
+        #      with the value's decision state, suppress contradictory or
+        #      unresolved entries, propagate a verification limitation, and add
+        #      regression tests for negated dictionary keys with true values."
+        #   ⇒ **标识本身**也必须过**否定 / 存疑**校验（**复用既有 helper**，
+        #     **不新造判定**：`_structured_text_is_negative` /
+        #     `_structured_text_is_uncertain`）。
+        #   ⇒ **标识证据 × 值决定状态**的**组合**判定：
+        #     · 否定标识 + 肯定值 → **自相矛盾**（contradictory）→ 压制 + 透出限制；
+        #     · 否定标识 + 非肯定值 → **否定**（negative）→ 压制；
+        #     · 存疑标识（无论值） → **无法解读**（ambiguous）→ 压制。
+        #   ⚠ **不得**降级成 ambiguous 后又 fallback 回肯定口径（官方要求
+        #     「contradictory … must be treated as contradictory and suppressed」）。
+        if _structured_text_is_negative(_ident):
+            state = "contradictory" if state == "affirmative" else "negative"
+        elif _structured_text_is_uncertain(_ident):
+            state = "ambiguous"
         if state == "affirmative" and _structured_entry_has_condition(entry):
             # ⚠ 官方 AG-2 补充：结构化肯定证据**必须**查
 #   `_structured_entry_has_condition` → 带编码准入 / 指定医院等
