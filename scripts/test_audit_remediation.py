@@ -156,16 +156,34 @@ def test_r3_frontmatter_delimiters():
           len(sep_lines) == 2, f"实际行号 {sep_lines}")
     check("R3.2 第 1 行是 '---'（frontmatter 起始）",
           len(sep_lines) >= 1 and sep_lines[0] == 1)
-    check("R3.3 第 2 个 '---' 位于 frontmatter 结束位置（第 38 行）",
-          len(sep_lines) >= 2 and sep_lines[1] == 38, f"实际 {sep_lines[1] if len(sep_lines)>1 else 'N/A'}")
+    # ⚠ 2026-12-11 修正：原断言把 frontmatter 结束行**写死为 38**，
+    #   而 SKILL.md 的 permissions 声明会随版本增删行（ai 库已到 49 行）
+    #   ⇒ 断言必然漂移成假红。断言**原意**是「第 2 个 '---' 就是
+    #   frontmatter 结束符」⇒ 改为与 YAML 解析器结果**动态比对**，
+    #   语义不放松（仍然要求它必须等于解析出的 frontmatter 结束位置）。
+    _fm_end_line = None
+    try:
+        _fm_data, _fm_end = _clawhub_frontmatter_parse(raw)
+        if _fm_end and _fm_end > 0:
+            # ⚠ 解析器返回的是「'---' 前那个换行符所在行」；
+            #   '---' 自己那一行 = 该值 + 1。
+            _fm_end_line = _fm_end + 1
+    except Exception:  # noqa: BLE001
+        _fm_end_line = None
+    check("R3.3 第 2 个 '---' 位于 frontmatter 结束位置（与解析器一致）",
+          len(sep_lines) >= 2 and _fm_end_line is not None and sep_lines[1] == _fm_end_line,
+          f"第 2 个 '---' 在第 {sep_lines[1] if len(sep_lines)>1 else 'N/A'} 行 · "
+          f"解析出的结束位置第 {_fm_end_line if _fm_end_line else 'N/A'} 行")
 
     normalized = raw.replace("\r\n", "\n").replace("\r", "\n")
     end = normalized.find("\n---", 3)
-    # indexOf 返回的是 '\n' 的偏移量 → 该换行符位于第 37 行，其后的 '---' 即第 38 行
+    # indexOf 返回的是 '\n' 的偏移量 → 该换行符位于结束行前一行，其后的 '---' 即结束行
     hit_line = normalized[:end].count("\n") + 2
     check("R3.4 indexOf('\\n---', 3) 命中 frontmatter 结束符（不是正文分隔线）",
-          hit_line == 38 and normalized[end:].startswith("\n---"),
-          f"命中 '---' 所在行第 {hit_line} 行，上一行内容 {normalized[end - 3:end + 5]!r}")
+          _fm_end_line is not None and hit_line == _fm_end_line
+          and normalized[end:].startswith("\n---"),
+          f"命中 '---' 所在行第 {hit_line} 行 · 解析结束位置第 "
+          f"{_fm_end_line if _fm_end_line else 'N/A'} 行，上一行内容 {normalized[end - 3:end + 5]!r}")
 
     data, _ = _clawhub_frontmatter_parse(raw)
     check("R3.5 ClawHub 同款解析逻辑能成功解析 frontmatter",
