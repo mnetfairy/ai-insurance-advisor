@@ -65,6 +65,19 @@ def _runtime_source(*parts):
                 chunks.append(_stream.read())
     return "\n".join(chunks)
 
+def _baseline_key(product):
+    """基线 key 生成：**产品 id + 名称**（与快照采集脚本同口径）。
+
+    ⚠ 2026-12-11 修正：原实现用「序号|名称」，而快照采集脚本
+      （_corpus_snapshot_residual_ad.py）生成的是「产品 id|名称」
+      ⇒ 两套 key 体系 ⇒ 基线**一条都匹配不上** ⇒ 7.7 整段误报「漂移」。
+      口径铁律：key 必须与采集脚本**逐字同口径**。
+    """
+    _pid = (product.get("id") or "").strip()
+    _pname = (product.get("name") or "").strip()
+    return f"{_pid}|{_pname}" if _pid else f"|{_pname}"
+
+
 PASS = "[PASS]"
 FAIL = "[FAIL]"
 results = []
@@ -479,9 +492,17 @@ def main():
             _before = json.load(open(_snap, encoding="utf-8"))["rows"]
         _now = {}
         _grp = {}
+        # ⚠ key 口径改为「产品 id + 名称」后，反查产品**不能再用序号**
+        #   （id 是字符串，int() 会抛 ValueError）⇒ 建 id → 产品 映射。
+        _by_id = {}
+        for _p in products:
+            _pid = (str(_p.get("id") or "")).strip()
+            if _pid:
+                _by_id[_pid] = _p
         for _i, _p in enumerate(products):
-            # ⚠ key 与快照**同格式**（序号 + 名称 · 名称可能重复）
-            _k = f"{_i:05d}|{_p.get('name') or ''}"
+            # ⚠ key 与快照**同格式**（产品 id + 名称 · 名称可能重复）
+            #   口径铁律：与快照采集脚本**逐字同口径**（产品 id + 名字）
+            _k = _baseline_key(_p)
             _txt = "".join(PD._product_text_leaves(_p))
             if _p.get("type") == "重疾险":
                 _g = "ci"                      # 重疾险 → 真实重疾宣称面
@@ -532,7 +553,7 @@ def main():
 
             _ident_only = {}
             for _i, _p in enumerate(products):
-                _k = f"{_i:05d}|{_p.get('name') or ''}"
+                _k = _baseline_key(_p)
                 _ident_only[_k] = _identity_only_ci_evidence(_p)
 
             for _g, _label in (("ci", "重疾险产品"),
@@ -577,7 +598,7 @@ def main():
         for _k, _g in _grp.items():
             if _g != "nonci_novd":
                 continue
-            _p = products[int(_k.split("|", 1)[0])]
+            _p = _by_id.get(_k.split("|", 1)[0], {})
             if _now[_k].get("key_benefits_standard"):
                 _bad.append((_p.get("name"), "key_benefits"))
             if _now[_k].get("disease_claim"):
