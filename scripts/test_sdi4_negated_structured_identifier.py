@@ -147,9 +147,20 @@ def _fn_refs(src, fname, name):
 
 
 def _read_plan_designer():
+    """**运行时源码（合并）** —— plan_designer.py + crx_ci_claims.py + crx_ci_scope.py
 
-    with open(PLAN_DESIGNER, "r", encoding="utf-8") as f:
-        return f.read()
+    🆕 2026-12-11：`_crx_ci_*` 簇拆到独立模块后，源码级断言不能再只读
+    plan_designer.py 一个文件（`_crx_ci_structured_coverage_state` 等已搬家）→
+    改为读**整个运行时**的合并源码：断言语义不变（代码仍在运行时里），
+    只是不再绑定「必须写在 plan_designer.py 这一个文件里」。
+    """
+    chunks = []
+    for _name in ("plan_designer.py", "crx_ci_claims.py", "crx_ci_scope.py"):
+        _path = os.path.join(os.path.dirname(PLAN_DESIGNER), _name)
+        if os.path.isfile(_path):
+            with open(_path, "r", encoding="utf-8") as _stream:
+                chunks.append(_stream.read())
+    return "\n".join(chunks)
 
 
 # ==================================================================

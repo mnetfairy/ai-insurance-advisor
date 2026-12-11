@@ -51,6 +51,19 @@ sys.path.insert(0, THIS_DIR)
 
 import plan_designer as PD  # noqa: E402
 import premium_calculator as PC  # noqa: E402
+# ── 运行时源码（合并）────────────────────────────────────────────────────
+# 🆕 2026-12-11：`_crx_ci_*` 簇已从 plan_designer.py 拆到 crx_ci_claims.py /
+#   crx_ci_scope.py（拆分超大运行时文件，让官方扫描器能**完整检查** plan_designer.py）。
+#   源码级断言改读**合并源码** —— 断言语义不变（代码仍在运行时里），
+#   只是不再绑定「必须写在 plan_designer.py 这一个文件里」。
+def _runtime_source(*parts):
+    chunks = []
+    for _name in ("plan_designer.py", "crx_ci_claims.py", "crx_ci_scope.py"):
+        _path = os.path.join(*parts, _name)
+        if os.path.isfile(_path):
+            with open(_path, "r", encoding="utf-8") as _stream:
+                chunks.append(_stream.read())
+    return "\n".join(chunks)
 
 PASS = "[PASS]"
 FAIL = "[FAIL]"
@@ -67,8 +80,7 @@ def main():
     print("=" * 60)
     print("除外词表 · 结构性漂移守卫（单一事实源 / 超集不变量 / 通用模式）")
     print("=" * 60)
-    src = open(os.path.join(SKILL_DIR, "scripts", "plan_designer.py"),
-               "r", encoding="utf-8").read()
+    src = _runtime_source(os.path.join(SKILL_DIR, "scripts"))
     pcsrc = open(os.path.join(SKILL_DIR, "scripts", "premium_calculator.py"),
                  "r", encoding="utf-8").read()
 

@@ -50,6 +50,19 @@ test_sdi4_af_s3_s4_remediation.py — ClawHub 2026-12-01 公开复扫整改回�
 import importlib.util
 import os
 import sys
+# ── 运行时源码（合并）────────────────────────────────────────────────────
+# 🆕 2026-12-11：`_crx_ci_*` 簇已从 plan_designer.py 拆到 crx_ci_claims.py /
+#   crx_ci_scope.py（拆分超大运行时文件，让官方扫描器能**完整检查** plan_designer.py）。
+#   源码级断言改读**合并源码** —— 断言语义不变（代码仍在运行时里），
+#   只是不再绑定「必须写在 plan_designer.py 这一个文件里」。
+def _runtime_source(*parts):
+    chunks = []
+    for _name in ("plan_designer.py", "crx_ci_claims.py", "crx_ci_scope.py"):
+        _path = os.path.join(*parts, _name)
+        if os.path.isfile(_path):
+            with open(_path, "r", encoding="utf-8") as _stream:
+                chunks.append(_stream.read())
+    return "\n".join(chunks)
 
 SCRIPT_DIR = os.path.dirname(os.path.abspath(__file__))
 
@@ -250,7 +263,7 @@ def test_af_s4_qualified_product_has_no_limitation():
 
 def test_af_s4_no_contradictory_documentation():
     """文档**不得**再声称「不替换为任意产品」而代码却在替换。"""
-    src = open(os.path.join(SCRIPT_DIR, "plan_designer.py"), encoding="utf-8").read()
+    src = _runtime_source(SCRIPT_DIR)
     assert "不**替换为任意产品" not in src, (
         "代码注释仍承诺「不替换为任意产品」—— 与实际降级行为矛盾")
 
