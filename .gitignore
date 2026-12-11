@@ -41,3 +41,5 @@ references/products_v2.json
 # → 会被 git add -A 扫进仓并随包上线（2×6.3MB）→ 必须显式排除
 *.bak-pre-catalogrestore-*
 **/*.bak-pre-catalogrestore-*
+# 验收器/工具的临时备份（*.bak.* 规则覆盖不到 .bak-xxx 形状）
+*.bak-*
