@@ -122,6 +122,15 @@ import os
 import re
 import sys
 
+# ── 运行时自举：保证任何加载方式都能找到**同目录**模块 ──────────────────
+#   拆分后 crx_ci_claims / crx_ci_scope / product_catalog 都是同目录模块，
+#   用普通模块名 import；若加载方（工具 / 验收器 / importlib）没把 scripts/
+#   放进 sys.path → ModuleNotFoundError。⇒ 这里自己把脚本目录挂上去。
+import os as _os_mod, sys as _sys_mod
+_SCRIPTS_DIR = _os_mod.path.dirname(_os_mod.path.abspath(__file__))
+if _SCRIPTS_DIR not in _sys_mod.path:
+    _sys_mod.path.insert(0, _SCRIPTS_DIR)
+
 from product_catalog import load_product_catalog
 
 # 已停售判定：delisting_time 为日期串（2021-12 / 2025-02-14 / 2021 等）
