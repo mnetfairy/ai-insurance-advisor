@@ -165,7 +165,7 @@ def test_plan_pricing_never_invents_default_rate():
     assert pd._plan_product_has_supported_pricing(unsupported_term) is False
 
 
-def test_plan_product_default_payment_terms_remain_unchanged():
+def test_plan_product_default_payment_terms_require_real_product_support():
     assert pd._plan_product_has_supported_pricing({
         "type": "重疾险", "premium_per_10k": 300, "payment_choices": ["20年"]
     }) is True
@@ -173,11 +173,17 @@ def test_plan_product_default_payment_terms_remain_unchanged():
         "type": "储蓄险", "premium_per_10k": 300, "payment_choices": ["10年"]
     }) is True
     assert pd._plan_product_has_supported_pricing({
-        "type": "医疗险", "payment_choices": []
+        "type": "医疗险", "payment_choices": ["1年"]
     }) is True
     assert pd._plan_product_has_supported_pricing({
-        "type": "意外险", "payment_choices": []
+        "type": "意外险", "payment_choices": ["1年"]
     }) is True
+    assert pd._plan_product_has_supported_pricing({
+        "type": "医疗险", "payment_choices": []
+    }) is False
+    assert pd._plan_product_has_supported_pricing({
+        "type": "意外险", "payment_choices": []
+    }) is False
 
 
 def test_needs_priority_gap_matches_medical_and_accident_gap():

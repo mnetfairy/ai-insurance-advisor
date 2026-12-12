@@ -33,8 +33,13 @@ def load_meta():
     if not os.path.exists(JSON_PATH):
         print(f"{FAIL} JSON not found: {JSON_PATH}")
         sys.exit(2)
-    with open(JSON_PATH, "r", encoding="utf-8") as f:
-        return json.load(f)["_meta"]
+    # products.json may be a normal local catalog or a publish manifest.
+    # Always use the same read-only loader as the runtime Skill scripts.
+    scripts_dir = os.path.dirname(os.path.abspath(__file__))
+    if scripts_dir not in sys.path:
+        sys.path.insert(0, scripts_dir)
+    from product_catalog import load_product_catalog
+    return load_product_catalog(JSON_PATH)["_meta"]
 
 
 def test_priority_basis_exists(meta):
