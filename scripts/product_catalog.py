@@ -9,12 +9,35 @@ from __future__ import annotations
 import hashlib
 import json
 import os
+import re
 
 _CATALOG_FORMAT = "openclaw-product-catalog-sharded-v1"
 _SHARD_FORMAT = "openclaw-product-catalog-shard-v1"
 _TEXT_CHUNKS_KEY = "__openclaw_product_text_chunks_v1__"
 _TEXT_CHUNK_MAX_BYTES = 120
-_EXPECTED_SHARDS = tuple(f"products.part-{index:03d}.json" for index in range(1, 9))
+# 2026-12-14 (SDI-4 / AE1 recurrence >=3 times -> architecture change): the shard
+# count is no longer hardcoded. The old implementation pinned 8 shard names, so any
+# change of publish-side granularity made the runtime refuse the bundle (bad pack).
+# New behaviour: shard names come from the manifest (product_shards) and are validated
+# by a single canonical parser -- they must be a CONTIGUOUS products.part-NNN.json
+# sequence (001..N); path traversal / skipped index / non-canonical name / empty list
+# all fail closed.
+_SHARD_NAME_RE = re.compile(r"^products\.part-(\d{3})\.json$")
+
+
+def _canonical_shard_names(shard_names):
+    """Normalise manifest shard names into a contiguous sequence; None when invalid."""
+    if not isinstance(shard_names, list) or not shard_names:
+        return None
+    canonical = []
+    for index, name in enumerate(shard_names, 1):
+        if not isinstance(name, str):
+            return None
+        matched = _SHARD_NAME_RE.match(name)
+        if not matched or int(matched.group(1)) != index:
+            return None
+        canonical.append(name)
+    return canonical
 
 class ProductCatalogError(ValueError):
     """The product catalog manifest or one of its shards is invalid."""
@@ -58,7 +81,7 @@ def load_product_catalog(product_file):
     shard_names = data.get("product_shards")
     expected_count = data.get("product_count")
     if (
-        shard_names != list(_EXPECTED_SHARDS)
+        _canonical_shard_names(shard_names) is None
         or isinstance(expected_count, bool)
         or not isinstance(expected_count, int)
         or expected_count < 0
