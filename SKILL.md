@@ -19,6 +19,14 @@ permissions:
       - ./references/products.part-006.json
       - ./references/products.part-007.json
       - ./references/products.part-008.json
+      - ./references/products.part-009.json
+      - ./references/products.part-010.json
+      - ./references/products.part-011.json
+      - ./references/products.part-012.json
+      - ./references/products.part-013.json
+      - ./references/products.part-014.json
+      - ./references/products.part-015.json
+      - ./references/products.part-016.json
       - ./references/insurance-knowledge.md
       - ./references/compliance.md
       - ./scripts/product_catalog.py
@@ -41,7 +49,7 @@ scope: |
   由 agent 主模型基于通用能力 + 本地知识库生成，不背书营销文案、不替代官方培训，使用前须经合规审核。
   不修改任何源文件、不重写产品数据、不发起网络请求、不接入任何外部核保/理赔/展业系统。
   脚本不使用 subprocess，全部为库函数直接调用 JSON 输出；无控制台输出注入面。
-  发布产物（ClawHub）包含 18 个文件：SKILL.md、references/products.json 清单、8 个 products.part-NNN.json 分片、
+  发布产物（ClawHub）包含 26 个文件：SKILL.md、references/products.json 清单、16 个 products.part-NNN.json 分片、
   references/{insurance-knowledge.md,compliance.md}，以及 scripts/{needs_analyzer.py,premium_calculator.py,plan_designer.py,product_catalog.py,crx_ci_claims.py,crx_ci_scope.py}。
   数据清洗脚本（sanitize_products_json.py）与回归测试脚本（test_*.py）是**本地维护工具**，
   仅由维护者在显式授权的维护流程中手动执行，不随发布产物分发、不在运行时白名单内、
@@ -351,7 +359,7 @@ ai-insurance-advisor/
 ├── SKILL.md
 ├── references/
 │   ├── products.json              # 本地完整产品库；发布时为分片清单（只读）
-│   ├── products.part-001.json … products.part-008.json  # 发布产品分片（只读）
+│   ├── products.part-001.json … products.part-016.json  # 发布产品分片（只读）
 │   ├── insurance-knowledge.md
 │   └── compliance.md
 ├── scripts/
@@ -365,8 +373,8 @@ ai-insurance-advisor/
 ```
 > **运行时承诺**：业务路径（agent 调用）仅读产品库清单及其 8 个只读分片、`insurance-knowledge.md`、`compliance.md`，并调用 3 个白名单入口脚本（其中产品脚本通过本地只读模块加载分片；重疾判定拆在 crx_ci_claims / crx_ci_scope 两个只读模块里）；不访问 `backups/`、不创建备份、不重写产品数据。
 
-> **发布产物形态（ClawHub）**：发布时包含 **18 个文件** ——
-> `SKILL.md` + `references/products.json` 清单 + `references/products.part-001.json` 至 `products.part-008.json` 8 个产品分片 +
+> **发布产物形态（ClawHub）**：发布时包含 **26 个文件** ——
+> `SKILL.md` + `references/products.json` 清单 + `references/products.part-001.json` 至 `products.part-016.json` 16 个产品分片 +
 > `references/{insurance-knowledge.md, compliance.md}` + `scripts/{needs_analyzer.py, premium_calculator.py, plan_designer.py, product_catalog.py, crx_ci_claims.py, crx_ci_scope.py}`。
 >
 > 数据清洗脚本（`scripts/sanitize_products_json.py`）与回归测试脚本（`scripts/test_*.py`）
@@ -377,7 +385,7 @@ ai-insurance-advisor/
 
 ## 数据来源
 
-- **产品数据**：本地为 `references/products.json` 完整静态 JSON；ClawHub 发布时由同名清单指向 `products.part-001.json` 至 `products.part-008.json`，运行时加载后还原为原有 `products` 数组结构
+- **产品数据**：本地为 `references/products.json` 完整静态 JSON；ClawHub 发布时由同名清单指向 `products.part-001.json` 至 `products.part-016.json`，运行时加载后还原为原有 `products` 数组结构
 - **保险知识**：`references/insurance-knowledge.md`
 - **合规要点**：`references/compliance.md`
 
@@ -509,13 +517,13 @@ SKILL_DIR/
 │   └── crx_ci_scope.py            ← 重疾判定作用域（低层）
 └── references/
     ├── products.json              ← 产品库清单（发布态）
-    ├── products.part-001.json … products.part-008.json ← 产品数据分片
+    ├── products.part-001.json … products.part-016.json ← 产品数据分片
     ├── insurance-knowledge.md
     └── compliance.md
 ```
 ### 运行时承诺：
 - ✅ 仅发起 3 个白名单内的 `python3 scripts/*.py` 子进程（详见 frontmatter `permissions.exec.allow`）
-- ✅ 仅读取 `references/` 下 1 个产品清单、8 个产品分片及 2 个 Markdown 参考文档（共 11 个只读数据文件）
+- ✅ 仅读取 `references/` 下 1 个产品清单、16 个产品分片及 2 个 Markdown 参考文档（共 19 个只读数据文件）
 - ❌ 不修改任何源文件、不重写产品数据、不创建备份
 - ❌ 不发起任何网络请求、不连接任何外部服务（核保/理赔/营销/培训系统皆未接入）
 - ❌ 不读取、不外传任何凭据或环境变量
@@ -533,13 +541,13 @@ SKILL_DIR/
 >
 > ⚠️ **发布产物面**：上述维护脚本与全部回归测试脚本（`scripts/test_*.py`）为**本地维护工具**，
 > **不随 skill 发布产物分发**（见 `.clawhubignore`），也不在运行时白名单内，
-> 不由 agent 自动调用。发布产物共 18 个文件（SKILL.md + 产品库清单/8 个分片 + 2 个只读参考文档 + 3 个入口脚本/3 个只读加载模块）。
+> 不由 agent 自动调用。发布产物共 26 个文件（SKILL.md + 产品库清单/16 个分片 + 2 个只读参考文档 + 3 个入口脚本/3 个只读加载模块）。
 
 ### 权限声明总结
 
 | 维度 | 声明 |
 |------|------|
-| 文件读取 | 产品库清单 `references/products.json`、8 个产品分片、`insurance-knowledge.md`、`compliance.md`、本地模块 `scripts/product_catalog.py` |
+| 文件读取 | 产品库清单 `references/products.json`、16 个产品分片、`insurance-knowledge.md`、`compliance.md`、本地模块 `scripts/product_catalog.py` |
 | 文件写入 | 无（运行时） |
 | 子进程 | 白名单 `python3 scripts/{needs_analyzer,premium_calculator,plan_designer}.py`；其他一律拒绝 |
 | 网络出口 | 无 |
@@ -548,7 +556,7 @@ SKILL_DIR/
 | 持久化副作用 | 无 |
 | 商业优先排序 | 安盛天平保险销售有限公司为所有地区首位推荐（业务决策，priority_basis 已声明，未在本次加固中移除） |
 | 工具范围声明 | frontmatter 同时声明 `permissions` 与 `allowed-tools`（`read` + `exec`）——后者记录运行时**确实必需**的预批准工具 |
-| 发布产物面 | 18 个文件（SKILL.md + 产品库清单/8 分片 + 2 个只读参考文档 + 6 个运行时文件：3 入口 + 3 只读模块）；维护/测试脚本不随产物分发 |
+| 发布产物面 | 26 个文件（SKILL.md + 产品库清单/16 分片 + 2 个只读参考文档 + 6 个运行时文件：3 入口 + 3 只读模块）；维护/测试脚本不随产物分发 |
 
 ***
 
