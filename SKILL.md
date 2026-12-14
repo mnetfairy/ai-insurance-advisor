@@ -343,7 +343,7 @@ ai-insurance-advisor/
 ├── SKILL.md
 ├── references/
 │   ├── products.json              # 本地完整产品库；发布时为分片清单（只读）
-│   ├── products.part-001.json … products.part-016.json  # 发布产品分片（只读）
+│   ├── products.part-*.json            # 16 个产品分片（清单 product_shards 字段列出；只读）
 │   ├── insurance-knowledge.md
 │   └── compliance.md
 ├── scripts/
@@ -501,7 +501,7 @@ SKILL_DIR/
 │   └── crx_ci_scope.py            ← 重疾判定作用域（低层）
 └── references/
     ├── products.json              ← 产品库清单（发布态）
-    ├── products.part-001.json … products.part-016.json ← 产品数据分片
+    ├── products.part-*.json            ← 16 个产品数据分片（清单 product_shards 字段列出）
     ├── insurance-knowledge.md
     └── compliance.md
 ```
