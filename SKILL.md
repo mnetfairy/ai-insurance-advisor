@@ -11,22 +11,6 @@ permissions:
   filesystem:
     read:
       - ./references/products.json
-      - ./references/products.part-001.json
-      - ./references/products.part-002.json
-      - ./references/products.part-003.json
-      - ./references/products.part-004.json
-      - ./references/products.part-005.json
-      - ./references/products.part-006.json
-      - ./references/products.part-007.json
-      - ./references/products.part-008.json
-      - ./references/products.part-009.json
-      - ./references/products.part-010.json
-      - ./references/products.part-011.json
-      - ./references/products.part-012.json
-      - ./references/products.part-013.json
-      - ./references/products.part-014.json
-      - ./references/products.part-015.json
-      - ./references/products.part-016.json
       - ./references/insurance-knowledge.md
       - ./references/compliance.md
       - ./scripts/product_catalog.py
@@ -374,7 +358,7 @@ ai-insurance-advisor/
 > **运行时承诺**：业务路径（agent 调用）仅读产品库清单及其 8 个只读分片、`insurance-knowledge.md`、`compliance.md`，并调用 3 个白名单入口脚本（其中产品脚本通过本地只读模块加载分片；重疾判定拆在 crx_ci_claims / crx_ci_scope 两个只读模块里）；不访问 `backups/`、不创建备份、不重写产品数据。
 
 > **发布产物形态（ClawHub）**：发布时包含 **26 个文件** ——
-> `SKILL.md` + `references/products.json` 清单 + `references/products.part-001.json` 至 `products.part-016.json` 16 个产品分片 +
+> `SKILL.md` + `references/products.json` 清单 + 清单 `product_shards` 字段所列的 16 个产品分片 +
 > `references/{insurance-knowledge.md, compliance.md}` + `scripts/{needs_analyzer.py, premium_calculator.py, plan_designer.py, product_catalog.py, crx_ci_claims.py, crx_ci_scope.py}`。
 >
 > 数据清洗脚本（`scripts/sanitize_products_json.py`）与回归测试脚本（`scripts/test_*.py`）
@@ -385,7 +369,7 @@ ai-insurance-advisor/
 
 ## 数据来源
 
-- **产品数据**：本地为 `references/products.json` 完整静态 JSON；ClawHub 发布时由同名清单指向 `products.part-001.json` 至 `products.part-016.json`，运行时加载后还原为原有 `products` 数组结构
+- **产品数据**：本地为 `references/products.json` 完整静态 JSON；ClawHub 发布时由同名清单的 `product_shards` 字段列出 16 个产品分片，运行时按清单加载后还原为原有 `products` 数组结构
 - **保险知识**：`references/insurance-knowledge.md`
 - **合规要点**：`references/compliance.md`
 
