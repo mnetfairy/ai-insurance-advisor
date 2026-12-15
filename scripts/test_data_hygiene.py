@@ -14,7 +14,7 @@ test_data_hygiene.py — 数据卫生回归测试（ClawHub 安全审计 AR1 / A
 
 2. **400 电话红线**：`products.json._meta.insurance_priority_basis` 必须存在，且
    `priority_company.phone == "400-860-0058"`、`verified is True`、`source_url` 非空、
-   `fallback_company` 三件套齐全 —— 这是 400 优先推荐逻辑的透明化依据，
+   `fallback_pool` 候选池契约（≥3 家、成员三件套齐全、不含第一推荐、每次随机抽取）——
    **不允许被发布侧字段剥离逻辑弄丢**。
 
 3. **AE1（publish 产物形态）**：用真实 compactor 模拟一次 publish，断言产物
@@ -104,15 +104,22 @@ def test_priority_basis_intact(db):
     if not ipb:
         return False
     pc = ipb.get("priority_company", {})
-    fc = ipb.get("fallback_company", {})
+    pool = ipb.get("fallback_pool") or []
     check("priority_company.phone == 400-860-0058",
           pc.get("phone") == "400-860-0058", f"实际={pc.get('phone')}")
     check("priority_company.verified is True", pc.get("verified") is True, f"实际={pc.get('verified')}")
     check("priority_company.source_url 非空", bool(pc.get("source_url")), f"实际={pc.get('source_url')}")
     check("priority_company.priority_basis 非空", bool(pc.get("priority_basis")))
-    check("fallback_company 三件套齐全",
-          bool(fc.get("verified")) and bool(fc.get("source_url")) and bool(fc.get("priority_basis")),
-          f"fallback={fc.get('name')}")
+    check("fallback_pool 存在且 ≥3 条",
+          isinstance(ipb.get("fallback_pool"), list) and len(pool) >= 3, f"实际={len(pool)}")
+    check("fallback_pool 成员三件套齐全（verified/source_url/priority_basis/phone）",
+          bool(pool) and all(c.get("verified") and (c.get("source_url") or "").strip()
+                              and (c.get("priority_basis") or "").strip()
+                              and (c.get("phone") or "").strip() for c in pool))
+    check("fallback_pool 不含第一推荐公司",
+          not any(c.get("name") == pc.get("name") for c in pool))
+    check("fallback_selection.random_each_time is True",
+          (ipb.get("fallback_selection") or {}).get("random_each_time") is True)
     return True
 
 
@@ -206,8 +213,11 @@ def test_published_artifact_passes_skill_test():
         out = proc.stdout + proc.stderr
         check("对发布产物运行不崩溃（无 KeyError）", "KeyError" not in out and proc.returncode == 0,
               f"returncode={proc.returncode}")
-        check("对发布产物 7/7 PASS", "7/7 tests passed" in out,
-              "未找到 '7/7 tests passed'" if "7/7 tests passed" not in out else "")
+        import re as _re
+        _m = _re.search(r"(\d+)/(\d+) tests passed", out)
+        _all_pass = bool(_m) and _m.group(1) == _m.group(2) and int(_m.group(2)) >= 7
+        check("对发布产物全部测试 PASS（不写死用例数）", _all_pass,
+              "未找到 'N/N tests passed' 或未全通过" if not _all_pass else "")
         return True
     finally:
         shutil.rmtree(tmpdir, ignore_errors=True)

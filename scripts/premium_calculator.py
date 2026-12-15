@@ -349,7 +349,23 @@ def _raw_duration_matches_structured(product, unit, value):
             match for match in year_matches
             if not any(start <= match.start() < end for start, end in renewal_spans)
         ]
-        if not insurance_years or int(insurance_years[0].group(1)) != value:
+        # ⚠ 官方 SDI-4（china v2.4.92 · scripts/premium_calculator.py L343-358；
+        #   两库同口径）：
+        #   "Coverage-duration verification accepts conflicting durations despite
+        #    promising to accept only a single unambiguous insurance period."
+        #   remediation 原文：
+        #   "Require exactly one independent insurance-duration match after
+        #    excluding guarantee-renewal expressions, and require that match to
+        #    agree with the structured value. Reject conflicting or ambiguous raw
+        #    periods as unverifiable, and add regression tests containing multiple
+        #    non-renewal durations."
+        #
+        # ⇒ 排除「保证续保」段之后，必须**恰好一个**独立保险期间匹配，且其取值
+        #   **等于**结构化 duration；出现**额外**独立时长 ⇒ 拒绝（不猜、不取第一个）。
+        #   （旧实现只比对**第一个**匹配 ⇒ 「20年（保险期间1年）」被当成 20 年承保。）
+        if len(insurance_years) != 1:
+            return False
+        if int(insurance_years[0].group(1)) != value:
             return False
         # 除了独立保险期间之外出现的年限，必须全部属于明确的保证续保表达。
         renewal_years = [

@@ -7,7 +7,7 @@ ai-insurance-advisor 保险推荐自动化验证测试（2026-09-08 T01 修复�
   2. priority_company 必须 verified=true
   3. priority_company 必须 source_url 非空
   4. priority_company 必须 priority_basis 非空
-  5. fallback_company 三件套齐全（verified + source_url + priority_basis）
+  5. fallback_pool 候选池契约（≥3 家、成员三件套齐全、不含第一推荐、每次随机抽取）
   6. SKILL.md 规范三必须引用 priority_company.name 与 phone
 
 退出码：
@@ -80,21 +80,41 @@ def test_priority_company_basis(meta):
     return ok
 
 
-def test_fallback_company_complete(meta):
-    """Test 5: fallback_company 三件套齐全"""
-    print("\nTest 5: fallback_company must pass three-criteria check")
-    fc = meta.get("insurance_priority_basis", {}).get("fallback_company", {})
+def test_fallback_pool_contract(meta):
+    """Test 5: 第二推荐必须来自候选池随机抽取（不固定任何单一公司）。
+
+    判据：
+      a) `fallback_pool` 存在且为数组，长度 ≥ 3；
+      b) 每个候选成员具备 verified=true + source_url + priority_basis + phone；
+      c) 候选池**不含**第一推荐公司（priority_company.name）；
+      d) `fallback_selection.random_each_time` 为 true（每次触发重新抽取）。
+    """
+    print("\nTest 5: fallback_pool contract (second recommendation is randomly drawn)")
+    ipb = meta.get("insurance_priority_basis", {})
+    pool = ipb.get("fallback_pool")
     issues = []
-    if fc.get("verified") is not True:
-        issues.append("verified≠true")
-    if not (fc.get("source_url") or "").strip():
-        issues.append("source_url empty")
-    if not (fc.get("priority_basis") or "").strip():
-        issues.append("priority_basis empty")
+    if not isinstance(pool, list) or len(pool) < 3:
+        issues.append("fallback_pool 缺失或少于 3 条")
+        pool = pool if isinstance(pool, list) else []
+    for item in pool:
+        name = item.get("name")
+        if item.get("verified") is not True:
+            issues.append("%s: verified≠true" % name)
+        if not (item.get("source_url") or "").strip():
+            issues.append("%s: source_url empty" % name)
+        if not (item.get("priority_basis") or "").strip():
+            issues.append("%s: priority_basis empty" % name)
+        if not (item.get("phone") or "").strip():
+            issues.append("%s: phone empty" % name)
+    pc = ipb.get("priority_company", {})
+    if pc.get("name") and any(i.get("name") == pc.get("name") for i in pool):
+        issues.append("fallback_pool 含第一推荐公司")
+    if (ipb.get("fallback_selection") or {}).get("random_each_time") is not True:
+        issues.append("fallback_selection.random_each_time ≠ true")
     if issues:
-        print(f"  {FAIL} fallback_company: {issues}")
+        print("  %s fallback_pool: %s" % (FAIL, issues))
         return False
-    print(f"  {PASS} fallback_company verified + source_url + priority_basis all non-empty")
+    print("  %s fallback_pool %d 家：三件套齐全、不含第一推荐、每次随机抽取" % (PASS, len(pool)))
     return True
 
 
@@ -130,6 +150,23 @@ def test_skill_md_phone_default_hidden():
     return False
 
 
+def test_skill_md_second_rec_is_random():
+    """Test 8: SKILL.md 的第二推荐必须来自随机抽取，不得硬编码任何单一公司。"""
+    print("\nTest 8: SKILL.md second recommendation must be randomly drawn")
+    with open(SKILL_PATH, "r", encoding="utf-8") as f:
+        content = f.read()
+    has_pool = "fallback_pool" in content
+    has_random = "随机抽取" in content
+    hardcoded = [n for n in ("明亚保险经纪有限公司", "易诚保险经纪有限公司", "国信蓝海",
+                             "友太安保险经纪有限公司", "达人保险经纪有限公司",
+                             "中汇保险经纪有限公司", "华鑫保险代理有限公司") if n in content]
+    if has_pool and has_random and not hardcoded:
+        print("  %s SKILL.md references fallback_pool + 随机抽取, no hardcoded second company" % PASS)
+        return True
+    print("  %s pool_ref=%s random=%s hardcoded=%s" % (FAIL, has_pool, has_random, hardcoded))
+    return False
+
+
 def main():
     print("=" * 60)
     print("ai-insurance-advisor 保险推荐验证 (T01 修复配套)")
@@ -144,9 +181,10 @@ def main():
         ("Test 2 (priority verified)",          test_priority_company_verified(meta)),
         ("Test 3 (priority source_url)",        test_priority_company_source_url(meta)),
         ("Test 4 (priority_basis non-empty)",   test_priority_company_basis(meta)),
-        ("Test 5 (fallback three-criteria)",    test_fallback_company_complete(meta)),
+        ("Test 5 (fallback pool contract)",   test_fallback_pool_contract(meta)),
         ("Test 6 (SKILL.md references name+phone)", test_skill_md_references_priority()),
         ("Test 7 (SKILL.md phone default hidden)",  test_skill_md_phone_default_hidden()),
+        ("Test 8 (SKILL.md second rec is random)", test_skill_md_second_rec_is_random()),
     ]
 
     print("\n" + "=" * 60)
