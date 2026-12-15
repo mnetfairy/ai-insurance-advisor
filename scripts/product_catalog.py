@@ -23,6 +23,43 @@ _TEXT_CHUNK_MAX_BYTES = 120
 # sequence (001..N); path traversal / skipped index / non-canonical name / empty list
 # all fail closed.
 _SHARD_NAME_RE = re.compile(r"^products\.part-(\d{3})\.json$")
+# ── 受信发布期分片白名单（publication-specific allowlist）──────────────
+# 官方 SDI-3（ai v2.4.102 · china v2.4.95 · product_catalog.py L110-113）
+#   finding: "Manifest-controlled shard loading can read files beyond the
+#     declared shard allowlist."
+#   remediation: "Check every resolved shard path against a trusted
+#     publication-specific allowlist before opening any shard, and reject
+#     the whole manifest if any path is unauthorized. Generate the manifest
+#     and permission list from the same trusted build configuration so
+#     legitimate shard-count changes update both together; retain
+#     independent runtime filesystem enforcement."
+# ⇒ 架构（不是词表补丁）：**清单不再自证授权**。
+#   ① 白名单是代码内受信常量，与「清单 product_shards」+
+#     「SKILL.md permissions.filesystem.read」同源派生（发布侧同一份
+#     已校验分片清单）⇒ 分片数变更时三者一起更新；漂移由
+#     scripts/test_sdi4_20261216_gate_fixes.py 的发布形态用例 fail-closed 拦截。
+#   ② **打开任何分片之前**先逐个校验「清单里的分片名 ∈ 受信白名单」；
+#     任一未授权 ⇒ **整份清单拒绝**（一个字节都不读）。
+#   ③ 解析后的绝对路径必须仍落在清单所在目录内（防路径穿越 / 软链外泄）。
+#   ④ 运行时的文件系统默认拒绝（default-deny）继续保留（独立于本检查）。
+_TRUSTED_SHARD_NAMES = (
+    "products.part-001.json",
+    "products.part-002.json",
+    "products.part-003.json",
+    "products.part-004.json",
+    "products.part-005.json",
+    "products.part-006.json",
+    "products.part-007.json",
+    "products.part-008.json",
+    "products.part-009.json",
+    "products.part-010.json",
+    "products.part-011.json",
+    "products.part-012.json",
+    "products.part-013.json",
+    "products.part-014.json",
+    "products.part-015.json",
+    "products.part-016.json",
+)
 
 
 def _canonical_shard_names(shard_names):
@@ -106,9 +143,27 @@ def load_product_catalog(product_file):
     ):
         raise ProductCatalogError("产品分片 SHA-256 清单格式错误")
 
+    # ── 受信白名单校验（**先于任何 open** · 官方 SDI-3）──────────────
+    #   清单**不得**自证授权：每个分片名必须落在发布期受信白名单内，
+    #   且解析后的绝对路径必须仍在产品库目录内；任一未授权 ⇒ 整份清单拒绝。
+    authorized = []
+    for shard_name in shard_names:
+        if shard_name not in _TRUSTED_SHARD_NAMES:
+            raise ProductCatalogError(
+                "分片清单包含未授权路径（不在发布期受信白名单内）：%s" % (shard_name,)
+            )
+        shard_path = os.path.join(base_dir, shard_name)
+        real_path = os.path.realpath(shard_path)
+        if os.path.dirname(real_path) != os.path.realpath(base_dir):
+            raise ProductCatalogError(
+                "分片路径越出产品库目录：%s" % (shard_name,)
+            )
+        authorized.append((shard_name, shard_path))
+
+    # 全部路径授权之后，才开始逐个打开
     products = []
     for index, shard_name in enumerate(shard_names, 1):
-        shard_path = os.path.join(base_dir, shard_name)
+        shard_path = authorized[index - 1][1]
         with open(shard_path, "rb") as stream:
             shard_raw = stream.read()
         if shard_hashes is not None and hashlib.sha256(shard_raw).hexdigest() != shard_hashes[shard_name]:

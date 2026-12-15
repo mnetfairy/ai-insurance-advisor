@@ -229,7 +229,11 @@ def test_loader_may_not_read_shard_outside_declared_allowlist(tmp_path, monkeypa
     )
 
     _install_default_deny(monkeypatch, root, _declared_relative_paths())
-    with pytest.raises(PermissionError):
+    # ⚠ 2026-12-16 官方 SDI-3 整改：loader 现在**自身**先校验发布期受信白名单
+    #   （_TRUSTED_SHARD_NAMES）⇒ 未声明分片在**打开任何分片之前**即被整份清单
+    #   拒绝（比运行时的 default-deny 更早、更强）⇒ 断言放宽为两者皆可，
+    #   但**都必须是拒绝**（策略未放宽）。
+    with pytest.raises((ProductCatalogError, PermissionError)):
         load_product_catalog(str(manifest_path))
 
 
