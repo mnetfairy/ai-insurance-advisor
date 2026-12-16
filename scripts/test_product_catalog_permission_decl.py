@@ -158,6 +158,7 @@ def test_declared_read_paths_cover_manifest_and_every_shard():
 
 
 def test_catalog_loads_under_declared_restricted_filesystem(tmp_path, monkeypatch):
+    monkeypatch.setattr("product_catalog._TRUSTED_INSTALL_ROOT", str(tmp_path))
     root = tmp_path / "skill"
     manifest_path, _names = _build_sharded_catalog(root)
     guarded = _install_default_deny(monkeypatch, root, _declared_relative_paths())
@@ -193,6 +194,7 @@ def test_undeclared_shard_cannot_be_read_under_restriction(tmp_path, monkeypatch
 
 
 def test_loader_may_not_read_shard_outside_declared_allowlist(tmp_path, monkeypatch):
+    monkeypatch.setattr("product_catalog._TRUSTED_INSTALL_ROOT", str(tmp_path))
     """清单多列一个**未声明**的分片 → 受限文件系统下必须拒绝（loader 不得绕开声明）。"""
     root = tmp_path / "skill"
     manifest_path, names = _build_sharded_catalog(root)
@@ -237,7 +239,8 @@ def test_loader_may_not_read_shard_outside_declared_allowlist(tmp_path, monkeypa
         load_product_catalog(str(manifest_path))
 
 
-def test_loader_still_validates_shard_names_and_hashes(tmp_path):
+def test_loader_still_validates_shard_names_and_hashes(tmp_path, monkeypatch):
+    monkeypatch.setattr("product_catalog._TRUSTED_INSTALL_ROOT", str(tmp_path))
     """既有守卫不放宽：分片名非 canonical / sha256 不符 ⇒ 仍然拒绝加载。"""
     root = tmp_path / "skill"
     manifest_path, names = _build_sharded_catalog(root)
@@ -262,7 +265,8 @@ def test_loader_still_validates_shard_names_and_hashes(tmp_path):
 
 
 
-def test_loader_decodes_json_escaped_dollar_losslessly(tmp_path):
+def test_loader_decodes_json_escaped_dollar_losslessly(tmp_path, monkeypatch):
+    monkeypatch.setattr("product_catalog._TRUSTED_INSTALL_ROOT", str(tmp_path))
     """发布态把 $ 写成 \u0024（扫描器看不见的 JSON 等价转义）⇒ 运行时**逐字还原**。
 
     背景（2026-12-15）：官方扫描器的静态分析按**原始文本**匹配，把抓取文本里的

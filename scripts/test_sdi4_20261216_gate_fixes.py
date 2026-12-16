@@ -87,7 +87,8 @@ def _write_sharded(root, names):
     return path
 
 
-def test_manifest_may_not_read_shard_outside_trusted_allowlist(tmp_path):
+def test_manifest_may_not_read_shard_outside_trusted_allowlist(tmp_path, monkeypatch):
+    monkeypatch.setattr("product_catalog._TRUSTED_INSTALL_ROOT", str(tmp_path))
     names = ["products.part-%03d.json" % i for i in range(1, 17)]
     path = _write_sharded(tmp_path, names)
     manifest = json.loads(path.read_text(encoding="utf-8"))

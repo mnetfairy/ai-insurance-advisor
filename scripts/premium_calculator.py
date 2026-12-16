@@ -493,9 +493,20 @@ def _verified_coverage_duration(product, age=None):
 
     if isinstance(value, bool) or not isinstance(value, int) or value <= 0:
         return ("unverifiable", None)
+    # ⚠ 官方 SDI-4（2026-12-16 公开复扫 · ai v2.4.103 / china v2.4.96）remediation 原文：
+    #   "When raw coverage-period text is present, reject conflicting or
+    #    ambiguous durations even when a recognized quality label exists.
+    #    Require consistency between the raw text and structured year/to-age
+    #    fields."
+    # ⇒ **架构（fail-closed）**：原文存在时唯一事实源 = 「原文 ↔ 结构化」互相印证；
+    #   **质量标签不得**绕过冲突 / 歧义拒绝（标签只用于「无原文」时的兜底）。
     verified_by_quality = quality in _COVERAGE_PERIOD_VERIFIED_QUALITIES
     verified_by_source = _raw_duration_matches_structured(product, unit, value)
-    if not verified_by_quality and not verified_by_source:
+    raw_text = raw_period if isinstance(raw_period, str) else ""
+    if raw_text.strip():
+        if not verified_by_source:
+            return ("unverifiable", None)
+    elif not verified_by_quality:
         return ("unverifiable", None)
 
     if unit == _COVERAGE_PERIOD_UNIT_YEAR:

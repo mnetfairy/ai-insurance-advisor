@@ -39,14 +39,16 @@ def _write_sharded_catalog(folder):
     return manifest_path
 
 
-def test_catalog_loads_when_all_shard_hashes_match(tmp_path):
+def test_catalog_loads_when_all_shard_hashes_match(tmp_path, monkeypatch):
+    monkeypatch.setattr("product_catalog._TRUSTED_INSTALL_ROOT", str(tmp_path))
     manifest = _write_sharded_catalog(tmp_path)
     loaded = load_product_catalog(str(manifest))
     assert loaded["products"] == [{"id": "p-001", "name": "测试产品"}]
     assert "product_shard_sha256" not in loaded
 
 
-def test_catalog_rejects_valid_json_shard_tampering(tmp_path):
+def test_catalog_rejects_valid_json_shard_tampering(tmp_path, monkeypatch):
+    monkeypatch.setattr("product_catalog._TRUSTED_INSTALL_ROOT", str(tmp_path))
     manifest = _write_sharded_catalog(tmp_path)
     shard_path = tmp_path / _SHARDS[0]
     shard = json.loads(shard_path.read_text(encoding="utf-8"))
@@ -57,7 +59,8 @@ def test_catalog_rejects_valid_json_shard_tampering(tmp_path):
         load_product_catalog(str(manifest))
 
 
-def test_catalog_rejects_malformed_hash_manifest(tmp_path):
+def test_catalog_rejects_malformed_hash_manifest(tmp_path, monkeypatch):
+    monkeypatch.setattr("product_catalog._TRUSTED_INSTALL_ROOT", str(tmp_path))
     manifest = _write_sharded_catalog(tmp_path)
     data = json.loads(manifest.read_text(encoding="utf-8"))
     data["product_shard_sha256"][_SHARDS[0]] = "not-a-digest"

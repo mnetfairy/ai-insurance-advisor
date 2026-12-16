@@ -44,14 +44,16 @@ def _build(tmp_path, shard_count, names=None):
     return path
 
 
-def test_manifest_driven_shard_count(tmp_path):
+def test_manifest_driven_shard_count(tmp_path, monkeypatch):
+    monkeypatch.setattr("product_catalog._TRUSTED_INSTALL_ROOT", str(tmp_path))
     path = _build(tmp_path, 16)
     data = load_product_catalog(path)
     assert len(data["products"]) == 16
     assert data["products"][0]["id"] == "p0"
 
 
-def test_non_canonical_shard_sequence_is_rejected(tmp_path):
+def test_non_canonical_shard_sequence_is_rejected(tmp_path, monkeypatch):
+    monkeypatch.setattr("product_catalog._TRUSTED_INSTALL_ROOT", str(tmp_path))
     path = _build(
         tmp_path,
         3,
@@ -61,7 +63,8 @@ def test_non_canonical_shard_sequence_is_rejected(tmp_path):
         load_product_catalog(path)
 
 
-def test_path_traversal_shard_name_is_rejected(tmp_path):
+def test_path_traversal_shard_name_is_rejected(tmp_path, monkeypatch):
+    monkeypatch.setattr("product_catalog._TRUSTED_INSTALL_ROOT", str(tmp_path))
     path = _build(tmp_path, 1, names=["../outside.json"])
     with pytest.raises(ProductCatalogError):
         load_product_catalog(path)

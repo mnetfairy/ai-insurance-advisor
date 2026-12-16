@@ -99,11 +99,68 @@ def _decode_value(value):
     return value
 
 
+# ── 受信安装目录锚定（官方 SDI-3 · 2026-12-16 公开复扫）────────────────
+#   finding 原文："Catalog authorization is not anchored to the manifest's
+#                permitted reference paths."
+#   remediation 原文："Anchor the catalog location to a trusted installation
+#                directory and reject any product_file whose resolved path
+#                differs from the explicitly permitted manifest path before
+#                opening it. Validate every resolved shard against the full
+#                trusted reference-path allowlist, retain independent
+#                filesystem enforcement, and use race-resistant file opening
+#                if untrusted processes can modify catalog paths."
+# ⇒ **架构（不是词表补丁）**：产品库**清单路径本身**也必须被授权：
+#   ① 清单必须落在**受信安装目录**内（skill 根目录，默认由本模块位置推导）；
+#   ② 清单文件名必须在**许可清单**内（products.json + 发布期受信分片名）；
+#   ③ 校验**先于任何 open**（未授权 ⇒ 一个字节都不读）；
+#   ④ 分片逐个对照**受信引用路径白名单**（名称 + 落在清单同目录内）；
+#   ⑤ 打开使用 **O_NOFOLLOW**（防软链替换竞态），既有文件系统校验继续保留；
+#   ⑥ 许可文件名与 SKILL.md permissions.filesystem.read 声明同源
+#      （由 scripts/test_product_catalog_permission_decl.py 断言保持同步）。
+_TRUSTED_INSTALL_ROOT = os.path.dirname(
+    os.path.dirname(os.path.abspath(__file__))
+)
+_PERMITTED_CATALOG_BASENAMES = ("products.json",) + _TRUSTED_SHARD_NAMES
+
+
+def _path_is_within_trusted_root(real_path):
+    """real_path 是否落在**受信安装目录**内 → bool（fail-closed）。"""
+    trusted_root = os.path.realpath(_TRUSTED_INSTALL_ROOT)
+    try:
+        return os.path.commonpath([real_path, trusted_root]) == trusted_root
+    except ValueError:
+        return False
+
+
+def _open_catalog_file(path):
+    """**竞态安全**只读打开产品库文件（O_NOFOLLOW · 不跟随软链）。"""
+    flags = os.O_RDONLY | getattr(os, "O_NOFOLLOW", 0)
+    fd = os.open(path, flags)
+    return os.fdopen(fd, "rb")
+
+
+def _authorize_catalog_path(product_file):
+    """清单路径授权校验 → 规范化绝对路径（未授权 ⇒ 抛错，**open 之前**）。"""
+    real_path = os.path.realpath(product_file)
+    if not _path_is_within_trusted_root(real_path):
+        raise ProductCatalogError(
+            "产品库路径未落在受信安装目录内：%s" % (product_file,)
+        )
+    basename = os.path.basename(real_path)
+    if basename not in _PERMITTED_CATALOG_BASENAMES:
+        raise ProductCatalogError(
+            "产品库文件不在许可清单内：%s" % (basename,)
+        )
+    return real_path
+
+
 def load_product_catalog(product_file):
     """Load either the legacy monolithic JSON or a sharded publish manifest."""
     product_file = os.path.abspath(os.fspath(product_file))
-    with open(product_file, "r", encoding="utf-8") as stream:
-        data = json.load(stream)
+    # ⚠ 受信授权校验**先于任何 open**（官方 SDI-3 · 2026-12-16 公开复扫）
+    real_catalog = _authorize_catalog_path(product_file)
+    with _open_catalog_file(real_catalog) as raw_stream:
+        data = json.loads(raw_stream.read().decode("utf-8"))
 
     if not isinstance(data, dict):
         raise ProductCatalogError("产品库根节点必须是 JSON 对象")
@@ -158,13 +215,20 @@ def load_product_catalog(product_file):
             raise ProductCatalogError(
                 "分片路径越出产品库目录：%s" % (shard_name,)
             )
+        # ⚠ 受信引用路径白名单（官方 SDI-3 · 2026-12-16）：分片解析后的绝对路径
+        #   必须同时落在**受信安装目录**内 → 逐个对照白名单（fail-closed）。
+        if not _path_is_within_trusted_root(real_path):
+            raise ProductCatalogError(
+                "分片路径未落在受信安装目录内：%s" % (shard_name,)
+            )
         authorized.append((shard_name, shard_path))
 
     # 全部路径授权之后，才开始逐个打开
     products = []
     for index, shard_name in enumerate(shard_names, 1):
         shard_path = authorized[index - 1][1]
-        with open(shard_path, "rb") as stream:
+        # ⚠ 竞态安全打开（O_NOFOLLOW）—— 与既有文件系统校验并存
+        with _open_catalog_file(shard_path) as stream:
             shard_raw = stream.read()
         if shard_hashes is not None and hashlib.sha256(shard_raw).hexdigest() != shard_hashes[shard_name]:
             raise ProductCatalogError(f"分片 {shard_name} SHA-256 校验失败")

@@ -73,14 +73,16 @@ def _write_sharded_catalog(root, source_data):
     return refs / "products.json"
 
 
-def test_legacy_catalog_contract_is_unchanged(tmp_path):
+def test_legacy_catalog_contract_is_unchanged(tmp_path, monkeypatch):
+    monkeypatch.setattr("product_catalog._TRUSTED_INSTALL_ROOT", str(tmp_path))
     source = {"_meta": {"version": "1.0"}, "products": [{"id": "A", "name": "传统产品"}]}
     path = tmp_path / "products.json"
     path.write_text(json.dumps(source, ensure_ascii=False), encoding="utf-8")
     assert product_catalog.load_product_catalog(path) == source
 
 
-def test_sharded_catalog_round_trips_all_fields_and_nested_long_text(tmp_path):
+def test_sharded_catalog_round_trips_all_fields_and_nested_long_text(tmp_path, monkeypatch):
+    monkeypatch.setattr("product_catalog._TRUSTED_INSTALL_ROOT", str(tmp_path))
     long_text = "治疗责任与产品说明：CAR-T 保障需按合同约定核实。" * 90
     source = {
         "_meta": {"insurance_priority_basis": {"priority_company": {
@@ -107,6 +109,7 @@ def test_sharded_catalog_round_trips_all_fields_and_nested_long_text(tmp_path):
 
 
 def test_runtime_loaders_keep_legacy_and_sharded_filter_results_identical(tmp_path, monkeypatch):
+    monkeypatch.setattr("product_catalog._TRUSTED_INSTALL_ROOT", str(tmp_path))
     source = {
         "_meta": {"last_refreshed_at": "2026-12-09"},
         "products": [
@@ -149,7 +152,8 @@ def test_runtime_loaders_keep_legacy_and_sharded_filter_results_identical(tmp_pa
     assert [p["id"] for p in sharded_products] == ["A"]
 
 
-def test_missing_or_malformed_shard_fails_closed(tmp_path):
+def test_missing_or_malformed_shard_fails_closed(tmp_path, monkeypatch):
+    monkeypatch.setattr("product_catalog._TRUSTED_INSTALL_ROOT", str(tmp_path))
     source = {"_meta": {}, "products": [{"id": "A", "name": "产品"}]}
     manifest = _write_sharded_catalog(tmp_path, source)
     shard = tmp_path / "references" / "products.part-001.json"
@@ -158,7 +162,8 @@ def test_missing_or_malformed_shard_fails_closed(tmp_path):
         product_catalog.load_product_catalog(manifest)
 
 
-def test_manifest_rejects_path_traversal(tmp_path):
+def test_manifest_rejects_path_traversal(tmp_path, monkeypatch):
+    monkeypatch.setattr("product_catalog._TRUSTED_INSTALL_ROOT", str(tmp_path))
     manifest = {
         "_catalog_format": "openclaw-product-catalog-sharded-v1",
         "_meta": {},
@@ -172,7 +177,8 @@ def test_manifest_rejects_path_traversal(tmp_path):
         product_catalog.load_product_catalog(path)
 
 
-def test_manifest_rejects_product_count_mismatch(tmp_path):
+def test_manifest_rejects_product_count_mismatch(tmp_path, monkeypatch):
+    monkeypatch.setattr("product_catalog._TRUSTED_INSTALL_ROOT", str(tmp_path))
     source = {"_meta": {}, "products": [{"id": "A", "name": "产品"}]}
     manifest = _write_sharded_catalog(tmp_path, source)
     data = json.loads(manifest.read_text(encoding="utf-8"))
