@@ -80,3 +80,9 @@ references/backups/**
 # → 会被 git add -A 扫进仓并随包上线（2×6.3MB）→ 必须显式排除
 *.bak-pre-catalogrestore-*
 **/*.bak-pre-catalogrestore-*
+# ---- local scratch / migration archives (never publish) ----
+# Contains local backups and working snapshots; not runtime skill content.
+_scratch/
+_scratch/**
+**/_scratch/
+**/_scratch/**

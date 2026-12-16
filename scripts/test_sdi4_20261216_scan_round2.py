@@ -8,6 +8,7 @@
   SDI-4 · plan_designer.py：元组内给付状态不得绕过 fail-closed 校验
   SDI-3 · product_catalog.py：清单路径必须锚定受信安装目录 + 许可文件名
 """
+import hashlib
 import json
 import os
 import sys
@@ -112,3 +113,106 @@ def test_tuple_nested_unknown_payment_status_is_not_interpretable():
     node = {"payment_status": "未知值"}
     assert PD._structured_status_is_interpretable(node) is False
     assert PD._structured_status_is_interpretable((node,)) is False
+
+
+# ── 2026-12-16 · Current public audit regression coverage ────────────────
+
+def test_structured_key_with_whitespace_separated_exclusion_blocks_claim():
+    """`CAR-T not covered` must be parsed before whitespace is removed."""
+    product = {
+        "name": "空格否定表达测试医疗险",
+        "treatment_coverage": {
+            "CAR-T not covered": {"covered": True, "payment_status": "已承保"},
+        },
+        "highlights": "含CAR-T治疗费用报销",
+    }
+    assert PD._structured_authority_denies(product, "CAR-T") is True
+    assert "CAR-T" not in PD._medical_treatment_claims(product)
+    decision = PD._medical_treatment_decision(product)
+    assert decision["CAR-T"]["status"] == "suppressed"
+    assert decision["CAR-T"]["reason_code"] == "denied"
+
+
+def test_lowercase_only_treatment_mention_gets_canonical_limitation():
+    """Lowercase `car-t` must remain visible in the canonical limitation decision."""
+    product = {
+        "name": "小写治疗标识测试医疗险",
+        "key_benefits": ["car-t治疗费用报销"],
+        "treatment_coverage": {
+            "CAR-T": {"covered": True, "payment_status": "不予给付"},
+        },
+    }
+    decision = PD._medical_treatment_decision(product)
+    assert "CAR-T" in decision
+    assert decision["CAR-T"]["status"] == "suppressed"
+    limitation = PD._medical_treatment_unverified_limitation(product)
+    assert limitation is not None
+    assert "CAR-T" in limitation["reason"]
+    assert "待核实" in limitation["reason"] or "自相矛盾" in limitation["reason"]
+
+
+def test_catalog_symlinked_manifest_is_rejected(tmp_path, monkeypatch):
+    root = tmp_path / "skill"
+    refs = root / "references"
+    refs.mkdir(parents=True)
+    outside = tmp_path / "outside-products.json"
+    outside.write_text(json.dumps({"products": []}), encoding="utf-8")
+    try:
+        (refs / "products.json").symlink_to(outside)
+    except (OSError, NotImplementedError):
+        pytest.skip("symlink creation is unavailable on this platform")
+    monkeypatch.setattr(product_catalog, "_TRUSTED_INSTALL_ROOT", str(root))
+    with pytest.raises(product_catalog.ProductCatalogError):
+        product_catalog.load_product_catalog(str(refs / "products.json"))
+
+
+def test_catalog_symlinked_references_directory_is_rejected(tmp_path, monkeypatch):
+    root = tmp_path / "skill"
+    root.mkdir()
+    outside_refs = tmp_path / "outside-references"
+    outside_refs.mkdir()
+    (outside_refs / "products.json").write_text(
+        json.dumps({"products": []}), encoding="utf-8")
+    try:
+        (root / "references").symlink_to(outside_refs, target_is_directory=True)
+    except (OSError, NotImplementedError):
+        pytest.skip("directory symlink creation is unavailable on this platform")
+    monkeypatch.setattr(product_catalog, "_TRUSTED_INSTALL_ROOT", str(root))
+    with pytest.raises(product_catalog.ProductCatalogError):
+        product_catalog.load_product_catalog(str(root / "references" / "products.json"))
+
+
+def test_catalog_symlinked_shard_is_rejected_even_with_matching_hash(tmp_path, monkeypatch):
+    root = tmp_path / "skill"
+    refs = root / "references"
+    refs.mkdir(parents=True)
+    shard_name = "products.part-001.json"
+    payload = {
+        "_shard": {
+            "format": "openclaw-product-catalog-shard-v1",
+            "index": 1,
+            "count": 1,
+            "product_count": 1,
+        },
+        "products": [{"id": "p001", "name": "外部软链产品"}],
+    }
+    raw = json.dumps(payload, ensure_ascii=False, indent=1).encode("utf-8")
+    outside = tmp_path / "outside-shard.json"
+    outside.write_bytes(raw)
+    try:
+        (refs / shard_name).symlink_to(outside)
+    except (OSError, NotImplementedError):
+        pytest.skip("symlink creation is unavailable on this platform")
+    manifest = {
+        "_catalog_format": "openclaw-product-catalog-sharded-v1",
+        "_meta": {},
+        "product_count": 1,
+        "product_shards": [shard_name],
+        "product_shard_sha256": {shard_name: hashlib.sha256(raw).hexdigest()},
+        "products": [],
+    }
+    manifest_path = refs / "products.json"
+    manifest_path.write_text(json.dumps(manifest, ensure_ascii=False), encoding="utf-8")
+    monkeypatch.setattr(product_catalog, "_TRUSTED_INSTALL_ROOT", str(root))
+    with pytest.raises(product_catalog.ProductCatalogError):
+        product_catalog.load_product_catalog(str(manifest_path))

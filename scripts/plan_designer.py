@@ -1631,26 +1631,34 @@ def _structured_bare_string_matches(ident, norm_kw):
 
 
 def _strip_trailing_negation(text):
-    """剥离「标识 + 否定词」形态里的**尾部**否定词（只动尾部，中间不动）。
+    """剥离「标识 + 否定词」尾缀；识别空白分隔英文词，保留原文偏移和标识边界。
 
-    🆕 2026-12-06（F20.4）："CAR-T excluded" 若不剥离，规范化后是 "cartexcluded"，
-    ASCII 字母属标识符延续字符 → 标识边界不成立 → 显式除外信号被吞掉。
-
-    ⚠ 边界语义不变：
-      "CAR-T excluded" → "CAR-T"        （该压制的现在压住了）
-      "CAR-TX除外"      → "CAR-TX"       （仍不匹配 CAR-T → 不误压制）
-      "CAR-T治疗除外"   → "CAR-T治疗"    （中文路径行为不变）
-      "excluded"        → "excluded"     （整串就是否定词 → 不动）
+    先以与治疗标识相同的 NFKC/casefold/去空白规则规范化，但同时记录每个
+    规范化字符对应的原文结束位置，确保剥离不会误切中文或连字符标识。
     """
     if not isinstance(text, str) or not text.strip():
         return text
-    low = text.lower()
-    for tok in _STRUCTURED_NEGATION_TOKENS:
-        if not tok or len(tok) < 2:
+    normalized_chars = []
+    original_ends = []
+    for index, char in enumerate(text):
+        folded = unicodedata.normalize("NFKC", char).casefold()
+        for item in folded:
+            if item.isspace():
+                continue
+            if item in "-‐‑‒–—―−﹣_":
+                item = "-"
+            normalized_chars.append(item)
+            original_ends.append(index + 1)
+    normalized = "".join(normalized_chars)
+    for token in _STRUCTURED_NEGATION_TOKENS:
+        token_norm = _normalize_treatment_identifier(token)
+        if len(token_norm) < 2 or not normalized.endswith(token_norm):
             continue
-        if not low.endswith(tok.lower()):
-            continue
-        head = text[: len(text) - len(tok)].rstrip(" \t\u3000:：,，;；-—_、")
+        token_start = len(normalized) - len(token_norm)
+        if token_start <= 0:
+            continue                         # 整串就是否定词，不剥空
+        original_cut = original_ends[token_start - 1]
+        head = text[:original_cut].rstrip(" \t\u3000:：,，;；-—_、")
         if head:
             return head
     return text
@@ -3359,6 +3367,13 @@ def _medical_treatment_decision(product, authorized=None):
     text = _medical_fact_text(product)
     if not text:
         return {}
+    owner_blob, owner = _medical_fact_owner_map(product)
+    if owner_blob != text:
+        raise AssertionError("事实源口径漂移：canonical decision 与 owner map 不一致")
+    # 与宣称通道共用完全相同的治疗出现识别器（NFKC/casefold/标识边界），
+    # 不再用大小写敏感的 `kw in text`，以免小写 CAR-T 被静默漏出限制披露。
+    occurrences, _spans, _bound = _negation_context(text, owner)
+    mentioned = {occurrence[0] for occurrence in occurrences}
     if authorized is None:
         # 限制通道：回读宣称通道的授权结果（**同一份事实源** · 同一套口径）
         authorized = _medical_treatment_claims(product)
@@ -3366,7 +3381,7 @@ def _medical_treatment_decision(product, authorized=None):
     cond_kws = set(_structured_condition_keywords(product))
     codes = {}
     for kw in _TREATMENT_CLAIMS:
-        if kw not in text:
+        if kw not in mentioned:
             continue
         if _structured_authority_denies(product, kw):
             codes[kw] = "denied"
@@ -3376,20 +3391,22 @@ def _medical_treatment_decision(product, authorized=None):
             codes[kw] = "subject_unclear"
         elif _treatment_informational_only(product, kw):
             codes[kw] = "informational"
-    # 支撑证据：记录里提到该治疗手段的**字段**
+    # 支撑证据同样来自 canonical occurrence，避免大小写不同导致 evidence 遗漏。
+    field_names = {0: "key_benefits", 1: "highlights"}
     ev = {}
     for kw in _TREATMENT_CLAIMS:
         hit = []
-        for f in ("key_benefits", "highlights"):
-            v = product.get(f)
-            vals = ([v] if isinstance(v, str)
-                    else ([str(x) for x in v]
-                          if isinstance(v, (list, tuple)) else []))
-            if any(kw in s for s in vals):
-                hit.append(f)
+        for occurrence in occurrences:
+            if occurrence[0] != kw:
+                continue
+            start = occurrence[1]
+            if 0 <= start < len(owner):
+                field_name = field_names.get(owner[start])
+                if field_name and field_name not in hit:
+                    hit.append(field_name)
         ev[kw] = hit
-    # 决定覆盖**记录里提到的每一个**治疗手段（宣称 / 压制 / 未决三态）
-    in_decision = [kw for kw in _TREATMENT_CLAIMS if kw in text]
+    # 决定覆盖**记录里由 canonical resolver 识别的每一个**治疗手段（含大小写变体）。
+    in_decision = [kw for kw in _TREATMENT_CLAIMS if kw in mentioned]
     reasons = {}
     for code in codes.values():
         kws = [kw for kw in in_decision if codes.get(kw) == code]
