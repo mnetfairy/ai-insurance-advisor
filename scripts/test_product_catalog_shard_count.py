@@ -16,6 +16,9 @@ from product_catalog import ProductCatalogError, load_product_catalog  # noqa: E
 
 
 def _build(tmp_path, shard_count, names=None):
+    # ⚠ 2026-12-16 SDI-3 第 2 轮策略：分片与清单位于受信引用目录 references/ 下。
+    refs = tmp_path / "references"
+    refs.mkdir(parents=True, exist_ok=True)
     names = names or ["products.part-%03d.json" % index for index in range(1, shard_count + 1)]
     hashes = {}
     for index, name in enumerate(names, 1):
@@ -29,7 +32,7 @@ def _build(tmp_path, shard_count, names=None):
             "products": [{"id": "p%d" % (index - 1), "name": "产品%d" % (index - 1)}],
         }
         raw = json.dumps(payload, ensure_ascii=False, indent=1).encode("utf-8")
-        (tmp_path / name.replace("/", "_")).write_bytes(raw)
+        (refs / name.replace("/", "_")).write_bytes(raw)
         hashes[name] = hashlib.sha256(raw).hexdigest()
     manifest = {
         "_catalog_format": "openclaw-product-catalog-sharded-v1",
@@ -39,7 +42,7 @@ def _build(tmp_path, shard_count, names=None):
         "product_shard_sha256": hashes,
         "products": [],
     }
-    path = tmp_path / "products.json"
+    path = refs / "products.json"
     path.write_text(json.dumps(manifest, ensure_ascii=False, indent=1), encoding="utf-8")
     return path
 

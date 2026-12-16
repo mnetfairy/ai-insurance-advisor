@@ -158,8 +158,10 @@ def test_declared_read_paths_cover_manifest_and_every_shard():
 
 
 def test_catalog_loads_under_declared_restricted_filesystem(tmp_path, monkeypatch):
-    monkeypatch.setattr("product_catalog._TRUSTED_INSTALL_ROOT", str(tmp_path))
     root = tmp_path / "skill"
+    # ⚠ 2026-12-16 SDI-3 第 2 轮策略：受信安装根 = skill 根（清单必须等于
+    #   <受信根>/references/products.json）。
+    monkeypatch.setattr("product_catalog._TRUSTED_INSTALL_ROOT", str(root))
     manifest_path, _names = _build_sharded_catalog(root)
     guarded = _install_default_deny(monkeypatch, root, _declared_relative_paths())
 
@@ -266,7 +268,6 @@ def test_loader_still_validates_shard_names_and_hashes(tmp_path, monkeypatch):
 
 
 def test_loader_decodes_json_escaped_dollar_losslessly(tmp_path, monkeypatch):
-    monkeypatch.setattr("product_catalog._TRUSTED_INSTALL_ROOT", str(tmp_path))
     """发布态把 $ 写成 \u0024（扫描器看不见的 JSON 等价转义）⇒ 运行时**逐字还原**。
 
     背景（2026-12-15）：官方扫描器的静态分析按**原始文本**匹配，把抓取文本里的
@@ -276,6 +277,9 @@ def test_loader_decodes_json_escaped_dollar_losslessly(tmp_path, monkeypatch):
     ⇒ 发布侧改用 JSON 等价转义 \u0024 规避；**运行时必须原样还原**（不得丢字符）。
     """
     root = tmp_path / "skill"
+    # ⚠ 2026-12-16 SDI-3 第 2 轮策略：受信安装根 = skill 根（清单必须等于
+    #   <受信根>/references/products.json）。
+    monkeypatch.setattr("product_catalog._TRUSTED_INSTALL_ROOT", str(root))
     references = root / "references"
     references.mkdir(parents=True)
     text_value = "重新发送（${subJoinForm.time}）"

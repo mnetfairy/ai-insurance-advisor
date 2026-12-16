@@ -83,10 +83,25 @@ def test_catalog_filename_outside_allowlist_is_rejected(tmp_path, monkeypatch):
 
 def test_catalog_inside_trusted_root_with_allowed_name_loads(tmp_path, monkeypatch):
     monkeypatch.setattr(product_catalog, "_TRUSTED_INSTALL_ROOT", str(tmp_path))
-    good = tmp_path / "products.json"
+    # ⚠ 2026-12-16 SDI-3 第 2 轮策略：清单必须**等于**受信引用目录下的
+    #   references/products.json（不再接受受信安装目录内的任意同名文件）。
+    refs = tmp_path / "references"
+    refs.mkdir(parents=True, exist_ok=True)
+    good = refs / "products.json"
     good.write_text(json.dumps({"products": [{"name": "x"}]}), encoding="utf-8")
     data = product_catalog.load_product_catalog(str(good))
     assert data["products"] == [{"name": "x"}]
+
+
+def test_catalog_with_allowed_name_in_undeclared_dir_is_rejected(tmp_path, monkeypatch):
+    """同名 products.json 但位于**未声明目录** ⇒ 必须拒绝（官方 SDI-3 + TP4）。"""
+    monkeypatch.setattr(product_catalog, "_TRUSTED_INSTALL_ROOT", str(tmp_path))
+    elsewhere = tmp_path / "data"
+    elsewhere.mkdir(parents=True, exist_ok=True)
+    stray = elsewhere / "products.json"
+    stray.write_text(json.dumps({"products": [{"name": "x"}]}), encoding="utf-8")
+    with pytest.raises(product_catalog.ProductCatalogError):
+        product_catalog.load_product_catalog(str(stray))
 
 
 @pytest.mark.skipif(

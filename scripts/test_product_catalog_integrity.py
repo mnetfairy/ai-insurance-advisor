@@ -10,6 +10,10 @@ _SHARDS = [f"products.part-{index:03d}.json" for index in range(1, 9)]
 
 
 def _write_sharded_catalog(folder):
+    # ⚠ 2026-12-16 SDI-3 第 2 轮策略：清单与分片必须位于受信引用目录
+    #   <root>/references/ 下（与发布形态一致）。
+    refs = folder / "references"
+    refs.mkdir(parents=True, exist_ok=True)
     hashes = {}
     for index, name in enumerate(_SHARDS, 1):
         products = [{"id": "p-001", "name": "测试产品"}] if index == 1 else []
@@ -23,7 +27,7 @@ def _write_sharded_catalog(folder):
             "products": products,
         }
         raw = json.dumps(shard, ensure_ascii=False, indent=1).encode("utf-8")
-        (folder / name).write_bytes(raw)
+        (refs / name).write_bytes(raw)
         hashes[name] = hashlib.sha256(raw).hexdigest()
 
     manifest = {
@@ -34,7 +38,7 @@ def _write_sharded_catalog(folder):
         "product_shard_sha256": hashes,
         "products": [],
     }
-    manifest_path = folder / "products.json"
+    manifest_path = refs / "products.json"
     manifest_path.write_text(json.dumps(manifest, ensure_ascii=False, indent=1), encoding="utf-8")
     return manifest_path
 
@@ -50,7 +54,7 @@ def test_catalog_loads_when_all_shard_hashes_match(tmp_path, monkeypatch):
 def test_catalog_rejects_valid_json_shard_tampering(tmp_path, monkeypatch):
     monkeypatch.setattr("product_catalog._TRUSTED_INSTALL_ROOT", str(tmp_path))
     manifest = _write_sharded_catalog(tmp_path)
-    shard_path = tmp_path / _SHARDS[0]
+    shard_path = tmp_path / "references" / _SHARDS[0]
     shard = json.loads(shard_path.read_text(encoding="utf-8"))
     shard["products"][0]["name"] = "被篡改产品"
     shard_path.write_text(json.dumps(shard, ensure_ascii=False, indent=1), encoding="utf-8")

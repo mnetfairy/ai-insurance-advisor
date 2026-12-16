@@ -76,7 +76,9 @@ def _write_sharded_catalog(root, source_data):
 def test_legacy_catalog_contract_is_unchanged(tmp_path, monkeypatch):
     monkeypatch.setattr("product_catalog._TRUSTED_INSTALL_ROOT", str(tmp_path))
     source = {"_meta": {"version": "1.0"}, "products": [{"id": "A", "name": "传统产品"}]}
-    path = tmp_path / "products.json"
+    refs = tmp_path / "references"
+    refs.mkdir(parents=True, exist_ok=True)
+    path = refs / "products.json"
     path.write_text(json.dumps(source, ensure_ascii=False), encoding="utf-8")
     assert product_catalog.load_product_catalog(path) == source
 
@@ -171,7 +173,9 @@ def test_manifest_rejects_path_traversal(tmp_path, monkeypatch):
         "product_shards": ["../outside.json"],
         "products": [],
     }
-    path = tmp_path / "products.json"
+    refs = tmp_path / "references"
+    refs.mkdir(parents=True, exist_ok=True)
+    path = refs / "products.json"
     path.write_text(json.dumps(manifest), encoding="utf-8")
     with pytest.raises(product_catalog.ProductCatalogError):
         product_catalog.load_product_catalog(path)

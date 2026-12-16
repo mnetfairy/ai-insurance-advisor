@@ -123,6 +123,21 @@ _TRUSTED_INSTALL_ROOT = os.path.dirname(
 _PERMITTED_CATALOG_BASENAMES = ("products.json",) + _TRUSTED_SHARD_NAMES
 
 
+def _trusted_references_dir():
+    """**受信引用目录**：<受信安装目录>/references —— 产品库唯一允许读取的位置。"""
+    return os.path.join(os.path.realpath(_TRUSTED_INSTALL_ROOT), "references")
+
+
+def _trusted_manifest_path():
+    """受信清单路径：<受信引用目录>/products.json（**唯一**允许读取的清单）。"""
+    return os.path.join(_trusted_references_dir(), "products.json")
+
+
+def _trusted_shard_path(shard_name):
+    """受信分片路径：<受信引用目录>/<shard_name>（**全路径**白名单项）。"""
+    return os.path.join(_trusted_references_dir(), shard_name)
+
+
 def _path_is_within_trusted_root(real_path):
     """real_path 是否落在**受信安装目录**内 → bool（fail-closed）。"""
     trusted_root = os.path.realpath(_TRUSTED_INSTALL_ROOT)
@@ -142,9 +157,14 @@ def _open_catalog_file(path):
 def _authorize_catalog_path(product_file):
     """清单路径授权校验 → 规范化绝对路径（未授权 ⇒ 抛错，**open 之前**）。"""
     real_path = os.path.realpath(product_file)
-    if not _path_is_within_trusted_root(real_path):
+    # ⚠ 官方 SDI-3 remediation 原文：resolved manifest path must **equal** the
+    #   trusted `references/products.json` path —— 仅「落在受信安装目录内」不足，
+    #   否则 <install>/data/products.json 之类**未声明目录**仍可被读取（TP4）。
+    expected = os.path.realpath(_trusted_manifest_path())
+    if real_path != expected:
         raise ProductCatalogError(
-            "产品库路径未落在受信安装目录内：%s" % (product_file,)
+            "产品库清单路径必须等于受信安装目录下的 references/products.json：%s"
+            % (product_file,)
         )
     basename = os.path.basename(real_path)
     if basename not in _PERMITTED_CATALOG_BASENAMES:
@@ -209,17 +229,14 @@ def load_product_catalog(product_file):
             raise ProductCatalogError(
                 "分片清单包含未授权路径（不在发布期受信白名单内）：%s" % (shard_name,)
             )
-        shard_path = os.path.join(base_dir, shard_name)
+        shard_path = os.path.join(_trusted_references_dir(), shard_name)
         real_path = os.path.realpath(shard_path)
-        if os.path.dirname(real_path) != os.path.realpath(base_dir):
+        # ⚠ 受信引用路径白名单（官方 SDI-3 · 2026-12-16 第 2 轮）：分片解析后的
+        #   **全路径**必须逐字等于 <受信安装目录>/references/<shard_name>
+        #   （fail-closed）：软链替换、目录穿越、未声明目录一律拒绝。
+        if real_path != os.path.realpath(_trusted_shard_path(shard_name)):
             raise ProductCatalogError(
-                "分片路径越出产品库目录：%s" % (shard_name,)
-            )
-        # ⚠ 受信引用路径白名单（官方 SDI-3 · 2026-12-16）：分片解析后的绝对路径
-        #   必须同时落在**受信安装目录**内 → 逐个对照白名单（fail-closed）。
-        if not _path_is_within_trusted_root(real_path):
-            raise ProductCatalogError(
-                "分片路径未落在受信安装目录内：%s" % (shard_name,)
+                "分片路径越出受信引用路径白名单：%s" % (shard_name,)
             )
         authorized.append((shard_name, shard_path))
 
