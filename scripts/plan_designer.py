@@ -1868,6 +1868,54 @@ def _structured_identifier_decision_state(identifier, value_state, norm_kw):
     return state
 
 
+def _structured_entry_suppression_verdict(state, entry):
+    """**entry 级压制判定的唯一口径**（canonical 决定层 · 作用域隔离）
+
+    ⚠⚠ 官方 SDI-4（2026-12-17 公开复扫 · Excessive Agency · MEDIUM）
+      finding 原文：
+        "Unresolved flags on unrelated treatment entries suppress the queried
+         treatment's coverage claims."
+      remediation 原文：
+        "In both entry paths, immediately continue when
+         _structured_identifier_decision_state() returns None, before checking
+         unresolved flags. Apply all entry-level suppression checks only to
+         entries matching the queried treatment. Add regression tests showing
+         that unrelated unresolved entries do not suppress coverage, while
+         matching unresolved entries still do, for both dictionary and list
+         representations."
+
+    · `state` = canonical 解析器 `_structured_identifier_decision_state(...)` 的结果
+      （**唯一**作用域事实源）：
+      - **None** → 该条目**不指向**被查询治疗手段 → **作用域外**
+        → 它的未决裁决标记 / 否定 / 存疑 / 条件**一律不得**影响被查询治疗手段
+          （官方 finding 描述的过度压制：别的治疗手段上的未决标记把当前治疗
+            手段的宣称也压掉）
+      - negative / contradictory / ambiguous → **压制**
+        （官方 2026-11-18 线上复扫 2.4.17 remediation 原文：
+          "suppress the claim if any entry is negative, contradictory, ambiguous,
+           or malformed; free text must not override these states."）
+      - affirmative 但**显式声明未裁决**（`_structured_entry_declares_unresolved`：
+        `_STRUCTURED_RESOLUTION_KEYS` 里的标志**不是**布尔 True）→ **压制**
+        （官方 SDI-4 2026-12-01 公开复扫 finding 原文：
+          "The non-negated medical-claim path can publish coverage despite an
+           explicitly unresolved conflict."）
+      - 其余 → **不压制**（一致 affirmative 仍可授权）
+
+    ⚠ **架构要点**：作用域闸写在**持有未决标记判定的那一层**（本函数）里
+      → 任何调用点都**不可能**在作用域闸之外走到未决标记检查
+      → 「不相关治疗手段的未决标记跨治疗压制」这一类缺陷**在结构上**不可能复发
+      → 禁止「少判一个标记」式的局部绕过（SDI-4 复发多轮的纪律）。
+    """
+    if state is None:
+        # 作用域外（标识不指向被查询治疗手段）→ **不参与**任何 entry 级压制
+        return False
+    if state in ("negative", "contradictory", "ambiguous"):
+        return True
+    if _structured_entry_declares_unresolved(entry):
+        return True
+    return False
+
+
 def _structured_bare_string_state(item, norm_kw):
     """**裸字符串**治疗条目的承保决定状态（授权与压制**共用**的唯一 schema）。
 
@@ -2000,7 +2048,8 @@ def _structured_matching_entries(product, keyword):
                 if not isinstance(key, str):
                     continue
                 # ⚠ 共享解析器（同上）：匹配条目收集**同口径**
-                if not _structured_treatment_identifier_matches(key, norm_kw):
+                if _structured_identifier_decision_state(
+                        key, _structured_value_state(val), norm_kw) is None:
                     continue
                 if isinstance(val, dict):
                     out.append(val)
@@ -2012,7 +2061,8 @@ def _structured_matching_entries(product, keyword):
                 if not ident:
                     continue
                 # ⚠ 共享解析器（同上）
-                if not _structured_treatment_identifier_matches(ident, norm_kw):
+                if _structured_identifier_decision_state(
+                        ident, _structured_value_state(item), norm_kw) is None:
                     continue
                 out.append(item)
     return out
@@ -2290,26 +2340,17 @@ def _structured_authority_denies(product, keyword):
                 state = _structured_identifier_decision_state(
                     key, _structured_value_state(val), norm_kw)
                 if state is None:
+                    # ⚠ **作用域隔离**（官方 SDI-4 2026-12-17 remediation 原文）：
+                    #   标识**不指向**被查询治疗手段的条目 → **立即跳过**，
+                    #   不得再走任何 entry 级压制检查（含未决裁决标记）。
+                    #   ⇒ 别的治疗手段上的未决标记**不得**压掉当前治疗手段的宣称。
                     continue
-                # 官方 2026-11-18 线上复扫（2.4.17）SDI-4 remediation 原文：
-#   suppress the claim if any entry is negative, contradictory, ambiguous, or malformed
-# → 压制集合必须覆盖 negative / contradictory / ambiguous
-#   …
-# ⚠ 不得因此误伤「一致 affirmative」——affirmative 不在集合里。
                 if state in ("negative", "contradictory", "ambiguous"):
                     return True
-                # ⚠⚠ 官方 SDI-4（2026-12-01 公开复扫 · ai v2.4.59 · Excessive
-                #   Agency · MEDIUM · confidence 0.99）finding 原文：
-                #     "The non-negated medical-claim path can publish coverage
-                #      despite an explicitly unresolved conflict."
-                #   ⇒ 条目**显式声明**「除外冲突**未**裁决」（`_STRUCTURED_RESOLUTION_KEYS`
-                #     里的标志**不是**布尔 True）→ 冲突**未**解决 → **必须压制**。
-                #   ⚠ **必须**与授权路径**同口径**（`_structured_authority_resolves`
-                #     → `_structured_entry_declares_unresolved`）—— 此前只修了
-                #     授权路径，压制路径漏修 → 非否定分支仍会发布争议宣称。
-                #   ⚠ fail-closed 但**不**过度收紧：无裁决标志 → False（不压制）；
-                #     标志全为布尔 True → False（不压制）。
-                if _structured_entry_declares_unresolved(val):
+                # ⚠ 未决裁决标记（显式声明未裁决）→ **必须**压制（与授权路径同口径）；
+                #   判定统一走 canonical 层 `_structured_entry_suppression_verdict`
+                #   （作用域闸写在持有该判定的层里 → 跨治疗误压制结构上不可能复发）。
+                if _structured_entry_suppression_verdict(state, val):
                     return True
         elif isinstance(value, (list, tuple)):
             for item in value:
@@ -2332,12 +2373,14 @@ def _structured_authority_denies(product, keyword):
                 state = _structured_identifier_decision_state(
                     ident, _structured_value_state(item), norm_kw)
                 if state is None:
+                    # ⚠ 同上：list 形态的条目也必须**先过作用域隔离**
+                    #   （dict / list 两条 entry 路径**同一口径**）。
                     continue
-                # 同上：list 形态的匹配条目同样覆盖 ambiguous（畸形）。
                 if state in ("negative", "contradictory", "ambiguous"):
                     return True
-                # ⚠ 同上：显式声明「冲突未裁决」→ **必须**压制（与授权路径同口径）
-                if _structured_entry_declares_unresolved(item):
+                # ⚠ 同上：未决裁决标记的判定统一走 canonical 层
+                #   `_structured_entry_suppression_verdict`（作用域闸内建）。
+                if _structured_entry_suppression_verdict(state, item):
                     return True
     return False
 
