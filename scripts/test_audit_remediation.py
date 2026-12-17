@@ -86,6 +86,162 @@ def _ast_fn_src(src, name):
             return _sig, _seg
     return None, None
 
+
+
+# ==================================================================
+# 【F20.7 守卫脆化修复】AST 真实调用判定（取代「字面量 in 源码」）
+# ------------------------------------------------------------------
+# 旧写法 `"_structured_bare_string_matches(" in fn_body` 是**字面量查找**：
+#   · china：真实链是 state → _structured_treatment_identifier_matches →
+#     _structured_bare_string_matches → _structured_is_identifier_char，
+#     委托调用**不落在** state 的函数体里 ⇒ 旧断言**假红**；
+#   · ai：state 对 `_structured_bare_string_matches` 的**真实调用数 = 0**，
+#     旧断言只因函数体里有**两条注释文本**提到该字面量而**假绿**
+#     （把那两条注释删掉，断言立刻变红）。
+# 下面几个 helper **只认 ast.Call**（注释 / 字符串 / docstring 一律不算），
+# 并建立模块级「函数 → 真实调用的函数」调用图，支持**可达性**判定。
+# ==================================================================
+def _ast_collect_calls(node):
+    """收集 AST 节点内**真实调用**到的名字（ast.Call；func 为 Name / Attribute）。
+
+    不下钻到嵌套的 def / lambda / class（那些不是本函数的调用）。
+    """
+    import ast as _ast
+    names = set()
+    stack = list(_ast.iter_child_nodes(node))
+    while stack:
+        cur = stack.pop()
+        if isinstance(cur, (_ast.FunctionDef, _ast.AsyncFunctionDef,
+                            _ast.Lambda, _ast.ClassDef)):
+            continue
+        if isinstance(cur, _ast.Call):
+            _fn = cur.func
+            if isinstance(_fn, _ast.Name):
+                names.add(_fn.id)
+            elif isinstance(_fn, _ast.Attribute):
+                names.add(_fn.attr)
+        stack.extend(_ast.iter_child_nodes(cur))
+    return names
+
+
+def _ast_body_calls(body_src):
+    """函数体源码段里的**真实调用**名字集合（AST 判定 · 注释/字符串不算）。
+
+    body_src 由 `_ast_fn_src(src, "<函数名>")` 取得（def 行 + 函数体）。
+    """
+    import ast as _ast
+    if not body_src:
+        return set()
+    try:
+        tree = _ast.parse(body_src)
+    except Exception:
+        return set()
+    names = set()
+    for _node in tree.body:
+        if isinstance(_node, (_ast.FunctionDef, _ast.AsyncFunctionDef)):
+            names |= _ast_collect_calls(_node)
+    return names
+
+
+def _ast_body_str_consts(body_src, skip_docstring=True):
+    """函数体源码段里的**字符串常量**集合（AST 判定 · 不含注释）。
+
+    skip_docstring=True 时排除函数的 docstring —— docstring 是**说明文字**，
+    不能当作「代码里真的判了这个状态」的证据（否则又是注释蒙过）。
+    """
+    import ast as _ast
+    if not body_src:
+        return set()
+    try:
+        tree = _ast.parse(body_src)
+    except Exception:
+        return set()
+    consts = set()
+    for _fn in tree.body:
+        if not isinstance(_fn, (_ast.FunctionDef, _ast.AsyncFunctionDef)):
+            continue
+        _stmts = list(_fn.body)
+        if skip_docstring and _stmts:
+            _first = _stmts[0]
+            if (isinstance(_first, _ast.Expr)
+                    and isinstance(_first.value, _ast.Constant)
+                    and isinstance(_first.value.value, str)):
+                _stmts = _stmts[1:]
+        for _st in _stmts:
+            for _n in _ast.walk(_st):
+                if isinstance(_n, _ast.Constant) and isinstance(_n.value, str):
+                    consts.add(_n.value)
+    return consts
+
+
+def _ast_call_graph(src):
+    """模块级调用图 {函数名: 该函数**真实调用**到的模块级函数集合}。
+
+    · 只认 ast.Call（注释 / 字符串 / docstring 一律不算）；
+    · 只连「被调用方也是模块级函数」的边（宁可漏边，不可造边）。
+    """
+    import ast as _ast
+    try:
+        tree = _ast.parse(src)
+    except Exception:
+        return {}
+    defs = {}
+    for _node in tree.body:
+        if isinstance(_node, (_ast.FunctionDef, _ast.AsyncFunctionDef)):
+            defs[_node.name] = _node
+    _keys = set(defs.keys())
+    return {name: _ast_collect_calls(node) & _keys for name, node in defs.items()}
+
+
+def _ast_call_path(graph, start, goal):
+    """调用图上的最短「真实委托链」路径 start → … → goal；不可达返回 []。"""
+    from collections import deque
+    if start not in graph or goal not in graph:
+        return []
+    _seen = {start}
+    _queue = deque([(start, [start])])
+    while _queue:
+        _cur, _path = _queue.popleft()
+        if _cur == goal:
+            return _path
+        for _nxt in sorted(graph.get(_cur, ())):
+            if _nxt not in _seen:
+                _seen.add(_nxt)
+                _queue.append((_nxt, _path + [_nxt]))
+    return []
+
+
+def _ast_count_suppression_gates(body_src):
+    """统计函数体里 `if ok and structured_denies:` 的**真实出现次数**（AST 判定）。
+
+    旧写法 `body.count("if ok and structured_denies:")` 是**文本计数** ——
+    注释里写一遍也能凑数。改成 AST：只看 If 节点，且其测试是
+    `ok and structured_denies` 这个 BoolOp（顺序固定）。
+    """
+    import ast as _ast
+    if not body_src:
+        return 0
+    try:
+        tree = _ast.parse(body_src)
+    except Exception:
+        return 0
+    count = 0
+    for _fn in tree.body:
+        if not isinstance(_fn, (_ast.FunctionDef, _ast.AsyncFunctionDef)):
+            continue
+        for _node in _ast.walk(_fn):
+            if not isinstance(_node, _ast.If):
+                continue
+            _test = _node.test
+            if not (isinstance(_test, _ast.BoolOp)
+                    and isinstance(_test.op, _ast.And)):
+                continue
+            _names = [v.id for v in _test.values if isinstance(v, _ast.Name)]
+            if _names == ["ok", "structured_denies"]:
+                count += 1
+    return count
+
+
 import sys
 # ── 运行时源码（合并）────────────────────────────────────────────────────
 # 🆕 2026-12-11：`_crx_ci_*` 簇已从 plan_designer.py 拆到 crx_ci_claims.py /
@@ -3179,24 +3335,49 @@ def test_f20_residual_i_bare_string_identifier(pd=None):
               f"实际 {got}")
 
     # ==================================================================
-    # ⑦ F20.7 源码级断言（防改回）
+    # ⑦ F20.7 源码级断言（防改回）—— **AST 真实调用判定**（2026-12-17 守卫脆化修复）
+    # ------------------------------------------------------------------
+    # ⚠️ 旧写法是**字面量查找**：`"_structured_bare_string_matches(" in fn_body`
+    #    —— 只看函数体的**文本**：注释 / docstring 都能蒙过（ai：真实调用数 = 0，
+    #    靠两条注释文本假通过 = 假绿），而真实的**委托调用**反而不算数
+    #    （china：真实链是 state → _structured_treatment_identifier_matches →
+    #    _structured_bare_string_matches，委托调用不落在 state 的函数体里 = 假红）。
+    #    新写法：**AST 调用图 + 可达性**（只认 ast.Call，注释/字符串一律不算）；
+    #    函数体一律用 `_ast_fn_src(src, "<函数名>")` 取（AE1 脆化教训：
+    #    缩进捕获正则会让否定断言恒真、静默失效）。
     # ==================================================================
     here = os.path.dirname(os.path.abspath(__file__))
     src = _runtime_source(here)
 
+    _graph = _ast_call_graph(src)
+
+    def _fn_calls(fn_name):
+        """某函数**直接真实调用**到的名字（AST 判定 · 经 `_ast_fn_src` 取体）。"""
+        _sig, _body = _ast_fn_src(src, fn_name)
+        return _ast_body_calls(_body)
+
+    def _fn_consts(fn_name):
+        """某函数体里的字符串常量（AST 判定 · 不含 docstring / 注释）。"""
+        _sig, _body = _ast_fn_src(src, fn_name)
+        return _ast_body_str_consts(_body)
+
+    _st_body = _ast_fn_src(src, "_structured_bare_string_state")[1]
+    _bm_body = _ast_fn_src(src, "_structured_bare_string_matches")[1]
+    _st_calls = _fn_calls("_structured_bare_string_state")
+    _as_calls = _fn_calls("_structured_authority_states")
+    _ad_calls = _fn_calls("_structured_authority_denies")
+
     check("F20.7 源码级：裸字符串状态判定函数已定义"
-          "（授权与压制共用的唯一 schema）",
-          "def _structured_bare_string_state(" in src)
+          "（授权与压制共用的唯一 schema · AST 可解析）",
+          bool(_st_body))
     check("F20.7 源码级：裸字符串标识匹配函数已定义（规范化标识 + 标识边界）",
-          "def _structured_bare_string_matches(" in src)
+          bool(_bm_body))
 
     # _structured_authority_states：裸字符串**不得**再被直接 continue 跳过
-    i = src.find("def _structured_authority_states(")
-    j = src.find("\ndef ", i + 1)
-    sbody = src[i:j if j != -1 else len(src)]
     check("F20.7 源码级：_structured_authority_states 必须调用裸字符串状态判定"
-          "（匹配时产生 ambiguous 状态）",
-          "_structured_bare_string_state(" in sbody)
+          "（匹配时产生 ambiguous 状态 · AST 真实调用）",
+          "_structured_bare_string_state" in _as_calls,
+          f"实际直接调用={sorted(_as_calls)}")
     _old_skip = "裸字符串 → ambiguous → 不授权"
     check("F20.7 源码级：_structured_authority_states 不得再出现"
           "「裸字符串 → ambiguous → 不授权」的直接跳过",
@@ -3204,38 +3385,63 @@ def test_f20_residual_i_bare_string_identifier(pd=None):
           "仍存在直接跳过裸字符串的旧口径" if _old_skip in src else "")
 
     # _structured_authority_denies：裸字符串匹配项必须被压制
-    i = src.find("def _structured_authority_denies(")
-    j = src.find("\ndef ", i + 1)
-    dbody = src[i:j if j != -1 else len(src)]
     check("F20.7 源码级：_structured_authority_denies 必须调用裸字符串状态判定"
-          "（裸字符串匹配项必须被压制）",
-          "_structured_bare_string_state(" in dbody)
-    check("F20.7 源码级：denies 判定必须覆盖裸字符串的 ambiguous 状态",
-          '"ambiguous"' in dbody)
+          "（裸字符串匹配项必须被压制 · AST 真实调用）",
+          "_structured_bare_string_state" in _ad_calls,
+          f"实际直接调用={sorted(_ad_calls)}")
+    check("F20.7 源码级：denies 判定必须覆盖裸字符串的 ambiguous 状态"
+          "（AST 字符串常量 · docstring 不算）",
+          "ambiguous" in _fn_consts("_structured_authority_denies"),
+          "函数体里没有 'ambiguous' 字符串常量（docstring 不算）")
 
     # 裸字符串匹配必须走规范化标识（不得裸子串判定）
-    i = src.find("def _structured_bare_string_state(")
-    j = src.find("\ndef ", i + 1)
-    stbody = src[i:j if j != -1 else len(src)]
-    check("F20.7 源码级：裸字符串状态判定必须走规范化标识",
-          "_normalize_treatment_identifier(" in stbody)
-    check("F20.7 源码级：裸字符串的 ambiguous 判定必须走标识匹配函数",
-          "_structured_bare_string_matches(" in stbody)
+    check("F20.7 源码级：裸字符串状态判定必须走规范化标识"
+          "（AST 真实调用）",
+          "_normalize_treatment_identifier" in _st_calls,
+          f"实际直接调用={sorted(_st_calls)}")
 
-    i = src.find("def _structured_bare_string_matches(")
-    j = src.find("\ndef ", i + 1)
-    bbody = src[i:j if j != -1 else len(src)]
+    # ★ 核心修复（2026-12-17）：ambiguous 判定必须**经真实委托链**走到标识匹配内核。
+    #   旧写法只查字面量 ⇒ china 假红 / ai 假绿；现在查 **AST 调用图可达性**：
+    #   state → _structured_treatment_identifier_matches → _structured_bare_string_matches
+    _chain = _ast_call_path(_graph, "_structured_bare_string_state",
+                            "_structured_bare_string_matches")
+    check("F20.7 源码级：裸字符串的 ambiguous 判定必须走标识匹配函数"
+          "（AST 真实委托链 · 非字面量查找）",
+          bool(_chain) and _chain[1] in _st_calls,
+          f"委托链={_chain} · state 直接调用={sorted(_st_calls)}")
+
+    # ★ 链尾必须是**标识边界内核**（_structured_is_identifier_char 一层）
+    _tail = _ast_call_path(_graph, "_structured_bare_string_matches",
+                            "_structured_is_identifier_char")
     check("F20.7 源码级：标识匹配必须做**标识边界**判定"
-          "（CAR-TX 不得匹配 CAR-T）",
-          "_structured_is_identifier_char(" in bbody)
+          "（AST 真实调用 · CAR-TX 不得匹配 CAR-T）",
+          bool(_tail),
+          f"委托链={_tail}")
 
     # 结构化压制闸必须落在**每一个宣称生成分支**
-    i = src.find("def _medical_treatment_claims(")
-    j = src.find("\ndef ", i + 1)
-    mbody = src[i:j if j != -1 else len(src)]
+    _mc_body = _ast_fn_src(src, "_medical_treatment_claims")[1]
     check("F20.7 源码级：结构化压制闸必须覆盖每一个宣称生成分支"
           "（free text must not override structured states）",
-          mbody.count("if ok and structured_denies:") >= 2)
+          _ast_count_suppression_gates(_mc_body) >= 2)
+
+    # ★ 链尾的**行为级**证明：标识边界内核必须真的区分 CAR-TX / CAR-T
+    #   （源级判定只证明「调用了内核」，行为级判定证明「内核真的在起作用」）
+    _norm_cart = pd._normalize_treatment_identifier("CAR-T")
+    _m_tx = pd._structured_bare_string_matches(
+        pd._normalize_treatment_identifier("CAR-TX"), _norm_cart)
+    _m_t = pd._structured_bare_string_matches(
+        pd._normalize_treatment_identifier("CAR-T"), _norm_cart)
+    check("F20.7 行为级：标识边界内核必须区分 CAR-TX / CAR-T"
+          "（CAR-TX 不得匹配 CAR-T · CAR-T 必须匹配自身）",
+          _m_tx is False and _m_t is True,
+          f"实际 CAR-TX→{_m_tx!r} / CAR-T→{_m_t!r}")
+
+    _s_t = pd._structured_bare_string_state("CAR-T", _norm_cart)
+    _s_tx = pd._structured_bare_string_state("CAR-TX", _norm_cart)
+    check("F20.7 行为级：裸字符串 ambiguous 判定必须经标识边界"
+          "（CAR-T → ambiguous · CAR-TX → None）",
+          _s_t == "ambiguous" and _s_tx is None,
+          f"实际 CAR-T→{_s_t!r} / CAR-TX→{_s_tx!r}")
 
     return True
 
