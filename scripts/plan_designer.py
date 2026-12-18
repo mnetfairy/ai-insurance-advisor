@@ -1468,20 +1468,90 @@ def _structured_text_is_uncertain(text):
     return bool(_RE_SUBJECT_TO.search(s))
 
 
-def _structured_contains_uncertainty(mapping):
-    """结构化条目（dict）里是否**另有**不可解释 / 待核实语义。
+_STRUCTURED_STATUS_FIELDS = frozenset({
+    "payment_status", "payment_state", "paymentstate",
+})
+_PAYMENT_STATUS_SUPPORTED_VALUES = frozenset({
+    # 明确可解释的肯定性给付状态。
+    "已承保", "承保中", "已生效", "生效中", "保障中", "有效",
+    "给付", "正常给付", "已给付", "给付中", "部分给付",
+    # 续保表述不是治疗除外，也不单独授权给付。
+    "不保证续保", "续保不保证",
+})
+_STRUCTURED_STATUS_METADATA_FIELDS = frozenset({
+    "payment_status_note", "payment_status_desc", "payment_status_description",
+    "payment_note", "status_note", "status_desc", "waiting_period",
+})
+_STRUCTURED_STATUS_MAX_NODES = 4096
 
-    ⚠ 为什么必须有这一闸（与 `_structured_contains_negation` 对称）：
-       `payment_status` **不是**承保决定键（`_STRUCTURED_DECISION_KEYS` 只有
-       `covered` / `is_covered`）→ 条目的决定状态只看 `covered=True`
-       → 若 `payment_status` 写的是**不可解释**的值
-       …
-       → 不可解释 → 判 **ambiguous**（压制，且**不可**被裁决信号翻案）。
+
+def _structured_status_is_interpretable(node):
+    """所有已识别的给付状态字段都落在封闭 schema 内才算可解释。
+
+    官方 SDI-4 2026-12-18 公开复扫 remediation：payment_status / 等价状态字段
+    中任何枚举外、空值或畸形取值都必须判 unknown，不能因它未命中不确定词表
+    就默认放行 covered=True。用显式栈遍历 dict / list / tuple：深层无关字段
+    不会误伤业务判断，状态键即使位于深层嵌套也无法绕过校验；超过节点预算时
+    fail-closed，避免异常大的结构拖垮处理。
+    """
+    pending = [node]
+    visited = 0
+    while pending:
+        current = pending.pop()
+        visited += 1
+        if visited > _STRUCTURED_STATUS_MAX_NODES:
+            return False
+        if isinstance(current, dict):
+            for key, value in current.items():
+                if isinstance(key, str):
+                    normalized_key = key.strip().casefold()
+                    if normalized_key in _STRUCTURED_STATUS_FIELDS:
+                        if _structured_payment_status_class(value) != "supported":
+                            return False
+                        continue
+                    if normalized_key in _STRUCTURED_STATUS_METADATA_FIELDS:
+                        # 单独识别的说明 / 等待期字段不是给付决定字段。
+                        continue
+                if isinstance(value, (dict, list, tuple)):
+                    pending.append(value)
+        elif isinstance(current, (list, tuple)):
+            pending.extend(item for item in current
+                           if isinstance(item, (dict, list, tuple)))
+    return True
+
+
+def _structured_payment_status_class(value):
+    """给付状态字段三分类：supported / unknown。
+
+    状态键一旦出现，枚举外的任何值（包括 approved、paid、空串、非字符串）
+    都是 unknown；不再用「不像状态」的启发式豁免。明确除外文本仍由共享否定
+    解析器处理，避免把确定性拒赔误归类为普通的待核实状态。
+    """
+    if not isinstance(value, str):
+        return "unknown"
+    normalized = unicodedata.normalize("NFKC", value).casefold()
+    normalized = "".join(ch for ch in normalized if not ch.isspace())
+    if not normalized:
+        return "unknown"
+    if normalized in _PAYMENT_STATUS_SUPPORTED_VALUES:
+        return "supported"
+    if _structured_text_is_negative(value):
+        return "supported"
+    return "unknown"
+
+
+def _structured_contains_uncertainty(mapping):
+    """结构化条目里是否存在不可解释 / 待核实证据（含给付状态 schema 校验）。
+
+    `covered` / `is_covered` 是承保决定键；payment_status 等是辅助给付状态键。
+    仅检查固定不确定词表会漏掉 "approved" 这类不在词表里的未知状态，故必须
+    先验证所有状态键的值是否属于封闭枚举，再扫描普通文本中的不确定语义。
     """
     if not isinstance(mapping, dict):
         return False
-    # ⚠ 官方 SDI-4 残余 AE-1：**递归**下钻嵌套结构 → 嵌套 dict / list 里的
-    #   「待核实」「以核保结果为准」同样**可见**（不可解释 → 压制）。
+    if not _structured_status_is_interpretable(mapping):
+        return True
+    # 既有递归文字扫描保留：待核实 / 视情况 / 以核保为准等仍判 ambiguous。
     return _structured_subtree_has_text(mapping, _structured_text_is_uncertain)
 
 

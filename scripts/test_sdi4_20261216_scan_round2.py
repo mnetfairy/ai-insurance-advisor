@@ -105,14 +105,96 @@ def test_catalog_with_allowed_name_in_undeclared_dir_is_rejected(tmp_path, monke
         product_catalog.load_product_catalog(str(stray))
 
 
-@pytest.mark.skipif(
-    not hasattr(PD, "_structured_status_is_interpretable"),
-    reason="该库无结构化给付状态可解释性校验",
-)
 def test_tuple_nested_unknown_payment_status_is_not_interpretable():
     node = {"payment_status": "未知值"}
     assert PD._structured_status_is_interpretable(node) is False
     assert PD._structured_status_is_interpretable((node,)) is False
+
+
+@pytest.mark.parametrize(
+    "status_field", ("payment_status", "payment_state", "paymentstate"))
+@pytest.mark.parametrize(
+    "status_value", ("approved", "paid", "PAID", "", "未知状态", None, 3, True, [], {}))
+def test_unknown_or_malformed_payment_status_suppresses_coverage(
+        status_field, status_value):
+    product = {
+        "name": "未知给付状态不得授权测试险",
+        "treatment_coverage": {
+            "CAR-T": {"covered": True, status_field: status_value}
+        },
+        "highlights": "含CAR-T治疗费用报销",
+    }
+    entry = {"covered": True, status_field: status_value}
+    assert PD._structured_status_is_interpretable(entry) is False
+    assert PD._structured_value_state(entry) == "ambiguous"
+    assert PD._structured_authority_denies(product, "CAR-T") is True
+    assert PD._structured_authority_resolves(product, "CAR-T") is False
+    assert "CAR-T" not in PD._medical_treatment_claims(product)
+    limitation = PD._medical_treatment_unverified_limitation(product)
+    assert limitation and "CAR-T" in limitation.get("reason", "")
+
+
+@pytest.mark.parametrize("status_value", ("已承保", "给付", "正常给付", "不保证续保"))
+def test_supported_payment_status_preserves_affirmative_coverage(status_value):
+    product = {
+        "name": "受支持给付状态正向回归测试险",
+        "treatment_coverage": {
+            "CAR-T": {"covered": True, "payment_status": status_value}
+        },
+        "highlights": "含CAR-T治疗费用报销",
+    }
+    assert PD._structured_status_is_interpretable(
+        product["treatment_coverage"]["CAR-T"]) is True
+    assert PD._structured_value_state(
+        product["treatment_coverage"]["CAR-T"]) == "affirmative"
+    assert "CAR-T" in PD._medical_treatment_claims(product)
+
+
+def test_payment_status_metadata_does_not_become_a_decision_field():
+    product = {
+        "name": "给付状态说明字段隔离测试险",
+        "treatment_coverage": {
+            "CAR-T": {
+                "covered": True,
+                "payment_status_note": "approved（历史系统说明字段）",
+                "waiting_period": "30天",
+            }
+        },
+        "highlights": "含CAR-T治疗费用报销",
+    }
+    entry = product["treatment_coverage"]["CAR-T"]
+    assert PD._structured_status_is_interpretable(entry) is True
+    assert PD._structured_value_state(entry) == "affirmative"
+    assert "CAR-T" in PD._medical_treatment_claims(product)
+
+
+def test_deep_unrelated_product_fields_do_not_change_claim_decision():
+    product = {
+        "name": "深层无关字段不应误伤测试险",
+        "treatment_coverage": {
+            "CAR-T": {"covered": True, "payment_status": "已承保"}
+        },
+        "unrelated": {"a": {"b": {"c": {"d": {"e": {"f": {"g": {"h": "metadata"}}}}}}}},
+        "highlights": "含CAR-T治疗费用报销",
+    }
+    assert PD._structured_status_is_interpretable(product) is True
+    assert "CAR-T" in PD._medical_treatment_claims(product)
+
+
+def test_deep_nested_unknown_payment_status_cannot_bypass_schema():
+    nested = {"payment_status": "approved"}
+    for _ in range(12):
+        nested = {"nested": nested}
+    product = {
+        "name": "深层未知给付状态测试险",
+        "treatment_coverage": {"CAR-T": {"covered": True, "details": nested}},
+        "highlights": "含CAR-T治疗费用报销",
+    }
+    assert PD._structured_status_is_interpretable(
+        product["treatment_coverage"]["CAR-T"]) is False
+    assert PD._structured_value_state(
+        product["treatment_coverage"]["CAR-T"]) == "ambiguous"
+    assert "CAR-T" not in PD._medical_treatment_claims(product)
 
 
 # ── 2026-12-16 · Current public audit regression coverage ────────────────
