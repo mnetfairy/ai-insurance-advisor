@@ -805,29 +805,126 @@ _CLAUSE_BREAKS = "。；！？!?;:\n，,"
 _WHITESPACE_CHARS = " \t\u3000\xa0"
 
 
+# ── 单一 canonical 文本视图（NFKC 规范化 + 原文偏移映射）──
+# 官方 SDI-4（2026-12-19 公开复扫）remediation 原文：
+#   "Use one shared normalization and occurrence-resolution pipeline for free-text
+#    prefiltering, occurrence detection, identifier-boundary checks, and exclusion
+#    reconciliation. Normalize full-width forms with NFKC before matching,
+#    preserving an offset map if downstream logic indexes the original text."
+#
+# ⇒ **架构**：自由文本侧（预筛 / 出现检测 / 标识边界 / 除外证据）与结构化侧的
+#   前缀否定剥离**共用同一份** 规范化视图（**单一事实源**）：
+#   ① 匹配一律在 **NFKC 规范化文本**上进行（全角 → 半角）：
+#      「ＣＡＲ－Ｔ」≡「CAR-T」；「ｎｏｔ ｃｏｖｅｒｅｄ」≡「not covered」
+#      → 全角写法不再让**除外证据消失**（旧口径：全角标识根本不匹配 → 既不宣称、
+#        也不压制；全角否定词同样不被识别 → 显式除外证据被忽略）。
+#   ② **偏移映射**（offset map）：规范化文本的跨度 → **原文**跨度
+#      → 下游按原文切片 / 字段归属（owner）判定 / 标识边界判定**口径不变**。
+#   ③ **标识边界语义不变**："CAR-TX" 仍不匹配 "CAR-T"（边界在**原文**上判定）。
+def _canonical_char(ch):
+    """单字符 canonical 规范化 → str（**只**规范化**全角形式**）
+
+    ⚠ 口径（刻意收窄 · 防既有口径漂移 · 2026-12-20 语料不变式实测）：
+      · **全角字母 / 全角数字 / 全角连字符 / 全角空格** → 半角
+        （NFKC **1:1** 映射）—— 治疗标识「ＣＡＲ－Ｔ」、英文除外词
+        「ｅｘｃｌｕｄｅｄ」「ｎｏｔ ｃｏｖｅｒｅｄ」依赖此步；
+      · 其余字符**原样保留** —— 兼容展开（「…」→「...」、「Ⅰ」→「I」、
+        「％」→「%」、「（」→「(」…）**不展开**
+        → 既有词表 / 断句（_CLAUSE_BREAKS）/ 字段归属 / 语料基线**零漂移**
+        （语料不变式验收 G.1 依赖这一点：语料里的全角标点必须保持原样）；
+      · 规范化**长度恒等**（1:1）→ offset map 恒等，跨度可安全映射回原文。
+    """
+    folded = unicodedata.normalize("NFKC", ch)
+    if len(folded) != 1:
+        return ch
+    code = ord(ch)
+    if (0xFF10 <= code <= 0xFF19          # 全角数字
+            or 0xFF21 <= code <= 0xFF3A     # 全角 A-Z
+            or 0xFF41 <= code <= 0xFF5A     # 全角 a-z
+            or code == 0xFF0D              # 全角连字符
+            or code == 0x3000):            # 全角空格
+        return folded
+    return ch
+
+
+def _canonical_text_view(text):
+    """文本的 canonical 规范化视图 → (normalized, starts, ends)
+
+    normalized：逐字符 canonical 规范化后的文本（**唯一**匹配用文本）
+    starts[i]  ：normalized[i] 对应的**原文**起始下标
+    ends[i]    ：normalized[i] 对应的**原文**结束下标（不含）
+
+    ⚠ 官方 SDI-4（2026-12-19 公开复扫）remediation：NFKC 规范化 + 保留
+      **offset map**（下游按原文切片 / 字段归属 / 标识边界判定口径不变）。
+    """
+    if not isinstance(text, str) or not text:
+        return "", [], []
+    norm_chars = []
+    starts = []
+    ends = []
+    for idx, ch in enumerate(text):
+        for item in _canonical_char(ch):
+            norm_chars.append(item)
+            starts.append(idx)
+            ends.append(idx + 1)
+    return "".join(norm_chars), starts, ends
+
+
+def _canonical_span(starts, ends, start, end):
+    """规范化文本的跨度 → **原文**跨度（offset map）→ (start, end) 或 None"""
+    if not starts:
+        return None
+    if start < 0:
+        start = 0
+    if end > len(ends):
+        end = len(ends)
+    if end <= start:
+        return None
+    return starts[start], ends[end - 1]
+
+
 def _text_mentions_treatment(text):
     """文本是否含治疗手段标识（**共享 resolver** · 大小写不敏感）。
 
     ⚠ 官方 SDI-4（2026-12-16 公开复扫）remediation：记录级除外路径**不得**再用
       大小写敏感的 "kw in text" 预筛 —— 小写标识（"car-t"）会被整段跳过
       → 除外证据消失 → 肯定承保证言反压除外证据。
+    ⚠ 官方 SDI-4（2026-12-19 公开复扫）：预筛与出现检测**共用同一份**
+      NFKC 规范化视图（全角写法不再让除外证据消失）。
     """
     if not text:
         return False
-    return any(pattern.search(text) for _kw, pattern in _TREATMENT_CLAIM_PATTERNS)
+    normalized, _starts, _ends = _canonical_text_view(text)
+    return any(pattern.search(normalized)
+               for _kw, pattern in _TREATMENT_CLAIM_PATTERNS)
 
 
 def _treatment_occurrences(blob):
-    """blob 中每个治疗手段关键词的**全部**出现位置 → [(kw, start, end), ...]"""
+    """blob 中每个治疗手段关键词的**全部**出现位置 → [(kw, start, end), ...]
+
+    ⚠ 官方 SDI-4（2026-12-19 公开复扫）remediation 原文：
+      "Use one shared normalization and occurrence-resolution pipeline for
+       free-text prefiltering, occurrence detection, identifier-boundary
+       checks, and exclusion reconciliation. Normalize full-width forms with
+       NFKC before matching, preserving an offset map if downstream logic
+       indexes the original text."
+    ⇒ 匹配在 **NFKC 规范化视图**上进行（全角 → 半角），跨度经 **offset map**
+      映射回**原文** → 否定作用域 / 字段归属 / 标识边界 / 证据切片口径不变。
+    """
     occ = []
     if not blob:
         return occ
-    # ⚠ 共享 resolver（大小写不敏感）—— 见 _TREATMENT_CLAIM_PATTERNS
+    normalized, starts, ends = _canonical_text_view(blob)
+    # ⚠ 共享 resolver（大小写不敏感 · NFKC 规范化）—— 见 _TREATMENT_CLAIM_PATTERNS
     for kw, pattern in _TREATMENT_CLAIM_PATTERNS:
-        for m in pattern.finditer(blob):
+        for m in pattern.finditer(normalized):
+            span = _canonical_span(starts, ends, m.start(), m.end())
+            if not span:
+                continue
+            o_start, o_end = span
             if _treatment_occurrence_respects_identifier_boundary(
-                    blob, kw, m.start(), m.end()):
-                occ.append((kw, m.start(), m.end()))
+                    blob, kw, o_start, o_end):
+                occ.append((kw, o_start, o_end))
     occ.sort(key=lambda o: o[1])
     return occ
 
@@ -880,22 +977,29 @@ def _negation_marker_spans(blob):
     spans = []
     if not blob:
         return spans
+    # ⚠ canonical 规范化视图（全角 → 半角）· 官方 SDI-4（2026-12-19 公开复扫）：
+    #   除外证据（否定词 / 英文否定 / 通用除外模式）一律在**规范化文本**上匹配，
+    #   跨度经 **offset map** 映射回**原文** → 下游作用域 / 字段判定口径不变。
+    normalized, starts, ends = _canonical_text_view(blob)
     for m in _NEG_MARKERS:
-        i = blob.find(m)
+        i = normalized.find(m)
         while i != -1:
             # ⚠ 官方 SDI-4（2026-12-04 公开复扫）remediation：
             #   「不保证」是**续保**表述 → **不**登记为治疗除外标记
             #   （canonical 守卫 · 与类别级路径共用同一实现）。
-            if not _marker_is_renewal_phrase(blob, i, m):
-                spans.append((i, i + len(m), m))
-            i = blob.find(m, i + 1)
+            span = _canonical_span(starts, ends, i, i + len(m))
+            if span and not _marker_is_renewal_phrase(blob, span[0], m):
+                spans.append((span[0], span[1], m))
+            i = normalized.find(m, i + 1)
     # ⚠ 英文否定词（官方 SDI-4 · 2026-12-10 公开复扫 · ai v2.4.86）：
     #   "the free-text exclusion scanner also misses the English negation"
     #   ⇒ 自由文本侧**补齐英文否定词**（词表从结构化侧派生 · 大小写不敏感）。
     #   ⚠ 既有中文词表**口径不变**（本段只是**新增**英文命中）。
     for _pat in _NEG_MARKERS_EN_PATTERNS:
-        for _mm in _pat.finditer(blob):
-            spans.append((_mm.start(), _mm.end(), _mm.group(0)))
+        for _mm in _pat.finditer(normalized):
+            span = _canonical_span(starts, ends, _mm.start(), _mm.end())
+            if span:
+                spans.append((span[0], span[1], _mm.group(0)))
     # ⚠ 通用模式命中（**单一事实源** · 官方残余 AC 一次性修法 C）——
 #   …
 #   与结构化侧**共用同一份** `_EXCL_PATTERNS` → 两路口径永远一致。
@@ -905,8 +1009,11 @@ def _negation_marker_spans(blob):
     if _EXCL_PATTERNS:
         _seen = {(s, e) for s, e, _m in spans}
         for _pat in _EXCL_PATTERNS:
-            for _mm in re.finditer(_pat, blob):
-                _s, _e = _mm.start(), _mm.end()
+            for _mm in re.finditer(_pat, normalized):
+                _span = _canonical_span(starts, ends, _mm.start(), _mm.end())
+                if not _span:
+                    continue
+                _s, _e = _span
                 if (_s, _e) in _seen:
                     continue              # 已被字面词表覆盖 → 不重复登记
                 _seen.add((_s, _e))
@@ -1808,7 +1915,13 @@ def _strip_leading_negation(text):
     """
     if not isinstance(text, str) or not text.strip():
         return text
-    words = _leading_ascii_words(text)
+    # ⚠ canonical 规范化视图（官方 SDI-4 · 2026-12-19 公开复扫）：
+    #   全角英文否定前缀（"ｅｘｃｌｕｄｅｄ ＣＡＲ－Ｔ"）此前**不被识别为 ASCII 词**
+    #   → 前缀否定词不被剥离 → 标识变成 "ｅｘｃｌｕｄｅｄcar-t" → 标识边界不成立
+    #   → **不压制** → 显式除外证据被吞（官方 finding 原文）。
+    #   ⇒ ASCII 词识别在 **NFKC 规范化文本**上做；切片经 **offset map** 回到原文。
+    normalized, starts, ends = _canonical_text_view(text)
+    words = _leading_ascii_words(normalized)
     if not words:
         return text
     for count in range(1, len(words) + 1):
@@ -1825,7 +1938,8 @@ def _strip_leading_negation(text):
             while (end < len(words)
                    and words[end][2].lower() in _LEADING_EXCLUSION_CONNECTORS):
                 end += 1
-            rest = text[words[end - 1][1]:].lstrip(" \t\u3000:：,，;；-—_、")
+            _cut = ends[words[end - 1][1] - 1] if words[end - 1][1] > 0 else 0
+            rest = text[_cut:].lstrip(" \t\u3000:：,，;；-—_、")
             if rest:
                 return rest
             return text          # 整串就是否定词 → 不动（与尾部剥离对称）
