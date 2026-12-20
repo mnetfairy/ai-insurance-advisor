@@ -1591,6 +1591,53 @@ _STRUCTURED_STATUS_METADATA_FIELDS = frozenset({
 })
 _STRUCTURED_STATUS_MAX_NODES = 4096
 
+# ── 键角色 schema（单一 canonical 解析器）───────────────────────────────
+# 官方 SDI-4 公开复扫 remediation 原文（2026-12-20）：
+#   "Exempt metadata fields only from being interpreted as payment decisions
+#    themselves; continue traversing any dictionary, list, or tuple stored
+#    beneath them. Validate metadata value types against an explicit schema
+#    and fail closed on unsupported shapes while preserving the traversal
+#    node budget."
+# ⇒ 元数据键只是**豁免自身被当成给付决定**，其下的容器子树仍必须遍历；
+#   藏在元数据键下的状态键不再能绕过封闭 schema。
+_STRUCTURED_STATUS_ROLE_DECISION = "decision"
+_STRUCTURED_STATUS_ROLE_METADATA = "metadata"
+_STRUCTURED_STATUS_ROLE_PLAIN = "plain"
+
+# 元数据值的**显式类型 schema**：只接受标量或容器（容器继续遍历）；
+# 其余形状（set / bytes / 自定义对象 …）→ fail-closed（不可解释）。
+_STRUCTURED_STATUS_METADATA_SCALARS = (str, int, float, bool)
+
+
+def _structured_status_key_role(key):
+    """**单一 canonical** 键角色解析器：决定键 / 元数据键 / 普通键。
+
+    此前角色判定散落在遍历器分支里，元数据分支直接 `continue` 跳过整个
+    子树 → 嵌套状态键可绕过封闭 schema（官方 SDI-4 finding：
+    "Nested payment-status fields bypass the documented closed-schema
+    validation when placed under a metadata key."）。
+    ⇒ 角色判定集中到这一个函数，遍历器只按角色执行，不再自行判断键名。
+    """
+    if not isinstance(key, str):
+        return _STRUCTURED_STATUS_ROLE_PLAIN
+    normalized_key = key.strip().casefold()
+    if normalized_key in _STRUCTURED_STATUS_FIELDS:
+        return _STRUCTURED_STATUS_ROLE_DECISION
+    if normalized_key in _STRUCTURED_STATUS_METADATA_FIELDS:
+        return _STRUCTURED_STATUS_ROLE_METADATA
+    return _STRUCTURED_STATUS_ROLE_PLAIN
+
+
+def _structured_metadata_value_is_wellformed(value):
+    """元数据值的类型校验：标量 / 容器通过，其余形状 fail-closed。"""
+    if value is None:
+        return True
+    if isinstance(value, _STRUCTURED_STATUS_METADATA_SCALARS):
+        return True
+    if isinstance(value, (dict, list, tuple)):
+        return True
+    return False
+
 
 def _structured_status_is_interpretable(node):
     """所有已识别的给付状态字段都落在封闭 schema 内才算可解释。
@@ -1600,6 +1647,12 @@ def _structured_status_is_interpretable(node):
     就默认放行 covered=True。用显式栈遍历 dict / list / tuple：深层无关字段
     不会误伤业务判断，状态键即使位于深层嵌套也无法绕过校验；超过节点预算时
     fail-closed，避免异常大的结构拖垮处理。
+
+    2026-12-20 官方 SDI-4 复扫：元数据键（说明 / 等待期类）**只**豁免自身
+    被当成给付决定，其下的容器子树必须继续遍历 —— 否则嵌套在元数据键下的
+    payment_status 可以绕过封闭 schema。键角色判定统一走
+    `_structured_status_key_role`（单一 canonical 解析器），元数据值类型
+    落在显式白名单内，否则 fail-closed。
     """
     pending = [node]
     visited = 0
@@ -1610,15 +1663,21 @@ def _structured_status_is_interpretable(node):
             return False
         if isinstance(current, dict):
             for key, value in current.items():
-                if isinstance(key, str):
-                    normalized_key = key.strip().casefold()
-                    if normalized_key in _STRUCTURED_STATUS_FIELDS:
-                        if _structured_payment_status_class(value) != "supported":
-                            return False
-                        continue
-                    if normalized_key in _STRUCTURED_STATUS_METADATA_FIELDS:
-                        # 单独识别的说明 / 等待期字段不是给付决定字段。
-                        continue
+                role = _structured_status_key_role(key)
+                if role == _STRUCTURED_STATUS_ROLE_DECISION:
+                    if _structured_payment_status_class(value) != "supported":
+                        return False
+                    continue
+                if role == _STRUCTURED_STATUS_ROLE_METADATA:
+                    # 元数据键**自身**不是给付决定字段（豁免），但其下的
+                    # dict / list / tuple **必须继续遍历** —— 藏在元数据键下的
+                    # payment_status 同样要过封闭 schema（官方 SDI-4 finding）。
+                    # 元数据值类型必须落在显式 schema 内，否则 fail-closed。
+                    if not _structured_metadata_value_is_wellformed(value):
+                        return False
+                    if isinstance(value, (dict, list, tuple)):
+                        pending.append(value)
+                    continue
                 if isinstance(value, (dict, list, tuple)):
                     pending.append(value)
         elif isinstance(current, (list, tuple)):
