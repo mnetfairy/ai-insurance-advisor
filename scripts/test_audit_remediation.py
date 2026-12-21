@@ -265,19 +265,12 @@ PRODUCTS_JSON = os.path.join(SKILL_DIR, "references", "products.json")
 _results = []
 
 
-def check(name, condition, detail=""):
-    _results.append((name, bool(condition), detail))
-    status = "PASS" if condition else "FAIL"
-    print(f"  [{status}] {name}" + (f" — {detail}" if detail else ""))
-    return bool(condition)
-
-
 # ==================================================================
 # 【2026-12-22】pytest 可见性闸门：让「记录式断言」在 pytest 下真正变红
 # ------------------------------------------------------------------
 # 事故背景（2026-12-18 ~ 12-22 发布链复核）：
 #   本文件的 check() 是**记录式断言** —— 只把结果 append 到 _results、**不抛异常**；
-#   各测试函数末尾 return allok（返回 bool）。
+#   各测试函数末尾 `return allok`（返回 bool）。
 #   而 pytest 的规则是：**测试函数返回非 None 只发一条 PytestReturnNotNoneWarning，
 #   绝不判失败** ⇒ 保险双库 1658 条检查对夜间门禁**完全不可见**
 #   （只有异常/崩溃才拦得住；12-18 的 F20.7 就是靠 NameError 崩出来的）。
@@ -297,15 +290,62 @@ def check(name, condition, detail=""):
 def _in_pytest_case():
     """当前进程是否处于 **pytest 用例执行期**（直跑脚本时恒为 False）。
 
-    · pytest in sys.modules：只有 pytest 进程才满足 ⇒ 直跑脚本恒为 False
+    · `pytest in sys.modules`：只有 pytest 进程才满足
+      ⇒ 直跑脚本恒为 False
       （⚠ 子进程会继承 PYTEST_CURRENT_TEST 环境变量，故**不能**只靠环境变量判断）。
-    · PYTEST_CURRENT_TEST：pytest 在 setup/call/teardown 三个阶段设置
+    · `PYTEST_CURRENT_TEST`：pytest 在 setup/call/teardown 三个阶段设置
       ⇒ 用来区分「收集期」与「用例执行期」。
     """
     if "pytest" not in sys.modules:
         return False
     return bool(os.environ.get("PYTEST_CURRENT_TEST"))
 
+
+def check(name, condition, detail=""):
+    _results.append((name, bool(condition), detail))
+    status = "PASS" if condition else "FAIL"
+    print(f"  [{status}] {name}" + (f" — {detail}" if detail else ""))
+    if not condition and _in_pytest_case():
+        # pytest 环境：断言失败必须让**本用例**变红（fail-closed）
+        raise AssertionError(
+            "断言失败（pytest 可见性闸门 · 2026-12-22）：[%s] %s%s"
+            % (status, name, (" — %s" % (detail,)) if detail else "")
+        )
+    return bool(condition)
+
+
+# ==================================================================
+# 【2026-12-22】F6 判据辅助：文案里的「保额声明数字」
+# ------------------------------------------------------------------
+# 口径与 `plan_designer._normalize_coverage_claim()` **逐条对齐**（同一批形态）：
+#   ① 「N万」+ 保额类后缀（保额/高保额/意外/医疗/重疾/身故/赔付/保障）
+#   ② 「N万」+ 「，仅需/含/含质子」
+#   ③ 「险种名 + N万」（医疗险/意外险/重疾险/寿险/储蓄险）
+# ⇒ 只有**保额声明位**上的数字算数；免赔额、年限等其它数字不误判。
+# ==================================================================
+_COVERAGE_CLAIM_PATTERNS = (
+    re.compile(r"(\d+(?:\.\d+)?)万(?=(?:保额|高保额|意外|医疗|重疾|身故|赔付|保障))"),
+    re.compile(r"(\d+(?:\.\d+)?)万(?=，(?:仅需|含|含质子))"),
+    re.compile(r"(?:医疗险|意外险|重疾险|寿险|储蓄险)(\d+(?:\.\d+)?)万"),
+)
+
+
+def _declared_coverage_wan(text):
+    """文案里**声明为保额**的数字集合（单位：万）。
+
+    用于 F6 的不变式判定：「文案里的保额数字 == 该产品实际保额」。
+    非保额数字（免赔额 / 年限等）不参与判定 ⇒ 不会误伤。
+    """
+    if not isinstance(text, str) or not text:
+        return set()
+    nums = set()
+    for _pat in _COVERAGE_CLAIM_PATTERNS:
+        for _m in _pat.finditer(text):
+            try:
+                nums.add(int(float(_m.group(1))))
+            except (TypeError, ValueError):
+                continue
+    return nums
 
 
 def _load_module(name, filename):
@@ -1358,13 +1398,29 @@ def test_f5_unit_contract_sdi4(pd):
 
 
 def test_f6_600w_claim_not_misreported(pd):
-    """F6 (SDI-4, ai 2.3.8 官方扫描): 全面版医疗险「600万」不得虚报
+    """F6 (SDI-4, ai 2.3.8 官方扫描): 医疗险保额声明必须 == 该产品实际保额
 
     官方扫描原文：
     「The promised final reconciliation of coverage claims leaves the premium medical plan's
      hard-coded "600万高保额" unchanged when actual coverage is reduced.」
     实测：医疗险实际保额 400 万，但 key_benefits 写「600万高保额」、
     features 写「医疗险600万保额」 → 虚报可售保额。
+
+    ⚠️ 2026-12-22 修订（**自相矛盾 + 选品漂移**；不变式不变，判据改为**相对**）：
+      旧判据同时要求「kb 不含『600万』」与「kb 含『{实际保额}万』」
+      ⇒ **实际保额恰为 600万 时两条互斥 ⇒ 必有一条红**；
+      而实际保额由 select_medical_product() 的选品结果决定（产品库每天在变）
+      ⇒ 依赖选品漂移的断言必然**周期性假红**
+      （2026-12-22 实测：夜间采集把某医疗险标成 is_active=False
+        ⇒ 选品落到 max_coverage=None 的兜底产品（实际 600万）⇒ 假红暴露）。
+
+      新判据（**不变式**）：「**文案里的保额数字 == 该产品实际保额**」
+      —— 相对判据（不再写死「600万」三个字），因此：
+        ① 实际保额 = 600万 时，文案写「600万」是**如实**表述 ⇒ 允许；
+        ② 实际保额 = 400万 时，文案写「600万」是**虚报** ⇒ 判红
+           （官方 SDI-4 要防的正是这一条 ⇒ **守卫本意完整保留**）；
+        ③ 与选品结果**无关** ⇒ 无论选中哪个产品都成立
+           （配套守卫：test_f6_selection_independence）。
     """
     print("\nTest F6: 医疗险保额声明与实际保额一致（SDI-4）")
 
@@ -1384,22 +1440,28 @@ def test_f6_600w_claim_not_misreported(pd):
     feats = full.get("features") or []
     allok = True
 
-    # ② key_benefits 不得残留「600万」
-    ok2 = ("600万" not in kb)
+    # ② key_benefits 里的**保额声明数字**必须 == 实际保额
+    #    （不再写死「600万」：实际保额恰为 600万 时，文案写「600万」是如实表述）
+    kb_claims = _declared_coverage_wan(kb)
+    ok2 = kb_claims.issubset({wan})
     allok = allok and ok2
-    check(f"key_benefits 无「600万」残留（实际 {kb}）", ok2)
+    check(f"key_benefits 保额声明 == 实际 {wan}万（声明 {sorted(kb_claims)}，实际 {kb}）", ok2)
 
-    # ③ key_benefits 中的保额数字 == 实际保额
-    ok3 = (f"{wan}万" in kb)
+    # ③ key_benefits 必须**声明**由实际保额派生的表述（相对判据 → 与选品无关）
+    claim_text = pd._coverage_claim_text(cov)
+    ok3 = (claim_text in kb)
     allok = allok and ok3
-    check(f"key_benefits 保额 == 实际 {wan}万（实际 {kb}）", ok3)
+    check(f"key_benefits 声明实际保额表述「{claim_text}」（实际 {kb}）", ok3)
 
-    # ④ features 中的医疗险条目保额 == 实际保额
+    # ④ features 中的医疗险条目：保额声明数字 == 实际保额
     mi_feats = [f for f in feats if isinstance(f, str) and "医疗险" in f]
-    ok4 = bool(mi_feats) and all(f"{wan}万" in f for f in mi_feats) and \
-        all("600万" not in f for f in mi_feats)
+    feat_claims = set()
+    for _f in mi_feats:
+        feat_claims |= _declared_coverage_wan(_f)
+    ok4 = bool(mi_feats) and feat_claims.issubset({wan})
     allok = allok and ok4
-    check(f"features 医疗险条目保额 == 实际 {wan}万（实际 {mi_feats}）", ok4)
+    check(f"features 医疗险条目保额声明 == 实际 {wan}万（声明 {sorted(feat_claims)}，实际 {mi_feats}）",
+          ok4)
 
     # ⑤ 通用一致性：每个产品的保额数字与其对外声明一致
     bad = []
@@ -1416,6 +1478,7 @@ def test_f6_600w_claim_not_misreported(pd):
           f"示例 {bad[:3]}")
 
     # ⑥ 正则层面：「600万高保额」/「医疗险600万保额」必须被校正
+    #    ⚠️ 这两条是 F6 的**真红锚点**：把 _normalize_coverage_claim 改坏 ⇒ 必红
     n = pd._normalize_coverage_claim
     ok6 = ("400万" in n("600万高保额，含质子重离子", 4000000)
            and "600万" not in n("600万高保额，含质子重离子", 4000000))
@@ -1430,7 +1493,96 @@ def test_f6_600w_claim_not_misreported(pd):
     ok8 = ('"医疗险600万保额' not in src)
     allok = allok and ok8
     check("源码中无写死的「医疗险600万保额」", ok8)
+
+    # ⑨ 「实际保额 → 对外表述」派生必须正确（相对判据的事实源；与选品无关）
+    ct = pd._coverage_claim_text
+    ok9 = (ct(4000000) == "400万" and ct(6000000) == "600万" and ct(50000) == "5万")
+    allok = allok and ok9
+    check("_coverage_claim_text 由实际保额派生对外表述（400万/600万/5万）", ok9)
     return allok
+
+
+def test_f6_selection_independence(pd):
+    """F6 附加守卫：F6 的不变式必须**与选品结果无关**（2026-12-22）
+
+    为什么必须有这条：F6 的旧判据写死「600万」，而实际保额由
+    select_medical_product() 的选品结果决定（产品库每天在变）
+    ⇒ 依赖选品漂移的断言必然**周期性假红**
+    （2026-12-22 即命中：选品落到 max_coverage=None 的兜底产品 ⇒ 实际 600万
+      ⇒ 旧判据「kb 不含 600万」必红）。
+
+    本用例**强制**把选品结果换成多个不同可售上限（max_coverage）的在售医疗险，
+    逐一验证「**文案里的保额数字 == 该产品实际保额**」这条不变式恒成立
+    ⇒ F6 的判据与选品结果彻底解耦（选品怎么漂移都不会假红）。
+    """
+    print("\nTest F6-b: F6 不变式与选品结果无关（强制多组选品）")
+
+    pool = [p for p in pd.load_products() if p.get("type") == "医疗险"]
+    try:
+        pool = [p for p in pool if pd._plan_product_has_supported_pricing(p)]
+    except Exception:  # pragma: no cover - 内部函数缺失时退回全量候选
+        pass
+
+    # 按 max_coverage 去重取样（覆盖 600 / 400 / 300 / 200 / None 等不同可售上限）
+    picked = []
+    seen = set()
+    for p in pool:
+        mc = p.get("max_coverage")
+        key = "none" if mc is None else str(mc)
+        if key in seen:
+            continue
+        seen.add(key)
+        picked.append(p)
+        if len(picked) >= 6:
+            break
+
+    orig_select = pd.select_medical_product
+    bad = []
+    checked = 0
+    try:
+        for _p in picked:
+            def _forced(products, min_guaranteed_years=None, prefer=None, _forced_p=_p):
+                return _forced_p, None
+
+            pd.select_medical_product = _forced
+            try:
+                plans = pd.generate_all_plans(
+                    35, "男", 500000, 500000,
+                    {"death": 2000000, "critical_illness": 1500000, "hospital": 4000000})
+            finally:
+                pd.select_medical_product = orig_select
+
+            full = plans.get("全面版") or {}
+            mi = next((e for e in full.get("products", []) if e.get("type") == "医疗险"), None)
+            if mi is None:
+                # 该选品下方案未含医疗险（如预算不足被剔除）⇒ 与本不变式无关，跳过
+                continue
+            checked += 1
+            cov = mi.get("coverage") or 0
+            wan = cov // 10000
+            kb = mi.get("key_benefits") or ""
+            mi_feats = [f for f in (full.get("features") or [])
+                        if isinstance(f, str) and "医疗险" in f]
+            feat_claims = set()
+            for _f in mi_feats:
+                feat_claims |= _declared_coverage_wan(_f)
+            if not _declared_coverage_wan(kb).issubset({wan}):
+                bad.append((_p.get("name"), _p.get("max_coverage"),
+                            f"kb 声明 {sorted(_declared_coverage_wan(kb))} != 实际 {wan}万"))
+            if not feat_claims.issubset({wan}):
+                bad.append((_p.get("name"), _p.get("max_coverage"),
+                            f"features 声明 {sorted(feat_claims)} != 实际 {wan}万"))
+            if pd._coverage_claim_text(cov) not in kb:
+                bad.append((_p.get("name"), _p.get("max_coverage"),
+                            f"kb 未声明实际保额表述（实际 {kb}）"))
+    finally:
+        pd.select_medical_product = orig_select
+
+    ok = (not bad) and checked >= 2
+    check(f"F6 不变式与选品结果无关（强制 {checked}/{len(picked)} 组选品）", ok,
+          f"不一致 {len(bad)} 条：{bad[:3]}" if bad
+          else ("" if checked >= 2 else f"有效选品样本不足（{checked} 组）"))
+    return ok
 
 
 def test_f7_renewal_long_term_precedence(pd):
@@ -8038,6 +8190,7 @@ def main():
     test_f4_cap_unknown_disclosure(pd)
     test_f5_unit_contract_sdi4(pd)
     test_f6_600w_claim_not_misreported(pd)
+    test_f6_selection_independence(pd)
     test_f7_renewal_long_term_precedence(pd)
     test_f8_global_trigger_insurance_context()
     test_f9_features_coverage_claim_sync(pd)
