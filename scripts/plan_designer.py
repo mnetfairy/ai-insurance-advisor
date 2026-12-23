@@ -2929,6 +2929,94 @@ _MEDICAL_CONDITION_OVERRIDE_CUES = (
 )
 
 
+# ⚠ 官方 SDI-4（2026-12-23 公开复扫 · v2.4.117 · Excessive Agency · MEDIUM）remediation 原文：
+#   "Replace the clause-wide waiver exemption with scoped interpretation that
+#    associates each waiver with the specific restriction it negates. Preserve
+#    independent restrictions in the same clause, and treat ambiguous
+#    associations as unverified rather than authorizing unconditional claims."
+#
+# ⇒ **架构**：整子句豁免 → **逐条限制的作用域配对**（不再「一见到除外词就整句放行」）：
+#     ① `_CONDITION_MARKERS` 每处命中 = 一条**限制跨度**；
+#     ② `_MEDICAL_CONDITION_OVERRIDE_CUES` 每处命中 = 一个**除外跨度**；
+#     ③ 只有「与除外跨度**重叠 / 紧邻**」的那条限制，才被该除外**否定**；
+#     ④ 其余限制（独立限制 / 归属不明）→ **保留** → 仍按「带条件」压制
+#        （fail-closed：宁可少宣称，不得无条件宣称）。
+#
+# ⚠ 反例（语料实测 · v2.4.117 复扫命中）：
+#   「可获得3年内不限次的电话医生咨询、以及3年内指定医院不指定专家的门诊预约…」
+#   → 「不限次」只否定**次数**限制，与「指定医院」**无关**
+#   → 旧口径（整子句豁免）把「指定医院」这条真实限制**一并丢弃** → 跨叶子宣称泄漏。
+
+# 除外跨度与限制跨度之间允许的**紧邻填充字**（仅虚词；其它一律视为归属不明 → 保留限制）
+_WAIVER_ADJACENT_FILLERS = frozenset("于的在对")
+
+
+def _occurrence_spans(text, needles):
+    """text 内 needles 的全部命中跨度 → [(start, end, needle)]（按起点排序）
+
+    ⚠ 单一 canonical 事实源：限制命中与除外命中**用同一套跨度提取**，
+      避免「一边用子串包含、一边用位置区间」的两种口径互相打架。
+    """
+    spans = []
+    if not text:
+        return spans
+    for needle in needles:
+        if not needle:
+            continue
+        pos = text.find(needle)
+        while pos >= 0:
+            spans.append((pos, pos + len(needle), needle))
+            pos = text.find(needle, pos + len(needle))
+    spans.sort()
+    return spans
+
+
+def _waiver_negates_restriction(clause, restriction, waiver):
+    """除外跨度是否**明确否定**该限制跨度 → True
+
+    判定口径（fail-closed · 只在**明确相邻 / 重叠**时才算否定）：
+      · 跨度重叠 → 否定（「不限社保」里的「限社保」）；
+      · 紧邻（首尾相接）→ 否定（「突破」+「社保目录」、「无需」+「预授权」）；
+      · 中间只隔着虚词（于/的/在/对）→ 否定；
+      · 其余（隔着其它词 / 隔着另一条限制 / 归属不明）→ **不否定**
+        → 限制保留 → 视为带条件 → 压制无条件宣称。
+    """
+    r_s, r_e = restriction[0], restriction[1]
+    w_s, w_e = waiver[0], waiver[1]
+    if r_s < w_e and w_s < r_e:
+        return True
+    if r_s == w_e or r_e == w_s:
+        return True
+    lo, hi = (w_e, r_s) if w_e <= r_s else (r_e, w_s)
+    gap = clause[lo:hi]
+    if gap and all(ch in _WAIVER_ADJACENT_FILLERS for ch in gap):
+        return True
+    return False
+
+
+def _clause_residual_conditions(clause):
+    """子句内**仍然生效**的限制命中 → [(start, end, marker)]（未被除外明确否定者）
+
+    ⚠ 官方 SDI-4（2026-12-23 公开复扫 · v2.4.117 · Excessive Agency · MEDIUM）
+      remediation 原文：
+        …（作用域配对 / 保留独立限制 / 归属不明视为未经确认）
+    ⇒ 口径：`_has_condition` 命中的每条限制**逐条**判定作用域；
+       仅被**同句相邻 / 重叠**的除外词否定者才移除；其余一律保留。
+    """
+    if not clause:
+        return []
+    restrictions = _occurrence_spans(clause, _CONDITION_MARKERS)
+    if not restrictions:
+        return []
+    waivers = _occurrence_spans(clause, _MEDICAL_CONDITION_OVERRIDE_CUES)
+    if not waivers:
+        return restrictions
+    return [
+        r for r in restrictions
+        if not any(_waiver_negates_restriction(clause, r, w) for w in waivers)
+    ]
+
+
 def _medical_cross_leaf_condition_keywords(product):
     """记录内**跨叶子**的适用条件 → 治疗手段集合（该记录内的宣称一律压制）
 
@@ -2945,9 +3033,9 @@ def _medical_cross_leaf_condition_keywords(product):
         if not isinstance(text, str) or not text.strip():
             continue
         for clause in _split_clauses(text):
-            if not _has_condition(clause, 0, len(clause)):
-                continue
-            if any(cue in clause for cue in _MEDICAL_CONDITION_OVERRIDE_CUES):
+            # ⚠ 官方 SDI-4（2026-12-23 · v2.4.117）：**逐条限制**的作用域判定
+            #   （不再「整子句见到除外词就放行」→ 真实限制不再被一并丢弃）
+            if not _clause_residual_conditions(clause):
                 continue
             cond_leaves.append((text, clause))
     if not cond_leaves:
