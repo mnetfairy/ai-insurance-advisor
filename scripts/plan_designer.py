@@ -918,13 +918,15 @@ def _treatment_occurrences(blob):
     # ⚠ 共享 resolver（大小写不敏感 · NFKC 规范化）—— 见 _TREATMENT_CLAIM_PATTERNS
     for kw, pattern in _TREATMENT_CLAIM_PATTERNS:
         for m in pattern.finditer(normalized):
+            if _treatment_kw_requires_identifier_boundary(kw) and \
+                    not _canonical_identifier_boundary_holds(
+                        normalized, m.start(), m.end()):
+                continue
             span = _canonical_span(starts, ends, m.start(), m.end())
             if not span:
                 continue
             o_start, o_end = span
-            if _treatment_occurrence_respects_identifier_boundary(
-                    blob, kw, o_start, o_end):
-                occ.append((kw, o_start, o_end))
+            occ.append((kw, o_start, o_end))
     occ.sort(key=lambda o: o[1])
     return occ
 
@@ -932,7 +934,12 @@ def _treatment_occurrences(blob):
 def _treatment_occurrence_respects_identifier_boundary(blob, kw, start, end):
     """该次出现是否**标识边界**成立 → bool
 
-    ⚠ 官方 SDI-4（2026-12-10 公开复扫 · ai v2.4.86 / china v2.4.81）remediation
+    ⚠ 官方 SDI-4（2026-12-23 公开复扫）：边界判定必须与治疗手段匹配**共用同一
+      份 canonical 视图** —— 旧实现直接在**原文**上取相邻字符 → 原文里的**全角
+      延续字符**（"CAR-TＸ"）绕过边界保护；本包装先转 canonical 视图再判定
+      （与 `_treatment_occurrences` 内联判定**同一内核** → 口径唯一；canonical
+      规范化 1:1 → 偏移与原文一致）。
+    ⚠ 官方 SDI-4（2026-12-10 公开复扫）remediation
       原文（要点）："preserving identifier boundaries" ——
       标识边界**不成立**的写法（"CAR-TX"）**不得**被当成 "CAR-T" 的出现，
       更**不得**据此绑定除外语义（否则「CAR-TX excluded」会误压制 CAR-T）。
@@ -940,13 +947,51 @@ def _treatment_occurrence_respects_identifier_boundary(blob, kw, start, end):
       中文关键词（"特药" / "靶向药" / "进口药"…）**不做**边界判定 ——
       否则「CAR-T特药」里的「特药」会被误丢（语料实测存在该写法）。
     """
-    if not any(ch.isascii() and ch.isalpha() for ch in kw):
+    if not _treatment_kw_requires_identifier_boundary(kw):
         return True
-    before = blob[start - 1] if start > 0 else ""
-    after = blob[end] if end < len(blob) else ""
-    if _structured_is_identifier_char(before) or _structured_is_identifier_char(after):
+    normalized, _s, _e = _canonical_text_view(blob or "")
+    return _canonical_identifier_boundary_holds(normalized, start, end)
+
+
+def _canonical_identifier_boundary_holds(canonical, start, end):
+    """canonical 视图上命中跨度 [start, end) 的**标识边界**是否成立 → bool
+
+    ⚠ 官方 SDI-4（2026-12-23 公开复扫）remediation 原文：
+      "Perform identifier-boundary validation on the same canonical text used
+       for treatment matching, checking the characters immediately before and
+       after the normalized match; map accepted spans back to the original
+       text only afterward. Share this boundary logic across free-text and
+       structured resolvers, and add regression tests for full-width letter,
+       digit, hyphen, and underscore continuations ..."
+    ⇒ 边界判定**只在 canonical（NFKC 全角→半角）视图**上做，且只看命中跨度
+      **紧邻前后**的字符：全角延续字符（"Ｘ" / "１" / "－" / "＿"）在 canonical
+      视图里是 ASCII 标识延续字符 → 边界**不成立** → "CAR-TＸ" 不得被当成
+      "CAR-T" 的一次出现（**全角续写绕过边界保护** = 本次官方 finding 病根）。
+    ⇒ **单一 canonical 解析器**：自由文本 resolver 与结构化 resolver **共用**
+      本判定（不各写一份）→ 两侧口径永远一致。
+    """
+    if not isinstance(canonical, str):
+        return False
+    if start is None or end is None:
+        return False
+    if start < 0 or end > len(canonical) or end <= start:
+        return False
+    before = canonical[start - 1] if start > 0 else ""
+    after = canonical[end] if end < len(canonical) else ""
+    if (_is_identifier_continuation_char(before)
+            or _is_identifier_continuation_char(after)):
         return False
     return True
+
+
+def _treatment_kw_requires_identifier_boundary(kw):
+    """该治疗标识是否**需要**做标识边界判定 → bool
+
+    ⚠ **只对含 ASCII 字母的治疗标识生效**（"CAR-T"）：
+      中文关键词（"特药" / "靶向药" / "进口药"…）**不做**边界判定 ——
+      否则「CAR-T特药」里的「特药」会被误丢（语料实测存在该写法）。
+    """
+    return any(ch.isascii() and ch.isalpha() for ch in (kw or ""))
 
 
 def _marker_is_renewal_phrase(text, pos, marker):
@@ -1837,6 +1882,24 @@ def _structured_is_identifier_char(ch):
     return bool(ch) and ch in _STRUCTURED_IDENTIFIER_CHARS
 
 
+def _is_identifier_continuation_char(ch):
+    """该字符是否为**标识延续字符**（ASCII 字母 / 数字 / 连字符 / 下划线 · **含全角形式**）
+
+    ⚠ 官方 SDI-4（2026-12-23 公开复扫）：全角续写（"CAR-T＿" / "CAR-T﹣" …）同样
+      **必须**被识别为标识延续字符 → 边界不成立（否则全角续写绕过边界保护）。
+    ⇒ 口径：**逐字符 NFKC 折叠后**再判是否属于 ASCII 标识延续字符集合。
+    ⚠ canonical 视图刻意**只**折叠全角字母 / 数字 / 连字符 / 全角空格（其余全角
+      标点原样保留 —— 语料不变式 G.1 依赖这一点）→ 故折叠放在**字符分类**层做，
+      **不改** canonical 视图（零语料漂移）。
+    """
+    if not ch:
+        return False
+    if _structured_is_identifier_char(ch):
+        return True
+    folded = unicodedata.normalize("NFKC", ch)
+    return len(folded) == 1 and _structured_is_identifier_char(folded)
+
+
 def _structured_bare_string_matches(ident, norm_kw):
     """规范化后的裸字符串是否**匹配**该治疗手段的规范化标识。
 
@@ -1858,10 +1921,9 @@ def _structured_bare_string_matches(ident, norm_kw):
         if idx == -1:
             return False
         end = idx + len(norm_kw)
-        before = ident[idx - 1] if idx > 0 else ""
-        after = ident[end] if end < len(ident) else ""
-        if not _structured_is_identifier_char(before) and \
-                not _structured_is_identifier_char(after):
+        # ⚠ 标识边界判定**走共享 canonical 内核**（与自由文本 resolver 同一份）
+        #   —— 结构化侧 ident 已规范化（NFKC）→ 全角延续字符同样被识别。
+        if _canonical_identifier_boundary_holds(ident, idx, end):
             return True
         start = idx + 1
 

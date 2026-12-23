@@ -426,9 +426,29 @@ def test_shared_resolver_is_used_by_four_paths():
     assert _fn_calls(src, "_structured_treatment_identifier_matches",
                       "_structured_bare_string_matches"), (
         "源码级：共享解析器未走标识边界内核")
+    # ⚠ 2026-12-23（官方 SDI-4 公开复扫 · 「全角续写绕过标识边界保护」）架构更新：
+    #   标识边界判定改为**单一 canonical 解析器**
+    #   「_canonical_identifier_boundary_holds」—— 自由文本 resolver 与结构化
+    #   resolver **共用**（官方 remediation 原文："Share this boundary logic
+    #   across free-text and structured resolvers"）
+    #   ⇒ 结构化侧不再直接调「_structured_is_identifier_char」，而是走共享内核；
+    #     标识延续字符判定**仍在内核内**（「_is_identifier_continuation_char」
+    #     →「_structured_is_identifier_char」，并额外覆盖全角形式）。
+    #   ⇒ 断言从「该函数体内直接出现某个 helper 名」改为「结构化侧必须走共享
+    #     canonical 边界内核」+「内核必须做标识延续字符判定」+「自由文本侧同样
+    #     走共享内核」——**不放宽**原意（标识边界内核不得被绕过）。
     assert _fn_calls(src, "_structured_bare_string_matches",
-                      "_structured_is_identifier_char"), (
-        "源码级：标识边界内核未做标识延续字符判定")
+                      "_canonical_identifier_boundary_holds"), (
+        "源码级：结构化标识边界内核未走共享 canonical 边界解析器")
+    assert _fn_calls(src, "_canonical_identifier_boundary_holds",
+                      "_is_identifier_continuation_char"), (
+        "源码级：canonical 边界内核未做标识延续字符判定")
+    assert _fn_refs(src, "_is_identifier_continuation_char",
+                     "_structured_is_identifier_char"), (
+        "源码级：标识延续字符判定未覆盖 ASCII 标识延续字符集合")
+    assert _fn_calls(src, "_treatment_occurrences",
+                      "_canonical_identifier_boundary_holds"), (
+        "源码级：自由文本 resolver 未走共享 canonical 边界解析器")
 
     # ⑥ 不得再出现「严格相等」式的结构化标识匹配（**四处**都要走解析器）
     for fname in ("_structured_authority_states",
