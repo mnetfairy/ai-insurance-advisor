@@ -2950,6 +2950,97 @@ _MEDICAL_CONDITION_OVERRIDE_CUES = (
 # 除外跨度与限制跨度之间允许的**紧邻填充字**（仅虚词；其它一律视为归属不明 → 保留限制）
 _WAIVER_ADJACENT_FILLERS = frozenset("于的在对")
 
+# ⚠ 官方 SDI-4（2026-12-24 公开复扫 · Excessive Agency · MEDIUM）finding 原文：
+#   "The waiver resolver can discard an independent referral requirement and
+#    publish unconditional treatment coverage, contradicting its documented
+#    scoped-waiver policy."
+# remediation 原文：
+#   "Replace symmetric adjacency matching with directional, subject-bound waiver
+#    parsing: … bind '无需' only to '预授权' and retain '需转诊'. Treat overlapping
+#    or unclear associations as unverified rather than removing restrictions, and
+#    use the same resolved conditions for claim generation and limitation
+#    reporting."
+#
+# ⇒ **架构**：豁免词不再是「对称邻接」，而是**有方向 + 绑定主体**：
+#   · 前向豁免（prefix）：语义上否定**其后**的那条要求
+#     （「无需预授权」「免于审批」「突破社保目录」「不限次」）；
+#   · 后向豁免（suffix）：语义上否定**其前**的那条限制
+#     （「指定医院不受限」）；
+#   · 方向不明 → **不否定任何限制**（fail-closed：宁可少宣称，不得无条件宣称）。
+_WAIVER_PREFIX_NEGATORS = frozenset((
+    "无需", "无须", "不需要", "不要求", "免于", "免除",
+    "突破", "打破", "不限", "跨过",
+))
+_WAIVER_SUFFIX_NEGATORS = frozenset(("不受限",))
+
+
+def _waiver_direction(waiver_text):
+    """豁免词的**方向性** → "prefix" | "suffix" | "unknown"
+
+    "prefix"  → 只否定**其后**的那条要求；
+    "suffix"  → 只否定**其前**的那条限制；
+    "unknown" → 方向不明 → **不否定任何限制**（fail-closed）。
+    """
+    if waiver_text in _WAIVER_SUFFIX_NEGATORS:
+        return "suffix"
+    if waiver_text in _WAIVER_PREFIX_NEGATORS:
+        return "prefix"
+    return "unknown"
+
+
+def _waiver_spans(clause):
+    """除外跨度（canonical）→ [(start, end, needle)]
+
+    同一处文字出现**更长**的除外词时，短词被丢弃（「不受限」里的「不限」）
+    ⇒ 同一处文字不会产生**方向冲突**的候选豁免（最长匹配优先）。
+    """
+    spans = _occurrence_spans(clause, _MEDICAL_CONDITION_OVERRIDE_CUES)
+    kept = []
+    for span in spans:
+        start, end, _text = span
+        contained = any(
+            other[0] <= start and end <= other[1]
+            and (other[1] - other[0]) > (end - start)
+            for other in spans
+        )
+        if not contained:
+            kept.append(span)
+    return kept
+
+
+def _waiver_binding(clause, restriction, waiver):
+    """除外跨度与限制跨度的绑定关系 → "bind" | "reject" | None
+
+    "bind"   → 该除外词**明确否定**该限制；
+    "reject" → 方向相反 → 该除外词**明确指向别的限制**；
+    None     → 归属不明（间隔过远 / 隔着其它词）→ 不否定（fail-closed）。
+    """
+    r_s, r_e = restriction[0], restriction[1]
+    w_s, w_e = waiver[0], waiver[1]
+    # 跨度重叠 → 除外词与限制词**字面重叠**（「不限社保」里的「限社保」）→ 否定
+    if r_s < w_e and w_s < r_e:
+        return "bind"
+    direction = _waiver_direction(waiver[2])
+    if direction == "prefix":
+        # 前向豁免：只否定**其后**的限制；限制在其**之前** → 明确指向别的限制
+        if r_s < w_s:
+            return "reject"
+        lo, hi = w_e, r_s
+    elif direction == "suffix":
+        # 后向豁免：只否定**其前**的限制；限制在其**之后** → 明确指向别的限制
+        if w_s < r_s:
+            return "reject"
+        lo, hi = r_e, w_s
+    else:
+        # 方向不明 → 一律不否定（fail-closed）
+        return None
+    if lo == hi:
+        return "bind"                      # 紧邻（首尾相接）
+    gap = clause[lo:hi]
+    if gap and all(ch in _WAIVER_ADJACENT_FILLERS for ch in gap):
+        return "bind"                      # 仅隔着虚词（于/的/在/对）
+    return None
+
 
 def _occurrence_spans(text, needles):
     """text 内 needles 的全部命中跨度 → [(start, end, needle)]（按起点排序）
@@ -2974,24 +3065,17 @@ def _occurrence_spans(text, needles):
 def _waiver_negates_restriction(clause, restriction, waiver):
     """除外跨度是否**明确否定**该限制跨度 → True
 
-    判定口径（fail-closed · 只在**明确相邻 / 重叠**时才算否定）：
+    判定口径（**方向性绑定** · fail-closed · 不再对称邻接）：
       · 跨度重叠 → 否定（「不限社保」里的「限社保」）；
-      · 紧邻（首尾相接）→ 否定（「突破」+「社保目录」、「无需」+「预授权」）；
-      · 中间只隔着虚词（于/的/在/对）→ 否定；
+      · 方向正确 + 紧邻（首尾相接）→ 否定
+        （「突破」+「社保目录」、「无需」+「预授权」）；
+      · 方向正确 + 中间只隔着虚词（于/的/在/对）→ 否定；
+      · 方向相反（豁免词在前却指向其前的限制 / 豁免词在后却指向其后的限制）
+        → **不否定** → 限制保留 → 视为带条件 → 压制无条件宣称；
       · 其余（隔着其它词 / 隔着另一条限制 / 归属不明）→ **不否定**
         → 限制保留 → 视为带条件 → 压制无条件宣称。
     """
-    r_s, r_e = restriction[0], restriction[1]
-    w_s, w_e = waiver[0], waiver[1]
-    if r_s < w_e and w_s < r_e:
-        return True
-    if r_s == w_e or r_e == w_s:
-        return True
-    lo, hi = (w_e, r_s) if w_e <= r_s else (r_e, w_s)
-    gap = clause[lo:hi]
-    if gap and all(ch in _WAIVER_ADJACENT_FILLERS for ch in gap):
-        return True
-    return False
+    return _waiver_binding(clause, restriction, waiver) == "bind"
 
 
 def _clause_residual_conditions(clause):
@@ -3008,13 +3092,17 @@ def _clause_residual_conditions(clause):
     restrictions = _occurrence_spans(clause, _CONDITION_MARKERS)
     if not restrictions:
         return []
-    waivers = _occurrence_spans(clause, _MEDICAL_CONDITION_OVERRIDE_CUES)
+    waivers = _waiver_spans(clause)
     if not waivers:
         return restrictions
-    return [
-        r for r in restrictions
-        if not any(_waiver_negates_restriction(clause, r, w) for w in waivers)
-    ]
+    residual = []
+    for r in restrictions:
+        bindings = [_waiver_binding(clause, r, w) for w in waivers]
+        # 「bind + reject 同时出现」= 归属不明（方向冲突）→ **保留**限制（fail-closed）
+        if "bind" in bindings and "reject" not in bindings:
+            continue
+        residual.append(r)
+    return residual
 
 
 def _medical_cross_leaf_condition_keywords(product):
