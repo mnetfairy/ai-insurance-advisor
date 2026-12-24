@@ -3205,10 +3205,25 @@ def _has_condition(blob, lo, hi):
     if not blob or lo >= hi or hi > len(blob):
         return False
     seg = blob[lo:hi]
-    for m in _CONDITION_MARKERS:
-        if m in seg:
-            return True
-    return False
+    # ⚠ 官方 SDI-4（2026-12-24 公开复扫 · Excessive Agency · MEDIUM）finding 原文：
+    #   "Waived restrictions still suppress medical-treatment coverage,
+    #    contradicting the documented waiver policy."
+    # remediation 原文：
+    #   "Use the shared scoped restriction/waiver resolver in _has_condition and
+    #    all authorization and reconciliation paths. Preserve independent,
+    #    unwaived restrictions, and add regression tests confirming that
+    #    '无需预授权' does not suppress otherwise affirmative treatment coverage
+    #    while a separate applicable restriction still does."
+    #
+    # ⇒ **架构**：本函数**不再自建词表判定** → 委派给唯一的 canonical 解析器
+    #   `_clause_residual_conditions`（`_occurrence_spans` + `_waiver_negates_restriction`）：
+    #   · 每条限制跨度**逐条**判定作用域（只有重叠 / 紧邻的除外词才否定该条限制）；
+    #   · 被明确豁免的限制（「无需预授权」「不限社保目录」）→ **不再压制**；
+    #   · 独立限制 / 归属不明 → **保留**（fail-closed：宁可少宣称，不得无条件宣称）。
+    #   → 授权通道（`_occurrence_is_affirmative`）与对账通道
+    #     （`_record_flagged_keywords`）**共用同一份判定口径**；
+    #     全库仅此一处消费 `_CONDITION_MARKERS`（不再有第二处裸词表扫描）。
+    return bool(_clause_residual_conditions(seg))
 
 
 def _element_bounds(blob, owner, s, e):
