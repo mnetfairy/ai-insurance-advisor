@@ -58,6 +58,8 @@ references/products_v2.json
 references/_repo_analysis_*.md
 references/保险资料库分析报告_*.md
 references/保险资料库分析报告_*.docx
+references/analysis_reports/
+references/analysis_reports/**
 references/backups/
 references/backups/**
 
