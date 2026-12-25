@@ -3068,8 +3068,9 @@ def _occurrence_spans(text, needles):
 #   ambiguous      → 归属不明（方向不明 / 隔着其它词）⇒ fail-closed
 
 
-def _resolve_waiver_association(clause, restriction, waivers):
-    """canonical：一条限制 × 一组除外词的**作用域关联** → (negated, ambiguous, nonparticipants)
+def _resolve_waiver_association(clause, restriction, waivers, restrictions=()):
+    """canonical：一条限制 × 一组除外词的**作用域关联**
+    → (negated, conflicting, nonparticipants, ambiguous)
 
     ⚠ 官方 SDI-4（2026-12-26 公开复扫 · Excessive Agency）finding 原文（两库同源）：
       "An unrelated waiver can cause an explicitly waived restriction to remain
@@ -3085,24 +3086,49 @@ def _resolve_waiver_association(clause, restriction, waivers):
     ⇒ **架构**：每条除外词只按**方向 + 紧邻/重叠**归属到**它自己的主体限制**；
        对**别的**限制而言它只是「非参与方」⇒ **不得**因为它指向别处而让
        「已被明确豁免的限制」复活（旧口径正是如此 → 与文档化策略矛盾）。
-       本条限制只有在**自身**归属不明（ambiguous）或根本没有除外词时，
-       才按 fail-closed 保留（仍压制无条件宣称）。
+
+    ⇒ **冲突判定**（fail-closed 的最后一环，必须区分两种 reject）：
+      ① 该除外词在本子句内**确实归属到另一条限制** ⇒ 与本条限制**无关**
+         （unrelated / directionally incompatible）⇒ **非参与方**
+         ⇒ **不**计入冲突（官方 remediation 明确要求）；
+      ② 它的目标在本子句内**无处可落**（谁都不绑定）⇒ 归属不明
+         ⇒ 视为**真冲突**（genuinely conflicting）⇒ 计入冲突
+         ⇒ 本条限制**保留**（fail-closed：不得无条件宣称）。
+      归属不明（None：方向不明 / 隔着其它词）**不**单独构成冲突（与旧口径一致）。
+
+    返回：negated=本条限制被明确否定 · conflicting=存在真冲突（须保留）
+          nonparticipant=与本条限制无关的除外词数 · ambiguous=归属不明的除外词数
     """
+
     negated = False
-    ambiguous = False
+    conflicting = False
     nonparticipants = 0
+    ambiguous = 0
     for waiver in waivers:
         verdict = _waiver_binding(clause, restriction, waiver)
         if verdict == "bind":
             negated = True
         elif verdict is None:
-            ambiguous = True
+            ambiguous += 1
         else:
-            nonparticipants += 1
+            # 「方向相反（reject）」= 该除外词指向**别的**限制 ⇒ 区分两种情形：
+            #   · 它在本子句内**确实绑定到另一条限制** ⇒ 与本条限制**无关**
+            #     （unrelated）⇒ 非参与方 ⇒ **不**计入冲突；
+            #   · 它的目标**无处可落**（谁都不绑定）⇒ 归属不明 ⇒ 真冲突
+            #     ⇒ 计入冲突 ⇒ 本条限制保留（fail-closed）。
+            binds_other = any(
+                other is not restriction
+                and _waiver_binding(clause, other, waiver) == "bind"
+                for other in restrictions
+            )
+            if binds_other:
+                nonparticipants += 1
+            else:
+                conflicting = True
     # 返回 **tuple**（而非 dict）：发布期字段白名单的 AST 扫描会把
     #   带字符串键的 subscript 当成「产品记录字段」⇒ 误报「白名单已过期」。
     #   本解析器的三个角色与产品记录无关 ⇒ 用位置语义表达，避免误伤发布闸门。
-    return negated, ambiguous, nonparticipants
+    return negated, conflicting, nonparticipants, ambiguous
 
 
 def _waiver_negates_restriction(clause, restriction, waiver):
@@ -3118,7 +3144,7 @@ def _waiver_negates_restriction(clause, restriction, waiver):
       · 其余（隔着其它词 / 隔着另一条限制 / 归属不明）→ **不否定**
         → 限制保留 → 视为带条件 → 压制无条件宣称。
     """
-    negated, _ambiguous, _nonparticipants = _resolve_waiver_association(
+    negated, _conflicting, _nonparticipants, _ambiguous = _resolve_waiver_association(
         clause, restriction, (waiver,))
     return negated
 
@@ -3148,10 +3174,12 @@ def _clause_residual_conditions(clause):
         #   · negated       → 该限制被**明确豁免** → 不再压制宣称；
         #   · nonparticipant→ 该除外词**明确指向别的限制** → **不是冲突证据**
         #     （旧口径把它当冲突 → 会让**已明确豁免**的限制复活 → 与文档化策略矛盾）；
-        #   · ambiguous     → 本条限制归属不明 → fail-closed **保留**。
-        negated, _ambiguous, _nonparticipants = _resolve_waiver_association(
-            clause, r, waivers)
-        if negated:
+        #   · conflicting   → 该除外词的归属**无处可落** → 真冲突
+        #     → fail-closed **保留**本条限制（不得无条件宣称）。
+        negated, conflicting, _nonparticipants, _ambiguous = (
+            _resolve_waiver_association(clause, r, waivers, restrictions)
+        )
+        if negated and not conflicting:
             continue
         residual.append(r)
     return residual
