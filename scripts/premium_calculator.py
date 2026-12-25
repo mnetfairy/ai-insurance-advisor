@@ -429,13 +429,30 @@ def _coverage_duration_token_role(text, cues, start, end):
                 if not any(m in between for m in _COVERAGE_INSURANCE_PERIOD_MARKERS):
                     return "renewal"
     return "insurance"
+# ⚠ 官方 SDI-4（2026-12-26 公开复扫 · Excessive Agency · MEDIUM）finding 原文：
+#   "Coverage verification can accept a fractional duration as a longer
+#    whole-year period, contradicting its promise of strict agreement between
+#    raw and structured coverage durations."
+# remediation 原文：
+#   "Recognize complete numeric duration expressions before validating them, and
+#    explicitly reject fractional or otherwise unsupported numeric formats rather
+#    than matching integer substrings. Require supported numeric boundaries and
+#    agreement between the entire raw …"
+#
+# ⇒ **架构**：时长数值**先整体识别**（完整数值表达式：整数 / 小数 / 千分位），
+#   再判定格式是否**受支持**：
+#   · 受支持 = 纯整数 ⇒ 正常取值；
+#   · 不受支持 = 小数（1.5）/ 带分隔符（1,000）⇒ **显式拒绝**
+#     （标记 unsupported ⇒ 该保险期间**不可验证**，fail-closed），
+#     **绝不**退化成「整数子串」（旧口径把 1.5年 当成 5年 ⇒ 更长的整年期间）。
+_COVERAGE_DURATION_NUMBER_PATTERN = re.compile(r"\d+(?:[.．,，]\d+)*")
 _COVERAGE_DURATION_TOKEN_PATTERN = re.compile(
-    r"(?P<to_age>至\s*\d+\s*(?:周岁|岁))"
-    r"|(?P<year>\d+\s*年)"
-    r"|(?P<month>\d+\s*(?:个月|月))"
-    r"|(?P<day>\d+\s*(?:天|日))"
+    r"(?P<to_age>至\s*\d+(?:[.．,，]\d+)*\s*(?:周岁|岁))"
+    r"|(?P<year>\d+(?:[.．,，]\d+)*\s*年)"
+    r"|(?P<month>\d+(?:[.．,，]\d+)*\s*(?:个月|月))"
+    r"|(?P<day>\d+(?:[.．,，]\d+)*\s*(?:天|日))"
     r"|(?P<lifetime>终身|保终身|一生)"
-    r"|(?P<age>\d+\s*(?:周岁|岁))"
+    r"|(?P<age>\d+(?:[.．,，]\d+)*\s*(?:周岁|岁))"
 )
 _COVERAGE_DURATION_UNIT_TOKEN = {
     _COVERAGE_PERIOD_UNIT_YEAR: "year",
@@ -473,8 +490,13 @@ def _canonical_coverage_duration_tokens(text):
         if kind == "lifetime":
             tokens.append((kind, None))
             continue
-        digits = re.search(r"\d+", raw_value)
-        tokens.append((kind, int(digits.group(0)) if digits else None))
+        num_match = _COVERAGE_DURATION_NUMBER_PATTERN.search(raw_value)
+        num_text = num_match.group(0) if num_match else ""
+        if not num_text.isdecimal():
+            # ⚠ 小数 / 千分位等**不受支持**的数值格式 ⇒ 显式拒绝（不可验证 · fail-closed）
+            tokens.append(("unsupported", None))
+            continue
+        tokens.append((kind, int(num_text)))
     return tokens
 
 
