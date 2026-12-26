@@ -446,14 +446,37 @@ def _coverage_duration_token_role(text, cues, start, end):
 #   · 不受支持 = 小数（1.5）/ 带分隔符（1,000）⇒ **显式拒绝**
 #     （标记 unsupported ⇒ 该保险期间**不可验证**，fail-closed），
 #     **绝不**退化成「整数子串」（旧口径把 1.5年 当成 5年 ⇒ 更长的整年期间）。
-_COVERAGE_DURATION_NUMBER_PATTERN = re.compile(r"\d+(?:[.．,，]\d+)*")
+# official SDI-4 (public rescan 2026-12-27 / ai v2.4.133 / premium_calculator.py L483-500)
+#   finding:
+#     "A leading-decimal coverage duration can be accepted as a longer whole-year
+#      period despite the documented rejection of fractional durations."
+#   remediation:
+#     "Recognize complete numeric expressions, including leading-decimal forms such
+#      as .5 and .5 (fullwidth), and explicitly reject unsupported fractional
+#      durations rather than matching their integer suffixes. Enforce numeric-token
+#      boundaries consistently across year, month, day, and age-limit expressions."
+#
+# => ARCHITECTURE: ONE canonical numeric expression (_COVERAGE_DURATION_NUM_EXPR)
+#   shared by BOTH the token recognizer and the value extractor => structurally
+#   impossible to recognise ".5" as "5" and then extract "5".
+#   * numeric expression = a complete number (integer / decimal / thousands
+#     separator / LEADING decimal .5 or fullwidth .5)
+#   * left boundary: the previous char must not be a digit or . / fullwidth dot /
+#     comma / fullwidth comma (otherwise the digits are only the tail of a longer
+#     number expression and are not an independent duration)
+#   * format gate: only a PURE INTEGER is supported; decimal / thousands
+#     separator / leading decimal => "unsupported" => that coverage period is
+#     UNVERIFIABLE (fail-closed); it must never degrade to the integer substring
+#     (the old policy read ".5 years" as 5 years => a LONGER whole-year period).
+_COVERAGE_DURATION_NUM_EXPR = r"(?<![0-9.\uff0e])(?:\d+(?:[.\uff0e,\uff0c]\d+)*|[.\uff0e]\d+)"
+_COVERAGE_DURATION_NUMBER_PATTERN = re.compile(_COVERAGE_DURATION_NUM_EXPR)
 _COVERAGE_DURATION_TOKEN_PATTERN = re.compile(
-    r"(?P<to_age>至\s*\d+(?:[.．,，]\d+)*\s*(?:周岁|岁))"
-    r"|(?P<year>\d+(?:[.．,，]\d+)*\s*年)"
-    r"|(?P<month>\d+(?:[.．,，]\d+)*\s*(?:个月|月))"
-    r"|(?P<day>\d+(?:[.．,，]\d+)*\s*(?:天|日))"
-    r"|(?P<lifetime>终身|保终身|一生)"
-    r"|(?P<age>\d+(?:[.．,，]\d+)*\s*(?:周岁|岁))"
+    r"(?P<to_age>\u81f3\s*" + _COVERAGE_DURATION_NUM_EXPR + r"\s*(?:\u5468\u5c81|\u5c81))"
+    r"|(?P<year>" + _COVERAGE_DURATION_NUM_EXPR + r"\s*\u5e74)"
+    r"|(?P<month>" + _COVERAGE_DURATION_NUM_EXPR + r"\s*(?:\u4e2a\u6708|\u6708))"
+    r"|(?P<day>" + _COVERAGE_DURATION_NUM_EXPR + r"\s*(?:\u5929|\u65e5))"
+    r"|(?P<lifetime>\u7ec8\u8eab|\u4fdd\u7ec8\u8eab|\u4e00\u751f)"
+    r"|(?P<age>" + _COVERAGE_DURATION_NUM_EXPR + r"\s*(?:\u5468\u5c81|\u5c81))"
 )
 _COVERAGE_DURATION_UNIT_TOKEN = {
     _COVERAGE_PERIOD_UNIT_YEAR: "year",
