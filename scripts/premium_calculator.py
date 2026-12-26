@@ -119,6 +119,7 @@
 
 import json
 import os
+import math
 import re
 import sys
 
@@ -911,29 +912,72 @@ _PRICING_BASIS = "heuristic_estimate"
 _RATE_UNAVAILABLE_REASON = "产品库缺少该产品的费率数据，未编造兜底价"
 
 
+# strict rate parsing (official SDI-4 2026-12-26 remediation): whole-value parse, sign preserved, closed unit whitelist, finite and strictly positive only (fail-closed).
+_RATE_ALLOWED_UNITS = ('', '元', '元/万', '元/元万', '元/元万保额')
+
+
+def _parse_rate_text(value):
+    """费率**文本** → float | None（**整体解析 · 保留符号 · 封闭单位白名单**）
+
+    ⚠ 官方 SDI-4（2026-12-26 公开复扫）finding 原文：
+      "Negative rate strings are converted into positive rates despite the
+       documented rejection of nonpositive rates."
+    remediation 原文：
+      "Parse the complete rate value using a documented format that preserves
+       its sign. Reject nonpositive values and malformed strings …"
+    ⇒ **架构**（不是词表补丁）：**整个**字符串按**带符号**的数值格式解析
+      （旧口径用正则抽取数字子串 ⇒ "-50" 会被抽成 "50" ⇒ 负费率变正费率）：
+      ① 负号前缀 ⇒ **显式拒绝**（费率必须为正）;
+      ② 数值必须**整体**可解析（单位走**封闭白名单**）⇒ 格式不支持 ⇒ None;
+      ③ 非有限值 / ≤0 ⇒ None（fail-closed · 不编造费率）。
+    """
+    if not isinstance(value, str):
+        return None
+    s = value.strip()
+    if not s:
+        return None
+    if s[0] in "+-":
+        if s[0] == "-":
+            return None
+        s = s[1:].strip()
+        if not s:
+            return None
+    i = 0
+    while i < len(s) and s[i] in "0123456789.":
+        i += 1
+    num, unit = s[:i], s[i:].strip()
+    if not num or num.count(".") > 1 or unit not in _RATE_ALLOWED_UNITS:
+        return None
+    try:
+        f = float(num)
+    except (TypeError, ValueError):
+        return None
+    if not math.isfinite(f) or f <= 0:
+        return None
+    return f
+
+
 def _parse_rate_per_10k(value):
     """产品的费率数据（premium_per_10k）→ 每万元保额年缴保费 → float | None
 
     ⚠ **缺 / 不可解析 / 非正数 → None**（= 费率不可用）。
-    ⚠ 整改前的兜底口径（`coverage_amount * 0.01`，官方点名的「arbitrary 1%
-      rate」）**已移除** → 缺费率时**不输出任何数字**。
+    ⚠ 整改前的兜底口径（coverage_amount * 0.01）**已移除** → 缺费率时**不输出任何数字**。
+    ⚠ 官方 SDI-4（2026-12-26）：字符串费率必须**整体按带符号格式**解析
+      （负号 / 非法格式 ⇒ None）⇒ 统一走 _parse_rate_text（单一 canonical 解析器）。
     """
     if value is None or isinstance(value, bool):
         return None
     if isinstance(value, (int, float)):
-        return float(value) if value > 0 else None
-    if isinstance(value, str):
-        nums = re.findall(r"[\d.]+", value)
-        if not nums:
-            return None
         try:
-            f = float(nums[0])
-        except ValueError:
+            f = float(value)
+        except (TypeError, ValueError, OverflowError):
             return None
-        return f if f > 0 else None
+        if not math.isfinite(f) or f <= 0:
+            return None
+        return f
+    if isinstance(value, str):
+        return _parse_rate_text(value)
     return None
-
-
 def _product_rate_available(product):
     """该产品的费率是否**可用**（医疗险 / 意外险用通用费率 → 恒可用）"""
     if not isinstance(product, dict):
