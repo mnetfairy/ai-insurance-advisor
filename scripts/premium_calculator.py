@@ -561,15 +561,56 @@ def _coverage_renewal_token_indices(text, tokens=None, cues=None):
     protected = _coverage_explicit_period_tokens(text, tokens)
     renewal = set()
     claimed = set()
+    # ⚠ 官方 SDI-4（2026-12-28 公开复扫 · 两库同口径）remediation 原文：
+    #   "Bind directional renewal expressions such as 「可续保至」 to their
+    #    following duration before considering reverse bindings. Reject
+    #    ambiguous forward/reverse assignments rather than accepting a
+    #    leftover lifetime token as verified coverage."
+    # ⇒ **架构**：续保线索的**方向**先判定，再谈绑定（单一 canonical 角色判定）：
+    #   ① 方向性线索（线索以「至」收尾：可续保至 / 续保至 / 保证续保至）
+    #      ⇒ **先绑其后的时长**（「1年可续保至终身」⇒ 终身是**续保**期限，
+    #        「1年」才是保险期间 ⇒ 不得把 1 年期说成终身）；
+    #   ② 其余线索（保证续保 / 可续保 / 续保）⇒ 仍以**反向绑定**为主
+    #      （「20年保证续保」⇒ 20年是续保年限），但若其后紧邻一个**终身**时长
+    #      （「1年保证续保终身」）⇒ 终身归**续保**、1年留作保险期间；
+    #   ③ 前后**同时**存在非终身时长 ⇒ 方向**歧义** ⇒ **一律不绑定**
+    #      （两个时长都留作保险期间 token ⇒ canonical 层判为冲突 ⇒ 不可验证；
+    #        fail-closed：绝不把「剩下的那个时长」当成已验证的保险期间）。
     for cue_start, cue_end in cues:
-        target = _coverage_preceding_renewal_token(
-            text, tokens, cue_start, protected | claimed)
-        if target is None:
-            target = _coverage_following_renewal_token(
-                text, tokens, cue_end, protected | claimed, same_clause=False)
-        if target is None:
-            target = _coverage_following_renewal_token(
+        forward = _coverage_following_renewal_token(
+            text, tokens, cue_end, protected | claimed, same_clause=False)
+        if forward is None:
+            forward = _coverage_following_renewal_token(
                 text, tokens, cue_end, protected | claimed, same_clause=True)
+        # ⚠ 与线索跨度**重叠**的时长（如「保证续保至70周岁」里的「至70周岁」、
+        #   「保证续保终身」里的「保终身」）⇒ 也是线索指向的时长（其后绑定候选）。
+        overlap = None
+        for idx, (start, end, _kind) in enumerate(tokens):
+            if start < cue_end and cue_start < end:
+                overlap = idx
+                break
+        reverse = _coverage_preceding_renewal_token(
+            text, tokens, cue_start, protected | claimed)
+        fwd = forward if forward is not None else overlap
+        target = None
+        if text[cue_end - 1:cue_end] == "至":
+            # ① 方向性线索（「…至」）：优先绑定其后的时长
+            target = fwd if fwd is not None else reverse
+        elif fwd is not None and reverse is not None:
+            fwd_kind = tokens[fwd][2]
+            rev_kind = tokens[reverse][2]
+            if fwd_kind == "lifetime" and rev_kind != "lifetime":
+                # ② 「1年保证续保终身」⇒ 终身是续保期限，1年留作保险期间
+                target = fwd
+            elif rev_kind == "lifetime" and fwd_kind != "lifetime":
+                target = reverse
+            else:
+                # ③ 双向歧义 ⇒ 不绑定（fail-closed）
+                target = None
+        elif reverse is not None:
+            target = reverse
+        else:
+            target = fwd
         if target is not None:
             renewal.add(target)
             claimed.add(target)
@@ -581,6 +622,26 @@ def _coverage_renewal_token_indices(text, tokens=None, cues=None):
             if start < cue_end and cue_start < end:
                 renewal.add(idx)
                 break
+    # ⚠ 官方 SDI-4（2026-12-28 公开复扫）· 兜底闸门：**同一子句内**若续保线索
+    #   已绑走一个时长、却还留下一个**终身**时长 ⇒ 该终身的归属**歧义**
+    #   （「1年保证续保(终身)」型表述）⇒ 终身**不得**被当成已验证的保险期间
+    #   ⇒ 按续保期限处理（fail-closed：宁可不可验证，也不虚报终身保障）。
+    for cue_start, cue_end in cues:
+        clause_start, clause_end = _coverage_clause_bounds(text, cue_end)
+        bound_in_clause = False
+        leftover_lifetime = []
+        for idx, (start, end, kind) in enumerate(tokens):
+            if not (clause_start <= start and end <= clause_end):
+                continue
+            if idx in renewal:
+                if kind != "lifetime":
+                    bound_in_clause = True
+                continue
+            if kind == "lifetime":
+                leftover_lifetime.append(idx)
+        if bound_in_clause and leftover_lifetime:
+            for idx in leftover_lifetime:
+                renewal.add(idx)
     return renewal
 
 
@@ -760,7 +821,19 @@ def _coverage_renewal_duration_years(text):
         if kind == "lifetime":
             # 「保证续保终身」⇒ 长期，不按年限计
             return None
-        if kind not in ("year", "month", "day"):
+        if kind in ("month", "day"):
+            # ⚠ 官方 SDI-4（2026-12-28 公开复扫 · 两库同口径）finding 原文：
+            #   "The renewal-years parser returns month and day counts as years."
+            # remediation 原文：
+            #   "Preserve units when extracting renewal durations and normalize
+            #    them under an explicit, conservative policy before returning
+            #    years. If only whole-year guarantees are supported, reject
+            #    month/day expressions rather than returning their counts …"
+            # ⇒ **架构**：本接口**只支持整年** ⇒ 月 / 天计数**不得**当成年数
+            #   （「保证续保12个月」≠ 12 年）⇒ 单位无法可靠换算 ⇒ 不可验证
+            #   （fail-closed：宁可读不出年限，也不得虚报续保年数）。
+            return None
+        if kind != "year":
             # 年龄上限类（至 100 岁 / 可续保至 105 岁）⇒ 不是年限
             continue
         m = _COVERAGE_DURATION_NUMBER_PATTERN.search(span)

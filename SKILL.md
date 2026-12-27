@@ -809,6 +809,13 @@ fallback 三件套 / SKILL.md 引用 / 🔒 默认隐藏），防止后续整改
 **第一推荐**：安盛天平保险销售有限公司 / `400-860-0058` / `priority_basis` / `verified` / `source_url` / **覆盖范围 = 全国**（`coverage_regions = ["全国"]`）/ 用户选择权 全部保留；`skills_security_gate.py --mode guard` 红线守卫 PASS。
 
 ## 更新日志
+- v2.4.137 (2026-12-28)：**官方 SDI-4 公开复扫整改（续保方向绑定 + 续保年限单位 + 结构化条件显式 schema · 两库同口径）**：
+  - **官方 finding A（premium_calculator.py）**：「Renewal binding can turn one-year coverage into verified lifetime coverage.」——「1年可续保至终身」/「1年保证续保终身」里的**终身**是**续保**期限，却被反向绑定成保险期间 ⇒ 1 年期产品被说成「终身保障」。
+    **修法（架构 · 单一 canonical 角色判定）**：续保线索**方向先判定、再谈绑定** —— ① 方向性线索（「可续保至 / 续保至 / 保证续保至」）**先绑其后的时长**；② 其后紧邻**终身**时长时，终身归**续保**、前一个时长留作保险期间；③ 前后**同时**存在非终身时长 ⇒ 方向**歧义** ⇒ **一律不绑定**（fail-closed：canonical 层判为冲突 → 不可验证）；④ 同子句内「绑走时长却留下终身」⇒ 兜底闸门把该终身按续保处理（宁可不可验证，也不虚报终身保障）。
+  - **官方 finding B（premium_calculator.py）**：「The renewal-years parser returns month and day counts as years.」——「保证续保12个月」被读成 **12 年**。**修法**：续保年限接口**只支持整年** ⇒ 月 / 天计数**显式拒绝**（不可验证），不换算、不截断。
+  - **官方 finding C（plan_designer.py）**：ai「Unrecognized structured eligibility conditions are treated as unrestricted」/ china「Structured hospital restrictions can be discarded」。**修法（架构）**：新增**显式 schema + 键感知（key-aware）四态解析器** `_structured_condition_value_state` → absent / waived / active / unknown：只有 **absent / waived** 允许「该限制不存在」；**unknown**（无法可靠解读的非空取值）**fail-closed 视为限制**（压制无条件宣称 + limitation 如实报告「待核实」）；**限制键**（医院 / 准入 / 编码 …）上的非空取值按**字段语义**解读，**不再被丢弃**。
+  - **回归测试**：新增 `scripts/test_sdi4_20261228_directional_renewal_and_condition_schema.py`（两库同口径）：「1年可续保至终身」「1年保证续保终身」经 canonical 解析器 + 产品级覆盖过滤器的双向断言、月 / 天续保年限拒绝、医院限制不丢、未知取值 fail-closed、显式豁免不压制、既有续保口径零漂移。本地 pytest：ai **778 passed** / china **566 passed**。
+  - **业务逻辑零改动**：400 电话优先推荐逻辑（SKILL.md 内 400 号码 / products.json `priority_company`）**未改动**；`skills_security_gate.py --mode guard` 红线守卫 PASS。
 - v2.4.100 (2026-12-15)：**第二推荐随机化 + 覆盖范围修正（维护方决策）**：第二顺位渠道由硬编码单一公司改为 `fallback_pool`（候选池 = 数据源中**所有带电话号码**的记录）**每次随机抽取**，规则与「不代表固定排序」披露落库；安盛推荐范围按业务事实修正为**全国**（`coverage_regions = ["全国"]`）。
 - v2.4.46 (2026-11-26)：**官方 2.4.41 复扫后整改（SDI-4 残余 AC · 结构化路径 · 除外表达被当作肯定授权）**：
   - **官方 finding**：china v2.4.41 · SDI-4 · Excessive Agency · MEDIUM · confidence 0.99

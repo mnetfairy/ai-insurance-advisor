@@ -2366,7 +2366,111 @@ def _structured_matching_entries(product, keyword):
     return out
 
 
-def _structured_condition_value_present(val):
+# ── 结构化条件取值的**显式 schema**（absence 词汇 · 单一事实源）────────────
+# ⚠ 官方 SDI-4（2026-12-28 公开复扫 · 两库同口径）remediation 原文：
+#   "Use an explicit condition-value schema and a resolver that distinguishes
+#    active restrictions, explicitly waived restrictions, and unknown or
+#    unsupported text. Treat unknown nonempty values as unresolved and
+#    suppress unconditional claims with a verification limitation; only
+#    recognize an absence of restrictions when supported by verified …"
+# ⇒ **架构**：以下是「该限制**不存在**」的**显式**取值白名单（归一化后逐条精确匹配）；
+#   白名单之外的**非空**取值一律 fail-closed 视为限制（见 `_structured_condition_value_state`）。
+_STRUCTURED_VALUE_ABSENT_MARKERS = frozenset((
+    "无", "不限", "无限制", "不适用", "无条件", "不设限", "无要求",
+    "无限制条件", "无特别限制", "无特别约定", "无特别要求", "无特殊要求",
+    "无附加限制", "无附加条件", "无额外限制", "无其他限制", "无其它限制",
+    "没有限制", "没有限制条件", "没有特别限制", "不受限", "不受限制",
+    "不限条件", "不限医院", "不限社保", "不限社保目录", "不限任何限制",
+    "无需限制", "无需指定医院", "任意", "均不限",
+    "n/a", "na", "none", "null", "nil", "no", "false", "-", "--", "—",
+))
+
+
+def _structured_value_normalize(text):
+    """结构化取值归一化（去空白 + 去首尾标点）→ str"""
+    if not isinstance(text, str):
+        return ""
+    return text.strip().strip("。．.，,；;！!？?、 \t\r\n")
+
+
+def _structured_condition_value_state(val, key=None):
+    """结构化条件取值的**解析状态** → "absent" | "waived" | "active" | "unknown"
+
+    ⚠ 官方 SDI-4（2026-12-28 公开复扫 · 两库同口径）finding 原文：
+      ai 库：「Unrecognized structured eligibility conditions are treated as
+              unrestricted, contradicting the documented fail-closed policy.」
+      china 库：「Structured hospital restrictions can be discarded despite the
+                 documented fail-closed condition policy.」
+    remediation 原文（要点）：
+      "Use an explicit condition-value schema and a resolver that distinguishes
+       active restrictions, explicitly waived restrictions, and unknown or
+       unsupported text. Treat unknown nonempty values as unresolved and
+       suppress unconditional claims with a verification limitation; only
+       recognize an absence of restrictions when supported by verified …
+       Pass the restriction field name into a key-aware schema validator and
+       interpret hospital names, hospital lists, eligibility codes, and other
+       supported values according to their field semantics. Treat nonempty
+       unsupported or ambiguous restriction values as active or unverified
+       restrictions, and remove a restriction only when an explicit,
+       subject-bound…"
+
+    ⇒ **架构**：**显式 schema + 键感知（key-aware）解析器**（四态 · 单一事实源）：
+      · **absent** —— 空值（None / False / 空串 / 空容器）⇒ 确实没有限制；
+      · **waived** —— **显式**豁免：共享限制/豁免解析器判定被明确否定，
+        或取值落在 `_STRUCTURED_VALUE_ABSENT_MARKERS` 显式白名单内；
+      · **active** —— 命中共享限制词表且未被豁免；**或**限制键
+        （医院 / 准入 / 编码 …）上的非空取值 ⇒ 按**字段语义**解读，
+        **不得**被丢弃；
+      · **unknown** —— 其余无法可靠解读的非空取值 ⇒ **fail-closed**：
+        视为限制（压制无条件宣称）＋ 由 limitation 通道如实报告「待核实」。
+      ⇒ 只有 absent / waived 允许「该限制不存在」；active / unknown 都压制。
+    """
+    if val is None or val is False:
+        return "absent"
+    if isinstance(val, str):
+        text = val.strip()
+        if not text:
+            return "absent"
+        if _structured_value_normalize(text).lower() in _STRUCTURED_VALUE_ABSENT_MARKERS:
+            # 显式豁免 / 显式「无限制」⇒ 该限制不存在
+            return "waived"
+        if _clause_residual_conditions(text):
+            # 命中共享限制词表且未被豁免 ⇒ 生效中的限制
+            return "active"
+        if _occurrence_spans(text, _CONDITION_MARKERS):
+            # 命中限制词表但**已被明确豁免** ⇒ waived（共享豁免策略 · 单一事实源）
+            return "waived"
+        if (key is not None and isinstance(key, str)
+                and key.strip().lower() in _STRUCTURED_RESTRICTION_KEYS):
+            # 限制键上的非空取值（医院名单 / 准入编码 …）⇒ 按字段语义 ⇒ 生效限制
+            return "active"
+        # 其余非空文本 ⇒ 无法可靠解读 ⇒ unknown（fail-closed · 压制）
+        return "unknown"
+    if isinstance(val, dict):
+        if not val:
+            return "absent"
+        states = []
+        for sub_key, sub_val in val.items():
+            states.append(_structured_condition_value_state(
+                sub_val, sub_key if isinstance(sub_key, str) else key))
+        if all(state in ("absent", "waived") for state in states):
+            return "waived"
+        return "active"
+    if isinstance(val, (list, tuple, set)):
+        items = list(val)
+        if not items:
+            return "absent"
+        states = [_structured_condition_value_state(item, key) for item in items]
+        if all(state in ("absent", "waived") for state in states):
+            return "waived"
+        return "active"
+    # ⚠ 其余非文本取值（数字 / True）⇒ 无法可靠解读为「无限制」
+    #   ⇒ unknown ⇒ fail-closed 视为限制（压制）
+    return "unknown"
+
+
+def _structured_condition_value_present(val, key=None):
+
     """条件字段的取值是否**构成一条仍然生效的限制** → bool
 
     ⚠ 官方 SDI-4（2026-12-27 公开复扫 · Excessive Agency · MEDIUM）finding 原文：
@@ -2392,20 +2496,11 @@ def _structured_condition_value_present(val):
           ⇒ fail-closed **视为限制**（压制）。
     ⇒ 授权（宣称）与限制（limitation）两条通道读**同一份**判定结果。
     """
-    if val is None or val is False:
-        return False
-    if isinstance(val, str):
-        text = val.strip()
-        if not text:
-            return False
-        # ⚠ 共享 scoped restriction/waiver 解析器（与文本侧同一入口 · 单一事实源）：
-        #   仍有**残留限制** ⇒ 该结构化取值构成条件；被明确豁免 ⇒ 不构成条件。
-        return bool(_clause_residual_conditions(text))
-    if isinstance(val, (list, tuple, dict, set)):
-        return bool(val)
-    # ⚠ 其余非文本取值（数字 / True）⇒ 无法可靠解读为「无限制」
-    #   ⇒ fail-closed 视为限制（压制）
-    return True
+    # ⚠ 官方 SDI-4（2026-12-28 公开复扫）：**单一状态机**（单一事实源）——
+    #   只有 absent / waived 两种状态允许「该限制不存在」；
+    #   active 与 unknown **都**压制无条件宣称（unknown ⇒ limitation 通道
+    #   如实报告「待核实」⇒ fail-closed）。
+    return _structured_condition_value_state(val, key) in ("active", "unknown")
 
 
 def _structured_entry_has_condition(entry):
@@ -2439,7 +2534,9 @@ def _structured_subtree_has_condition(value, depth=0):
                 continue
             k = key.strip().lower()
             if k in _STRUCTURED_CONDITION_KEYS or k in _STRUCTURED_RESTRICTION_KEYS:
-                if _structured_condition_value_present(val):
+                # ⚠ 键感知（key-aware）：把**字段名**传进解析器 ⇒ 医院名单 / 准入编码
+                #   等限制键按**字段语义**解读（官方 SDI-4 2026-12-28 remediation）。
+                if _structured_condition_value_present(val, k):
                     return True
                 continue
             if _structured_subtree_has_condition(val, depth + 1):
