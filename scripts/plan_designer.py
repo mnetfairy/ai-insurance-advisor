@@ -167,7 +167,11 @@ def _is_product_eligible(product, include_discontinued=False):
 _RE_GUARANTEED_YEARS = re.compile(r"guaranteed_renewable_(\d+)\s*年")
 # 长期保证续保标记
 _RE_LONG_TERM_MARK = re.compile(r"long_term_with_guaranteed_renewable")
-_RE_GUARANTEED_YEARS_TEXT = re.compile(r"保证续保\s*(\d+)\s*年|(\d+)\s*年保证续保")
+# ⚠ 本库**不再**有「保证续保 + 数字 + 年」的原文正则（原 `_RE_GUARANTEED_YEARS_TEXT`）：
+#   该旁路是 SDI-4 反复复发的根因之一（原文解析与 canonical 解析器**两个事实源**），
+#   且造成**两库口径分叉**（ai 读出续保年限 / china 读不出 ⇒ 医疗险选品与文案不同）。
+#   ⇒ 续保年限**只从结构化字段取**；原文角色判定统一由
+#   premium_calculator 的 canonical 解析器负责（plan_designer 不重复解析）。
 
 
 def _parse_notes_list(product):
@@ -183,42 +187,31 @@ def _parse_notes_list(product):
 # ---------------------------------------------------------------------------
 
 def _renewal_duration_years(product):
-    """返回产品保证续保年限（年）；无法确定时返回 None。
+    """返回该产品保证续保的年限（年）。无法确定时返回 None。
 
-    优先级：解析器标记 → 原始保险期间文字中的明确保证续保表述 →
-    在没有续保文字冲突时才使用结构化期限字段。
-    绝不把「1年（保证续保20年）」的保险期间 1 年误当成保证续保年限。
+    ⚠ 口径（**两库同口径** · 2026-12-27 整改）：
+      续保年限**只经 canonical 解析器**读出（premium_calculator
+      `_product_renewal_duration_years`）——本库**不再**自带原文正则，
+      也不把结构化 duration_value 无条件当续保年限。
+
+    ⚠ 长期保证续保标记（**该标记优先于 duration_value**）：
+      `coverage_period_parse_notes` 里的 'long_term_with_guaranteed_renewable'
+      表示**长期**保证续保 ⇒ **不按年限计**（返回 None），
+      且**优先于** `coverage_period_duration_value`：
+      实测有 14 款「1年（保证续保20年）」的 duration_value=1（保险期间 1 年），
+      但保证续保期是 20 年 —— 只看 duration_value 会把 20 年保证续保误判成 1 年。
+      ⚠ 标记扫描**必须分两轮且 long_term 轮在前**（先扫完整张 notes 列表）：
+      只要有一个 long_term 标记就返回 None ⇒ 结果不依赖 notes 的排列顺序。
+      理由：
+        · duration_value 的语义**随形态而变**：「20年保证续保」时它是续保年限；
+          「1年（保证续保20年）」时它是**保险期间**（1 年），续保年限是 20 年；
+        · ai 库此前自带原文正则旁路 ⇒ 与 canonical 解析器构成**两个事实源**
+          ⇒ SDI-4 反复复发；
+        · china 库只看结构化 ⇒ 把「保证续保20年」误判成「1年保证续保」
+          （实测 41 款判错 ⇒ 「保证续保≥6年」筛选错误排除 41 款合格医疗险）。
     """
-    notes = _parse_notes_list(product)
-    for note in notes:
-        if _RE_LONG_TERM_MARK.search(note):
-            return None
-    for note in notes:
-        match = _RE_GUARANTEED_YEARS.search(note)
-        if match:
-            return int(match.group(1))
+    return _premium_calculator._product_renewal_duration_years(product)
 
-    raw_period = product.get("coverage_period")
-    if isinstance(raw_period, str):
-        renewal_matches = list(_RE_GUARANTEED_YEARS_TEXT.finditer(raw_period))
-        if renewal_matches:
-            match = renewal_matches[0]
-            years = int(match.group(1) or match.group(2))
-            return years if years > 0 else None
-        if "长期保证续保" in raw_period:
-            return None
-        if "续保" in raw_period:
-            return None
-
-    if product.get("coverage_period_is_lifetime") is True:
-        return None
-    unit = (product.get("coverage_period_duration_unit") or "").strip().lower()
-    if unit == "long_term":
-        return None
-    value = product.get("coverage_period_duration_value")
-    if unit == "year" and isinstance(value, int) and not isinstance(value, bool) and value > 0:
-        return value
-    return None
 
 
 def _is_guaranteed_renewable(product):
@@ -2374,13 +2367,44 @@ def _structured_matching_entries(product, keyword):
 
 
 def _structured_condition_value_present(val):
-    """条件字段的取值是否**有意义**（非空 / 非 False / 非 None）→ bool"""
+    """条件字段的取值是否**构成一条仍然生效的限制** → bool
+
+    ⚠ 官方 SDI-4（2026-12-27 公开复扫 · Excessive Agency · MEDIUM）finding 原文：
+      "Structured condition fields bypass the documented waiver policy and
+       suppress explicitly waived requirements."
+    remediation 原文（要点）：
+      "Validate structured condition values against an explicit schema.
+       Interpret textual values using the shared scoped restriction/waiver
+       resolver rather than treating presence alone as an active restriction;
+       retain independent unwaived restrictions and suppress genuinely
+       ambiguous or unsupported values. Use the same resolved result for
+       authorization and limitation reporting …"
+
+    ⇒ **架构**：结构化取值**不得**「有值即限制」。
+      · **文本取值** → 走**共享 scoped restriction/waiver 解析器**
+        （`_clause_residual_conditions`）判定该限制是否被**明确豁免**：
+          - 明确豁免（无需指定医院 / 不限社保目录 / 不受限 / 无限制 …）
+            ⇒ **不构成限制**（⇒ 不压制宣称）；
+          - 未豁免的真实限制（需二级以上公立医院 …）⇒ **构成限制**（压制）；
+          - 归属不明 / 冲突 ⇒ fail-closed **视为限制**（压制）。
+      · **非文本取值**（数字 / 布尔 / None / 空容器）→ 按**显式 schema** 判定：
+          空 / False / None / 空容器 ⇒ 无限制；其余非文本值 ⇒ 无法可靠解读
+          ⇒ fail-closed **视为限制**（压制）。
+    ⇒ 授权（宣称）与限制（limitation）两条通道读**同一份**判定结果。
+    """
     if val is None or val is False:
         return False
     if isinstance(val, str):
-        return bool(val.strip())
+        text = val.strip()
+        if not text:
+            return False
+        # ⚠ 共享 scoped restriction/waiver 解析器（与文本侧同一入口 · 单一事实源）：
+        #   仍有**残留限制** ⇒ 该结构化取值构成条件；被明确豁免 ⇒ 不构成条件。
+        return bool(_clause_residual_conditions(text))
     if isinstance(val, (list, tuple, dict, set)):
         return bool(val)
+    # ⚠ 其余非文本取值（数字 / True）⇒ 无法可靠解读为「无限制」
+    #   ⇒ fail-closed 视为限制（压制）
     return True
 
 
@@ -7107,7 +7131,7 @@ def design_premium_plan(age, gender, annual_income, annual_budget, coverage_need
         mi_feature,
         "定期寿险高保额，覆盖所有家庭财务责任",
         "可选储蓄险，为养老做准备",
-        "年保费已按年度保费上限（min(年度预算, 年收入×20%)）校验"
+        "年保费已按年度保费上限（min(年度预算, 年收入×20%））校验"
     ]
     plan["features"] = _features
 

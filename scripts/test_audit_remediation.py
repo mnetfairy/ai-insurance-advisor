@@ -1635,9 +1635,17 @@ def test_f7_renewal_long_term_precedence(pd):
     allok = allok and ok3
     check("仅数值标记仍返回 20", ok3)
 
-    src = _runtime_source(os.path.join(SKILL_DIR, "scripts"))
+    # ⚠ 事实源已迁移：续保年限的 canonical 解析器现在在 **premium_calculator**
+    #   （plan_designer 只做委派）⇒ 源码级检查的对象随之改为事实源本身。
+    #   ⚠ 断言强度不变：仍要求 long_term 扫描在数值扫描之前，且两者都存在。
+    # ⚠ 事实源已迁移：续保年限的 canonical 解析器现在在 **premium_calculator**
+    #   （plan_designer 只做委派）⇒ 源码级检查直接读**事实源文件**。
+    #   ⚠ 断言强度不变：仍要求 long_term 扫描在数值扫描之前，且两者都存在。
     import re as _re
-    m = _re.search(r"^def _renewal_duration_years\(.*?(?=^def |\Z)", src, _re.DOTALL | _re.MULTILINE)
+    with open(os.path.join(SKILL_DIR, "scripts", "premium_calculator.py"),
+              "r", encoding="utf-8") as _fh:
+        _pc_src = _fh.read()
+    m = _re.search(r"^def _product_renewal_duration_years\(.*?(?=^def |\Z)", _pc_src, _re.DOTALL | _re.MULTILINE)
     body = m.group(0) if m else ""
     i_lt = body.find("_RE_LONG_TERM_MARK.search")
     i_num = body.find("_RE_GUARANTEED_YEARS.search")

@@ -347,12 +347,31 @@ def _product_supports_payment_term(product, payment_term):
 #   3) 独立保险期间 token 必须**恰好一个**、类型与结构化 unit 一致、取值相等
 #      → 出现任何**额外**独立时长（年 / 月 / 天 / 终身 / 年龄上限）
 #        ⇒ 冲突 ⇒ 不可验证（fail-closed · 不猜、不取第一个）
-_COVERAGE_RENEWAL_SPAN_PATTERN = re.compile(
-    r"(?:保证续保至|保证续保|可续保至|可续保|续保至|续保)\s*\d+\s*(?:年|岁|周岁)"
-    r"|\d+\s*(?:年|岁|周岁)\s*(?:保证续保|可续保)"
-    r"|(?:保证续保|可续保|续保)终身"
-    r"|(?:保证续保至|保证续保|可续保至|可续保|续保至|续保)\s*(?:终身|保终身)"
-)
+# ⚠ 官方 SDI-4（2026-12-27 公开复扫 · ai v2.4.134 / china v2.4.128）finding 原文：
+#   A: "Renewal masking can discard an explicitly identified insurance period
+#       and accept the renewal period as coverage."
+#      remediation: "Classify duration expressions against the original text
+#       before masking anything, preserving explicit insurance-period labels
+#       and their associated durations. Prevent reverse renewal expressions
+#       from consuming durations explicitly identified as insurance periods,
+#       and reject ambiguous role assignments rather than treating leftover
+#       numbers as verified coverage. Add regression tests for
+#       「保险期间1年保证续保20年」."
+#
+# ⇒ **架构（本轮 · 两库同口径）**：保险期间文本只经**一个** canonical 解析器：
+#   ① **先分类 · 后取值**：角色分类在**原始文本**上完成（不再「先掩码再抽
+#      token」）⇒ 续保掩码**不得**吞掉**显式标注为保险期间**的时长；
+#   ② **续保线索与时长一对一绑定**（一个线索只归属一个时长；已被显式标注的
+#      保险期间**不得**被续保线索吞掉）；
+#   ③ **先整句判定 · 后抽 token**：命中「范围 / 择一」形态 ⇒ 整句
+#      ('unsupported', None) ⇒ 不可验证（fail-closed）；
+#   ④ 角色不明确 ⇒ 不可验证（**不得**把「剩下的数字」当成已验证保险期间）。
+#
+# ⚠ 旧口径的「先掩码后抽 token」实现（原 _COVERAGE_RENEWAL_SPAN_PATTERN）
+#   **已删除**：它正是「续保掩码吞掉显式保险期间」的根因 ⇒ 不得作为第二
+#   事实源复活（本轮起**没有**任何原文级续保掩码）。
+#
+# 续保线索（含「保证续保至 / 可续保至 / 续保至」这类带「至」的写法）
 
 # ⚠ 官方 SDI-4（2026-12-24 公开复扫 · Excessive Agency · MEDIUM）finding 原文：
 #   "Coverage verification can mistake a guaranteed-renewal period for the
@@ -372,12 +391,16 @@ _COVERAGE_RENEWAL_SPAN_PATTERN = re.compile(
 #   ② 其余独立时长 ⇒ 角色 = 保险期间（候选）；
 #   ③ 只有续保时长（renewal-only）⇒ 保险期间 token 为空 ⇒ 不可验证
 #      （fail-closed · 除非另有**独立且明确**的保险期间表述与结构化字段一致）。
-_COVERAGE_RENEWAL_CUE_PATTERN = re.compile(r"(?:保证续保|可续保|续保至|续保)")
+_COVERAGE_RENEWAL_CUE_PATTERN = re.compile(r"(?:保证续保|可续保|续保)(?:至)?")
 _COVERAGE_RENEWAL_CONNECTOR_CHARS = frozenset("期间内限年为是：:至，,、；;")
+# 「保险期间 / 保障期间 / …」显式标注（官方 remediation：preserve explicit
+# insurance-period labels and their associated durations）
 _COVERAGE_INSURANCE_PERIOD_MARKERS = (
     "保险期间", "保障期间", "承保期间", "保险期限", "保障期限", "承保期限",
     "保险期", "保障期", "承保期",
 )
+# 显式标注与其**紧邻**时长之间允许的连接字
+_COVERAGE_PERIOD_BINDING_FILLERS = frozenset("为是：:于的")
 _COVERAGE_CLAUSE_DELIMITERS = "，,、；;。！!？?\n"
 
 
@@ -395,40 +418,184 @@ def _coverage_clause_bounds(text, pos):
     return start, end
 
 
+def _coverage_candidate_tokens(text):
+    """原文里的**候选时长 token** → [(start, end, kind)]（原文顺序 · 单一事实源）
+
+    候选 = 语法上像时长的跨度；**角色**（续保 / 保险期间）由
+    `_coverage_renewal_token_indices` 在**原始文本**上判定。
+    """
+    if not isinstance(text, str) or not text:
+        return []
+    return [
+        (m.start(), m.end(), m.lastgroup)
+        for m in _COVERAGE_DURATION_TOKEN_PATTERN.finditer(text)
+    ]
+
+
+def _coverage_renewal_cue_spans(text):
+    """原文里的**续保线索**跨度 → [(start, end)]"""
+    if not isinstance(text, str) or not text:
+        return []
+    return [(m.start(), m.end()) for m in _COVERAGE_RENEWAL_CUE_PATTERN.finditer(text)]
+
+
+def _coverage_period_bound_token(text, tokens, pos, forward):
+    """与 pos **紧邻**的时长 token 下标（中间只允许连接字）→ int | None"""
+    if forward:
+        for idx, (start, end, _kind) in enumerate(tokens):
+            if start < pos:
+                continue
+            gap = text[pos:start]
+            if gap and not all(ch in _COVERAGE_PERIOD_BINDING_FILLERS for ch in gap):
+                return None
+            return idx
+    for idx in range(len(tokens) - 1, -1, -1):
+        start, end, _kind = tokens[idx]
+        if end > pos:
+            continue
+        gap = text[end:pos]
+        if gap and not all(ch in _COVERAGE_PERIOD_BINDING_FILLERS for ch in gap):
+            return None
+        return idx
+    return None
+
+
+def _coverage_explicit_period_tokens(text, tokens):
+    """被「保险期间 / 保障期间 / …」**显式标注**的时长 token 下标集合。
+
+    标注与其**紧邻**的时长绑定（中间只允许连接字：为 / 是 / ： / 于 / 的）。
+    ⇒ 这类时长**不得**被续保线索吞掉（官方 remediation 原文：preserve
+       explicit insurance-period labels and their associated durations）。
+    """
+    bound = set()
+    if not isinstance(text, str) or not text:
+        return bound
+    for marker in _COVERAGE_INSURANCE_PERIOD_MARKERS:
+        pos = text.find(marker)
+        while pos >= 0:
+            m_start, m_end = pos, pos + len(marker)
+            idx = _coverage_period_bound_token(text, tokens, m_end, forward=True)
+            if idx is None:
+                idx = _coverage_period_bound_token(text, tokens, m_start, forward=False)
+            if idx is not None:
+                bound.add(idx)
+            pos = text.find(marker, pos + 1)
+    return bound
+
+
+def _coverage_preceding_renewal_token(text, tokens, cue_start, protected):
+    """续保线索**紧邻**其前的时长 token 下标 → int | None
+
+    ⚠ 已被**显式标注为保险期间**的时长 ⇒ **不得**被续保线索吞掉
+      （返回 None ⇒ 线索改绑其后的时长）。
+
+    ⚠ **不得跨越子句分隔符**（官方 SDI-4 既有契约 · 2026-12-16 公开复扫）：
+      「1年，可续保至终身」里「1年」与「可续保至终身」是**两个子句** ⇒
+      线索**不得**把前一个子句的时长绑成续保（否则该时长被吞掉，
+      反而让同句里的「终身」孤立成保险期间 token ⇒ 误判为终身）。
+      连接词里含「，、；;」等子句分隔符，故此处**单独**判定：
+      gap 中出现任何子句分隔符 ⇒ 不绑定（返回 None ⇒ 线索改绑其后的时长）。
+    """
+    for idx in range(len(tokens) - 1, -1, -1):
+        start, end, _kind = tokens[idx]
+        if end > cue_start:
+            continue
+        gap = text[end:cue_start]
+        if any(ch in _COVERAGE_CLAUSE_DELIMITERS for ch in gap):
+            # 跨越子句边界 ⇒ 不得绑定（见上方说明）
+            return None
+        if gap and not all(ch in _COVERAGE_RENEWAL_CONNECTOR_CHARS for ch in gap):
+            return None
+        if idx in protected:
+            return None
+        return idx
+    return None
+
+
+def _coverage_following_renewal_token(text, tokens, cue_end, protected, same_clause):
+    """续保线索**之后**的时长 token 下标 → int | None
+
+    · same_clause=False：只接受**紧邻**（中间只隔着连接词 / 标点）的时长；
+    · same_clause=True ：**同一子句**内的兜底（如「保证续保长达20年」）。
+    """
+    clause_start, clause_end = _coverage_clause_bounds(text, cue_end)
+    for idx, (start, end, _kind) in enumerate(tokens):
+        if start < cue_end:
+            continue
+        if same_clause:
+            if not (clause_start <= start and end <= clause_end):
+                continue
+        else:
+            gap = text[cue_end:start]
+            if gap and not all(ch in _COVERAGE_RENEWAL_CONNECTOR_CHARS for ch in gap):
+                return None
+        if idx in protected:
+            return None
+        return idx
+    return None
+
+
+def _coverage_renewal_token_indices(text, tokens=None, cues=None):
+    """角色 = **续保**的时长 token 下标集合（续保线索与时长**一对一绑定**）
+
+    ⚠ 官方 SDI-4（2026-12-27 公开复扫）remediation 原文口径：
+      "Classify duration expressions against the original text before masking
+       anything … Prevent reverse renewal expressions from consuming durations
+       explicitly identified as insurance periods, and reject ambiguous role
+       assignments rather than treating leftover numbers as verified coverage."
+
+    ⇒ 绑定顺序（**先分类、后取值**）：
+      ① 线索与其后时长**跨度重叠**（如「续保至70周岁」里的「至70周岁」）⇒ 续保；
+      ② 线索**紧邻**其前的时长（如「20年保证续保」）⇒ 续保；
+      ③ 线索**紧邻**其后的时长（如「保证续保20年」「保证续保期间20年」）⇒ 续保；
+      ④ 线索**同一子句**内、其后的时长（如「保证续保长达20年」）⇒ 续保；
+      ⑤ 一个线索只归属**一个**时长；**已被显式标注为保险期间**的时长
+         **不得**被线索吞掉（② 命中保护 ⇒ 线索改绑 ③ / ④）。
+    """
+    if not isinstance(text, str) or not text:
+        return set()
+    if tokens is None:
+        tokens = _coverage_candidate_tokens(text)
+    if cues is None:
+        cues = _coverage_renewal_cue_spans(text)
+    protected = _coverage_explicit_period_tokens(text, tokens)
+    renewal = set()
+    claimed = set()
+    for cue_start, cue_end in cues:
+        target = _coverage_preceding_renewal_token(
+            text, tokens, cue_start, protected | claimed)
+        if target is None:
+            target = _coverage_following_renewal_token(
+                text, tokens, cue_end, protected | claimed, same_clause=False)
+        if target is None:
+            target = _coverage_following_renewal_token(
+                text, tokens, cue_end, protected | claimed, same_clause=True)
+        if target is not None:
+            renewal.add(target)
+            claimed.add(target)
+    # ① 跨度重叠 ⇒ 续保（线索与时长字面重叠，如「续保至70周岁」）
+    for idx, (start, end, _kind) in enumerate(tokens):
+        if idx in renewal:
+            continue
+        for cue_start, cue_end in cues:
+            if start < cue_end and cue_start < end:
+                renewal.add(idx)
+                break
+    return renewal
+
+
 def _coverage_duration_token_role(text, cues, start, end):
     """时长跨度在原文中的**语义角色** → "renewal" | "insurance"
 
-    ① 续保线索**先于**该时长，且两者之间**只隔着连接词 / 标点**
-      （期间 / 期限 / 期 / 年限 / 为 / 是 / ，…）⇒ 角色 = 续保；
-    ② 续保线索与该时长**同一子句**且线索在前 ⇒ 该时长落在**续保作用域**
-      （如「保证续保长达20年」）⇒ 角色 = 续保；
-      —— 但若其后出现**明确的保险期间表述**（保险期间 / 保障期间 / 保险期限 …）
-         ⇒ 该时长属于保险期间（独立表述）⇒ 角色 = 保险期间；
-    ③ 该时长**先于**续保线索（如「20年保证续保」）⇒ 角色 = 续保；
-    ④ 其余 ⇒ 角色 = 保险期间。
+    ⚠ 本轮（2026-12-27 公开复扫）起：角色判定**在原始文本上**完成
+      （不再「先掩码再抽 token」）⇒ 续保掩码不得吞掉**显式保险期间**。
+      续保线索与时长**一对一绑定**（见 `_coverage_renewal_token_indices`）。
     """
-    clause_start, clause_end = _coverage_clause_bounds(text, start)
-    for cue_start, cue_end in cues:
-        if end <= cue_start:
-            # ③ 时长先于续保线索 → 续保语境（除非前面有明确的保险期间表述）
-            gap = text[end:cue_start]
-            if not gap or all(ch in _COVERAGE_RENEWAL_CONNECTOR_CHARS for ch in gap):
-                before = text[clause_start:end]
-                if not any(m in before for m in _COVERAGE_INSURANCE_PERIOD_MARKERS):
-                    return "renewal"
-            continue
-        if cue_end <= start:
-            gap = text[cue_end:start]
-            between = text[cue_end:start]
-            # ① 只隔着连接词 / 标点 → 续保语境
-            if gap and all(ch in _COVERAGE_RENEWAL_CONNECTOR_CHARS for ch in gap):
-                if not any(m in between for m in _COVERAGE_INSURANCE_PERIOD_MARKERS):
-                    return "renewal"
-                continue
-            # ② 同一子句内、线索在前 → 续保作用域（除非有明确的保险期间表述）
-            if clause_start <= cue_start and start < clause_end:
-                if not any(m in between for m in _COVERAGE_INSURANCE_PERIOD_MARKERS):
-                    return "renewal"
+    tokens = _coverage_candidate_tokens(text)
+    renewal = _coverage_renewal_token_indices(text, tokens, cues)
+    for idx, (token_start, token_end, _kind) in enumerate(tokens):
+        if token_start == start and token_end == end:
+            return "renewal" if idx in renewal else "insurance"
     return "insurance"
 # ⚠ 官方 SDI-4（2026-12-26 公开复扫 · Excessive Agency · MEDIUM）finding 原文：
 #   "Coverage verification can accept a fractional duration as a longer
@@ -483,32 +650,215 @@ _COVERAGE_DURATION_UNIT_TOKEN = {
     _COVERAGE_PERIOD_UNIT_TO_AGE: "to_age",
 }
 
+# ── 保险期间表达式的**显式语法**（范围 / 择一形态）────────────────────────
+# ⚠ 官方 SDI-4（2026-12-27 公开复扫 · 两库同口径）finding 原文：
+#   "Coverage verification accepts a duration range as a single verified
+#    duration, contradicting its documented rejection of ambiguous insurance
+#    periods."
+# remediation 原文（要点）：
+#   Validate the entire coverage expression using an explicit supported
+#   grammar before accepting a duration. Reject ranges and alternative
+#   durations, including expressions with shared units such as 1-5年,
+#   1至5年, and 1～5年, unless a separately implemented range policy can
+#   verify the requirement conservatively.
+#
+# ⇒ **架构**：范围 / 择一判定**上收到 canonical 层**（与 token 识别 / 取值
+#   共用同一份数值表达式）⇒ 识别与取值不可能各说各话。
+#   · **择一分隔符**（/ ／ 、 或 |）⇒ 整句多选项 ⇒ 歧义；
+#   · **范围分隔符**（- ～ ~ 至 到 …）连接两个数值，且其中一侧绑定**保险期间
+#     单位**（年 / 个月 / 月 / 天 / 日）⇒ 区间形态 ⇒ 歧义；
+#   · ⚠ **年龄区间 ≠ 保险期间区间**：「0-65周岁」是投保年龄上下限，
+#     不是保险期间形态 ⇒ 不据此判歧义（既有断言 [('age', 65)] 保持不变）。
+_COVERAGE_ALTERNATIVE_SEPARATORS = ("/", "／", "、", "或", "|")
+_COVERAGE_RANGE_SEPARATORS = "-–—－~～至到"
+_COVERAGE_DURATION_UNIT_CHARS = ("年", "个月", "月", "天", "日")
+_COVERAGE_AGE_UNIT_CHARS = ("周岁", "岁")
+_COVERAGE_RANGE_EXPRESSION_PATTERN = re.compile(
+    _COVERAGE_DURATION_NUM_EXPR
+    + r"\s*(?P<u1>年|个月|月|天|日|周岁|岁)?"
+    + r"\s*(?P<sep>[" + re.escape(_COVERAGE_RANGE_SEPARATORS) + r"])\s*"
+    + _COVERAGE_DURATION_NUM_EXPR
+    + r"\s*(?P<u2>年|个月|月|天|日|周岁|岁)?"
+)
+
+
+def _coverage_is_duration_unit(unit):
+    """单位是否**保险期间单位**（年 / 个月 / 月 / 天 / 日）→ bool
+
+    ⚠ 年龄单位（岁 / 周岁）**不是**保险期间单位：「0-65周岁」是投保年龄
+      上下限，不是保险期间区间。
+    """
+    return bool(unit) and unit in _COVERAGE_DURATION_UNIT_CHARS
+
+
+def _coverage_expression_is_ambiguous(text):
+    """**整句**判定：保险期间表达式是否命中「范围 / 择一」形态 → bool
+
+# ⚠ 官方 remediation 原文：Validate the entire coverage expression using
+#   an explicit supported grammar **before** accepting a duration.
+    """
+    if not isinstance(text, str) or not text:
+        return False
+    if any(sep in text for sep in _COVERAGE_ALTERNATIVE_SEPARATORS):
+        return True
+    for match in _COVERAGE_RANGE_EXPRESSION_PATTERN.finditer(text):
+        if _coverage_is_duration_unit(match.group("u1")):
+            return True
+        if _coverage_is_duration_unit(match.group("u2")):
+            return True
+    return False
+
+
+#!/usr/bin/env python3
+# -*- coding: utf-8 -*-
+"""在 premium_calculator 中新增 canonical 续保年限解析器（两库同口径）。
+
+为什么需要（main 2026-12-27 自查 · D 项）：
+  · 结构化字段 duration_value 的语义**随形态而变**：
+    「20年保证续保」时它是**续保年限**；
+    「1年（保证续保20年）」时它是**保险期间**（1 年），续保年限是 20 年。
+    ⇒ 只看结构化字段无法区分。
+  · ai 库此前自带一份**原文正则**旁路 ⇒ 与 premium_calculator 的 canonical
+    解析器构成**两个事实源** ⇒ SDI-4 反复复发；
+    china 库则只用结构化字段 ⇒ 把「保证续保20年」误判成「1年保证续保」
+    （实测 41 款判错 ⇒ 「保证续保≥6年」筛选错误排除 41 款合格医疗险）。
+  ⇒ 正确修法：**两库都改用 canonical 解析器**读原文续保年限
+    （单一事实源），而不是各自维护一份正则或字段假设。
+"""
+import re
+
+
+
+# ── 保证续保的**权威标记**（产品库解析器写入）────────────────────────
+#   'guaranteed_renewable_20年' / 'guaranteed_renewable_6年' → 数值型保证续保年限
+#   'long_term_with_guaranteed_renewable'                     → 长期保证续保（不按年限计）
+_RE_GUARANTEED_YEARS = re.compile(r"guaranteed_renewable_(\d+)\s*年")
+_RE_LONG_TERM_MARK = re.compile(r"long_term_with_guaranteed_renewable")
+
+
+def _coverage_renewal_duration_years(text):
+    """原文里的**保证续保年限**（年）→ int | None
+
+    口径（与保险期间判定**共用同一套 token / 角色解析器** · 单一事实源）：
+      ① 续保线索（保证续保 / 可续保 / 续保至）绑定的时长 token ⇒ 续保年限；
+      ② 「保证续保终身」⇒ 长期 ⇒ None（不按年限计）；
+      ③ 只有「可续保」而**没有年限** ⇒ None（不得回落到保险期间年限）；
+      ④ 多个续保时长 ⇒ 歧义 ⇒ None（fail-closed）。
+    """
+    if not isinstance(text, str) or not text:
+        return None
+    compact = re.sub(r"\s+", "", text)
+    cues = _coverage_renewal_cue_spans(compact)
+    if not cues:
+        return None
+    tokens = _coverage_candidate_tokens(compact)
+    renewal_idx = _coverage_renewal_token_indices(compact, tokens, cues)
+    years = []
+    for idx in sorted(renewal_idx):
+        start, end, kind = tokens[idx]
+        span = compact[start:end]
+        if kind == "lifetime":
+            # 「保证续保终身」⇒ 长期，不按年限计
+            return None
+        if kind not in ("year", "month", "day"):
+            # 年龄上限类（至 100 岁 / 可续保至 105 岁）⇒ 不是年限
+            continue
+        m = _COVERAGE_DURATION_NUMBER_PATTERN.search(span)
+        if not m:
+            continue
+        num_text = m.group(0)
+        if not num_text.isdecimal():
+            continue
+        years.append(int(num_text))
+    if not years:
+        return None
+    if len(set(years)) > 1:
+        # 多个不同续保年限 ⇒ 歧义 ⇒ 不可确定（fail-closed）
+        return None
+    value = years[0]
+    return value if value > 0 else None
+
+
+def _product_renewal_duration_years(product):
+    """产品的**保证续保年限**（年）→ int | None（产品级 · 结构化优先）
+
+    优先级（两库同口径）：
+      1. `coverage_period_parse_notes` 的**权威标记**
+         （guaranteed_renewable_N年 / long_term_with_guaranteed_renewable）；
+      2. **原文**的续保年限（经 canonical 解析器 · 与保险期间同一事实源）；
+      3. 结构化 duration_unit/value（**仅当原文未出现续保表述**时，
+         此时 duration_value 才是续保年限）。
+    ⇒ 原文出现续保表述时，duration_value 是**保险期间**，**不得**当续保年限。
+    """
+    if not isinstance(product, dict):
+        return None
+    notes = product.get("coverage_period_parse_notes")
+    if notes is None:
+        notes = []
+    elif isinstance(notes, str):
+        notes = [notes]
+    elif isinstance(notes, (list, tuple)):
+        notes = [str(n) for n in notes]
+    else:
+        notes = []
+    # ⚠ long_term 轮**在前**（先扫完整张 notes 列表）
+    for note in notes:
+        if _RE_LONG_TERM_MARK.search(note):
+            return None
+    for note in notes:
+        m = _RE_GUARANTEED_YEARS.search(note)
+        if m:
+            return int(m.group(1))
+
+    raw = product.get("coverage_period")
+    if isinstance(raw, str):
+        if "长期保证续保" in raw:
+            return None
+        years = _coverage_renewal_duration_years(raw)
+        if years is not None:
+            return years
+        # 原文出现续保表述但**读不出年限** ⇒ 不得回落到保险期间年限
+        if "续保" in raw:
+            return None
+
+    if product.get("coverage_period_is_lifetime") is True:
+        return None
+    unit = (product.get("coverage_period_duration_unit") or "").strip().lower()
+    if unit == "long_term":
+        return None
+    value = product.get("coverage_period_duration_value")
+    if unit == "year" and isinstance(value, (int, float)) and not isinstance(value, bool):
+        return int(value) if value > 0 else None
+    return None
 
 def _canonical_coverage_duration_tokens(text):
     """原始保险期间文本 → canonical 独立时长 token 列表。
 
     token 形如 ("to_age" | "year" | "month" | "day" | "lifetime" | "age", 数值|None)。
-    「保证续保 / 可续保 / 续保至…」等**明确续保**表达先行剥离 ⇒ 不算保险期间。
-    ⚠ 官方 SDI-4（2026-12-24 公开复扫）：续保表达带**间隔词**（「期间」「期限」…）时
-      也必须按**语义角色**归为续保 ⇒ 续保期限**不得**被当成保险期间
-      （见 `_coverage_duration_token_role`）。
+    「保证续保 / 可续保 / 续保至…」等**明确续保**表达先行归类 ⇒ 不算保险期间。
+
+    ⚠ 官方 SDI-4（2026-12-27 公开复扫 · 两库同口径）架构：
+      ① **先分类 · 后取值**：角色分类在**原始文本**上做（不再「先掩码再抽
+         token」）⇒ 续保掩码**不得**吞掉**显式标注为保险期间**的时长
+         （「保险期间1年保证续保20年」⇒ 保险期间 1 年；20 年是续保期 ⇒ 不可验证）。
+      ② **先整句判定 · 后抽 token**：范围 / 择一形态 ⇒ 整句
+         ("unsupported", None) ⇒ 不可验证（fail-closed · 绝不把区间上界当成
+         单一保险期间）。
     """
     if not isinstance(text, str) or not text:
         return []
-    masked = _COVERAGE_RENEWAL_SPAN_PATTERN.sub(
-        lambda match: "@" * len(match.group(0)), text
-    )
-    cues = [
-        (m.start(), m.end())
-        for m in _COVERAGE_RENEWAL_CUE_PATTERN.finditer(masked)
-    ]
+    # ① 整句判定：范围 / 择一形态 ⇒ 整体 unsupported（fail-closed）
+    if _coverage_expression_is_ambiguous(text):
+        return [("unsupported", None)]
+    # ② 角色分类（**原始文本** · 续保线索与时长一对一绑定）
+    cues = _coverage_renewal_cue_spans(text)
     tokens = []
-    for match in _COVERAGE_DURATION_TOKEN_PATTERN.finditer(masked):
+    for match in _COVERAGE_DURATION_TOKEN_PATTERN.finditer(text):
         kind = match.lastgroup
         raw_value = match.group(kind)
         # ⚠ 语义角色分类：续保语境下的时长（续保期间 / 续保期限 …）⇒ **不算**保险期间
         if cues and _coverage_duration_token_role(
-            masked, cues, match.start(), match.end()
+            text, cues, match.start(), match.end()
         ) == "renewal":
             continue
         if kind == "lifetime":
@@ -522,7 +872,6 @@ def _canonical_coverage_duration_tokens(text):
             continue
         tokens.append((kind, int(num_text)))
     return tokens
-
 
 def _canonical_single_lifetime_matches(text):
     """原文是否**恰好一个**独立终身保险期间 token → bool（canonical 解析器口径）
@@ -538,19 +887,20 @@ def _canonical_single_lifetime_matches(text):
 
     ⇒ 架构：终身判定与 year / to_age **共用同一个 canonical 解析器**
       （_canonical_coverage_duration_tokens）：
-        ① 明确续保表达（保证续保 / 可续保 / 续保至…）先行剥离 ⇒ 不算保险期间；
+        ① 明确续保表达（保证续保 / 可续保 / 续保至…）**按语义角色**归为续保
+           ⇒ 不算保险期间（角色分类在**原始文本**上做）；
         ② 剩余 token 必须**恰好一个**且类型为 lifetime；
-        ③ 多选项分隔符（/ ／ 、 或 |）⇒ 歧义 ⇒ 不可验证。
-      「可续保至终身」这类续保型表述被剥离后没有保险期间 token ⇒ 不可验证。
+        ③ 范围 / 择一形态 ⇒ 歧义 ⇒ 不可验证
+           （判定已**上收到 canonical 层**，此处不再重复）。
+      「可续保至终身」这类续保型表述被归为续保后没有保险期间 token ⇒ 不可验证。
     """
     if not isinstance(text, str) or not text:
         return False
     compact = re.sub(r"\s+", "", text)
-    if any(sep in compact for sep in ("/", "／", "、", "或", "|")):
-        return False
+    # ⚠ 范围 / 择一判定已**上收到 canonical 层**（`_canonical_coverage_duration_tokens`）
+    #   ⇒ 此处不再重复判定（避免两处口径漂移）。
     tokens = _canonical_coverage_duration_tokens(compact)
     return len(tokens) == 1 and tokens[0][0] == "lifetime"
-
 
 def _canonical_single_duration_matches(text, unit, value):
     """结构化 unit/value 与原始文本的**唯一**保险期间是否严格一致 → bool
@@ -575,8 +925,8 @@ def _raw_duration_matches_structured(product, unit, value):
     """无质量标记时，用原始保险期间文字交叉验证结构化期限。
 
     只接受单一、明确且与结构化数值一致的保险期间。保证续保年限单独
-    从原始文本中剥离；若文本只有「20年保证续保」而没有独立保险期间，
-    不得把20年保证续保期限误当成保险期间20年。
+    从原始文本中**按语义角色**剥离；若文本只有「20年保证续保」而没有独立
+    保险期间，不得把20年保证续保期限误当成保险期间20年。
 
     ⚠ 官方 SDI-4（两库同口径）：year / to_age 两个分支**共用**同一个
       canonical 解析器（见上文）⇒ 全文口径统一 · 失败即不可验证。
@@ -587,8 +937,8 @@ def _raw_duration_matches_structured(product, unit, value):
     text = re.sub(r"\s+", "", raw)
     if not text or text.lower() == "none" or text in ("未明确", "按约定"):
         return False
-    if any(sep in text for sep in ("/", "／", "、", "或", "|")):
-        return False
+    # ⚠ 范围 / 择一判定已**上收到 canonical 层**（`_canonical_coverage_duration_tokens`）
+    #   ⇒ 此处不再重复判定（避免两处口径漂移）。
     return _canonical_single_duration_matches(text, unit, value)
 
 def _verified_coverage_duration(product, age=None):
