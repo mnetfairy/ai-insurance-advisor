@@ -809,6 +809,24 @@ def _coverage_renewal_duration_years(text):
     if not isinstance(text, str) or not text:
         return None
     compact = re.sub(r"\s+", "", text)
+    # ⚠ 官方 SDI-4（2026-12-28 公开复扫 · 两库同口径）finding 原文：
+    #   「The renewal-duration parser can report a range's upper bound as a
+    #     verified guarantee despite documenting fail-closed handling of
+    #     ambiguous renewal durations.」
+    # remediation 原文（要点）：
+    #   「Validate the complete renewal-duration expression before extracting a
+    #     numeric year count. Reject ranges, alternatives, unsupported numeric
+    #     formats, and ambiguous bindings as unverifiable unless an explicit
+    #     conservative interpretation is implemented; do not treat an upper-bound
+    #     token as a standalone guarantee. Add regression tests for
+    #     「保证续保1-20年」「保证续保1至20年」「保证续保1～20年」…」
+    # ⇒ **架构**：**整句**先过 canonical 表达式判定
+    #   （`_coverage_expression_is_ambiguous` · 与保险期间**同一份**范围 / 择一
+    #   判定；底层共用同一份数值表达式 `_COVERAGE_DURATION_NUM_EXPR`）
+    #   ⇒ 区间 / 择一 / 不受支持的表达式 ⇒ **不可验证**（None · fail-closed）
+    #   ⇒ 「保证续保1-20年」不再被当成「保证续保20年」（区间上界 ≠ 独立保证）。
+    if _coverage_expression_is_ambiguous(compact):
+        return None
     cues = _coverage_renewal_cue_spans(compact)
     if not cues:
         return None
@@ -859,9 +877,11 @@ def _product_renewal_duration_years(product):
       1. `coverage_period_parse_notes` 的**权威标记**
          （guaranteed_renewable_N年 / long_term_with_guaranteed_renewable）；
       2. **原文**的续保年限（经 canonical 解析器 · 与保险期间同一事实源）；
-      3. 结构化 duration_unit/value（**仅当原文未出现续保表述**时，
+      3. 结构化 duration_unit/value（**仅当有专用保证续保字段**
+         （`coverage_period_guaranteed_renewable = True`）**且**原文未出现续保表述时，
          此时 duration_value 才是续保年限）。
     ⇒ 原文出现续保表述时，duration_value 是**保险期间**，**不得**当续保年限。
+    ⇒ 没有任何**保证续保证据**时 ⇒ None（不得把保险期间当成保证续保期）。
     """
     if not isinstance(product, dict):
         return None
@@ -894,6 +914,23 @@ def _product_renewal_duration_years(product):
         if "续保" in raw:
             return None
 
+    # ⚠ 官方 SDI-4（china 库 · 2026-12-28 公开复扫）finding 原文：
+    #   「The guaranteed-renewal helper returns an ordinary coverage duration as
+    #     a guaranteed-renewal period without evidence of a renewal guarantee.」
+    # remediation 原文（要点）：
+    #   「Remove the fallback that derives guaranteed-renewal years solely from
+    #     ordinary coverage-duration fields; return `None` when affirmative
+    #     guarantee evidence is unavailable. Require a dedicated, verified
+    #     guaranteed-renewal field or unambiguous guarantee wording,
+    #     distinguishing guaranteed renewal from merely permitted renewal.」
+    # ⇒ **架构**：**保险期间**字段（duration_value / duration_unit）**不是**
+    #   保证续保证据 ⇒ 兜底只在**明确的保证续保证据**存在时才允许：
+    #     · **专用**的保证续保字段 `coverage_period_guaranteed_renewable = True`；
+    #     · 或上面的权威标记 / 无歧义保证续保表述（原文轮已处理）。
+    #   ⇒ 没有任何保证续保证据 ⇒ None（fail-closed：
+    #     不得把「保险期间 N 年」说成「保证续保 N 年」）。
+    if product.get("coverage_period_guaranteed_renewable") is not True:
+        return None
     if product.get("coverage_period_is_lifetime") is True:
         return None
     unit = (product.get("coverage_period_duration_unit") or "").strip().lower()

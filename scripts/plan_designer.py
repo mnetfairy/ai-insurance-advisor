@@ -2393,6 +2393,56 @@ def _structured_value_normalize(text):
     return text.strip().strip("。．.，,；;！!？?、 \t\r\n")
 
 
+def _structured_value_uninterpreted_text(text):
+    """结构化取值里是否还有**未被解释**的实质文字（字母 / 数字）→ bool
+
+    ⚠ 官方 SDI-4（2026-12-28 公开复扫 · 两库同口径）finding 原文：
+      ai    ：「A recognized waiver can cause additional, unsupported
+              conditions in the same field to be treated as waived.」
+      china ：「A recognized waiver causes an entire structured condition value
+              to be treated as waived, including unsupported additional
+              requirements.」
+    remediation 原文（要点）：
+      「Parse condition values into independently scoped requirements and
+        waivers, and track whether all substantive text has been interpreted.
+        Return unknown and suppress unconditional claims whenever any nonempty
+        requirement remains unsupported or ambiguously associated; waive only
+        the specific requirement explicitly negated.」
+
+    ⇒ **架构（单一事实源 · 复用既有 canonical 解析器）**：
+      ① 取值按**子句**切成**互相独立作用域的要求**（canonical `_split_clauses`）；
+      ② 每个子句的**限制跨度**（canonical `_occurrence_spans` + 共享词表
+         `_CONDITION_MARKERS`）与**豁免跨度**（canonical `_waiver_spans`）
+         合起来覆盖不到的文字 ⇒ 该段文字**既未被识别为限制、也未被识别为豁免**
+         ⇒ **未被解释**（未解释的要求性文字）⇒ 不得判 waived ⇒ unknown；
+      ③ 只判「实质文字」（字母 / 数字）：标点 / 空白**不是**要求性文字。
+
+    ⚠ 本判定**只**复用既有 canonical 解析器
+      （`_split_clauses` / `_occurrence_spans` / `_waiver_spans`），
+      **不**新建第二份「要求性词表」。
+    """
+    if not text:
+        return False
+    for clause in _split_clauses(text):
+        if not clause:
+            continue
+        spans = list(_occurrence_spans(clause, _CONDITION_MARKERS))
+        spans.extend(_waiver_spans(clause))
+        if not spans:
+            # 该子句**没有任何**被识别的限制 / 豁免 ⇒ 整段文字都未被解释
+            if any(ch.isalpha() or ch.isdigit() for ch in clause):
+                return True
+            continue
+        covered = set()
+        for start, end, _needle in spans:
+            covered.update(range(max(0, start), min(len(clause), end)))
+        for index, ch in enumerate(clause):
+            if index in covered:
+                continue
+            if ch.isalpha() or ch.isdigit():
+                return True
+    return False
+
 def _structured_condition_value_state(val, key=None):
     """结构化条件取值的**解析状态** → "absent" | "waived" | "active" | "unknown"
 
@@ -2438,7 +2488,25 @@ def _structured_condition_value_state(val, key=None):
             # 命中共享限制词表且未被豁免 ⇒ 生效中的限制
             return "active"
         if _occurrence_spans(text, _CONDITION_MARKERS):
-            # 命中限制词表但**已被明确豁免** ⇒ waived（共享豁免策略 · 单一事实源）
+            # 命中限制词表但**已被明确豁免** ⇒ 候选 waived（共享豁免策略 · 单一事实源）
+            # ⚠ 官方 SDI-4（2026-12-28 公开复扫 · 两库同口径）finding 原文：
+            #   ai    ：「A recognized waiver can cause additional, unsupported
+            #           conditions in the same field to be treated as waived.」
+            #   china ：「A recognized waiver causes an entire structured condition
+            #           value to be treated as waived, including unsupported
+            #           additional requirements.」
+            # remediation 原文（要点）：
+            #   「Parse condition values into independently scoped requirements and
+            #     waivers, and track whether all substantive text has been
+            #     interpreted. Return unknown and suppress unconditional claims
+            #     whenever any nonempty requirement remains unsupported or
+            #     ambiguously associated; waive only the specific requirement
+            #     explicitly negated.」
+            # ⇒ **架构**：豁免**只豁免被明确否定的那一条要求**；
+            #   取值里**任何**未被解释的要求性文字 ⇒ unknown（fail-closed 压制），
+            #   不得因「命中一条豁免」就把整条取值一起放行。
+            if _structured_value_uninterpreted_text(text):
+                return "unknown"
             return "waived"
         if (key is not None and isinstance(key, str)
                 and key.strip().lower() in _STRUCTURED_RESTRICTION_KEYS):
