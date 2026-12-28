@@ -142,7 +142,7 @@
       },
       "fallback_pool_count": 7
     },
-    "version": "2.4.139",
+    "version": "2.4.140",
     "updated_at": "2026-12-28T02:03:23+00:00",
     "description": "保险产品库整理版，保留在售及有效产品",
     "total_products": 2625,
@@ -213,8 +213,8 @@
       "needs_review": 0,
       "errors": 0
     },
-    "last_refreshed_at": "2026-12-27T16:08:37.994896+00:00",
-    "refresh_count": 223,
+    "last_refreshed_at": "2026-12-28T02:07:12.990486+00:00",
+    "refresh_count": 224,
     "duplicate_count": 78,
     "action_a_applied": {
       "at": "2026-07-26T19:54",
