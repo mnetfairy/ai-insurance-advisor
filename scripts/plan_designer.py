@@ -3538,7 +3538,7 @@ def _has_uncertainty(blob, lo, hi):
     ⚠ 官方 SDI-4 残余 K（2026-11-18 线上复扫 · v2.4.20 · Excessive Agency · MEDIUM）：
       …
 
-    口径：肯定授权**不能只靠关键字在场**。字段元素里出现疑问（是否报销）、
+    口径：肯定授权**不能只靠关键字在场**。该次出现**所在子句**里出现疑问（是否报销）、
           …
           → 该次出现的肯定证据**不成立** → 按 unverified 压制，**不**产出无条件宣称。
     """
@@ -3750,7 +3750,25 @@ def _occurrence_is_affirmative(blob, occ, occurrences, spans, scope_map=None,
     # ⚠ 不确定 / 条件性表述 → 该次出现的肯定授权证据**不成立**（官方 SDI-4 残余 K）
 #    …
 #      → 肯定关键字在场，但这句话**并没有**确认承保 → 按 unverified 压制）
-    if _has_uncertainty(blob, el_lo, el_hi):
+    # ⚠ 官方 SDI-4（2026-12-28 公开复扫 · 两库同口径）remediation：
+    #   ai finding 原文：「Treatment authorization applies uncertainty checks
+    #     across an entire field element, contradicting the documented
+    #     same-clause scope.」
+    #   ⇒ **架构**：疑问 / 不确定（uncertainty）判定收敛到**该次出现所在子句**
+    #     （canonical：`_occurrence_context` 的 clause_head_base /
+    #      clause_tail_base），**不是**整个字段元素；
+    #     适用条件 / 限制（condition）判定**仍按字段元素**（fail-closed）。
+    _clause_lo = ctx.get("clause_head_base")
+    _clause_hi = ctx.get("clause_tail_base")
+    _clause_tail = ctx.get("clause_tail") or ""
+    if (isinstance(_clause_lo, int) and isinstance(_clause_hi, int)
+            and 0 <= _clause_lo and _clause_hi > _clause_lo
+            and _clause_hi + len(_clause_tail) <= len(blob)):
+        _clause_hi = _clause_hi + len(_clause_tail)
+    else:
+        # fail-closed：上下文缺失 / 畸形 ⇒ 退回字段元素口径（宁可压制，不得宣称）
+        _clause_lo, _clause_hi = el_lo, el_hi
+    if _has_uncertainty(blob, _clause_lo, _clause_hi):
         return False
     # ⚠ 适用条件 / 限制 → 同样不构成无条件授权（官方 SDI-4 残余 L）
     if _has_condition(blob, el_lo, el_hi):

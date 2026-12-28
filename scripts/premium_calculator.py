@@ -797,6 +797,28 @@ _RE_GUARANTEED_YEARS = re.compile(r"guaranteed_renewable_(\d+)\s*年")
 _RE_LONG_TERM_MARK = re.compile(r"long_term_with_guaranteed_renewable")
 
 
+def _coverage_text_has_affirmative_renewal_guarantee(text):
+    """原文里是否存在**肯定续保保证**表述（「保证续保…」）→ bool
+
+    ⚠ 官方 SDI-4（2026-12-28 公开复扫 · 两库同口径）架构整改：
+      · 「许可性续保」（可续保 / 续保至 / 续保）**不是**保证续保证据；
+      · 只有**肯定保证**表述（「保证续保 / 保证续保至」）才可推出保证续保年限。
+    ⇒ 复用 canonical 续保线索正则 `_COVERAGE_RENEWAL_CUE_PATTERN`
+      （与时长角色判定同一套线索口径，不另立词表）；
+    ⇒ 否定前缀（不 / 未 / 非 / 无 / 否）⇒ 否定保证 ⇒ 不算（fail-closed）。
+    """
+    if not isinstance(text, str) or not text:
+        return False
+    for start, end in _coverage_renewal_cue_spans(text):
+        if not text[start:end].startswith("保证续保"):
+            continue
+        prefix = text[max(0, start - 1):start]
+        if prefix and prefix[-1] in ("不", "未", "非", "无", "否", "免"):
+            continue
+        return True
+    return False
+
+
 def _coverage_renewal_duration_years(text):
     """原文里的**保证续保年限**（年）→ int | None
 
@@ -907,10 +929,21 @@ def _product_renewal_duration_years(product):
     if isinstance(raw, str):
         if "长期保证续保" in raw:
             return None
-        years = _coverage_renewal_duration_years(raw)
-        if years is not None:
-            return years
-        # 原文出现续保表述但**读不出年限** ⇒ 不得回落到保险期间年限
+        # ⚠ 官方 SDI-4（2026-12-28 公开复扫 · 两库同口径）架构整改：
+        #   ai finding 原文：「Permitted renewal is reported as guaranteed renewal
+        #     despite documentation requiring affirmative guarantee evidence.」
+        #   china finding 原文：「The guaranteed-renewal helper accepts merely
+        #     permitted renewal as a verified guarantee.」
+        #   ⇒ **许可性续保**（可续保 / 续保至 / 续保）**不是**保证续保证据；
+        #     只有**肯定保证**表述（「保证续保…」）才可推出保证续保年限；
+        #     其余（许可性表述 / 读不出年限）⇒ 交给下面的**结构化**保证续保字段
+        #     判定（coverage_period_guaranteed_renewable），**不得**回落到保险期间
+        #     年限（fail-closed：不得把「可续保 N 年」报成「保证续保 N 年」）。
+        if _coverage_text_has_affirmative_renewal_guarantee(raw):
+            years = _coverage_renewal_duration_years(raw)
+            if years is not None:
+                return years
+        # 原文出现续保表述但**无保证表述 / 读不出年限** ⇒ 不得回落到保险期间年限
         if "续保" in raw:
             return None
 

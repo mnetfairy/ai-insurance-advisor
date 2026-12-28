@@ -3965,12 +3965,36 @@ def test_f22_residual_k_uncertainty_guard(pd=None):
           "_UNCERTAINTY_MARKERS" in src)
     check("F22.6 源码级：「以……为准」通用形态已覆盖",
           "_RE_SUBJECT_TO" in src)
-    check("F22.6 源码级：_occurrence_is_affirmative 必须过不确定守卫",
-          "_has_uncertainty(blob, el_lo, el_hi)" in src)
+    # ⚠ 2026-12-28 官方公开复扫（SDI-4 · plan_designer.py 3753）**策略口径更新**：
+    #   旧断言编码的是「**字段元素级**」不确定守卫（_has_uncertainty(blob, el_lo, el_hi)）；
+    #   官方 remediation 原文：「Evaluate uncertainty within the treatment
+    #   occurrence's complete semantic clause, bounded by both punctuation and
+    #   field-element boundaries, using the shared clause-context resolver.」
+    #   ⇒ 不确定判定改为**同子句**口径（canonical _occurrence_context 的
+    #     clause_head_base / clause_tail_base）⇒ 字段元素级调用不再成立。
+    #   ⇒ 断言同步为**同子句**守卫（**不放宽**：仍要求不确定守卫必被调用）。
+    check("F22.6 源码级：_occurrence_is_affirmative 必须过不确定守卫（同子句口径）",
+          "_has_uncertainty(blob, _clause_lo, _clause_hi)" in src)
     check("F22.6 源码级：_medical_treatment_claims 必须调用记录级不确定闸",
           "_record_uncertain_keywords(product)" in src)
     check("F22.6 源码级：记录级不确定闸必须压制宣称",
           src.count("if ok and kw in record_uncertain:") >= 2)
+
+    # ==================================================================
+    # ⑦ F22.7 官方 2026-12-28 remediation 要求的回归：
+    #    「uncertainty in an unrelated clause does not suppress claims」
+    #    —— 不确定表述落在**别的子句** ⇒ 不得压制本子句的肯定授权。
+    # ==================================================================
+    unrelated_clause_cases = [
+        ("K7-1「含CAR-T治疗费用报销；等待期是否适用待核实」",
+         {"key_benefits": ["含CAR-T治疗费用报销；等待期是否适用待核实"],
+          "highlights": ""},
+         "CAR-T"),
+    ]
+    for name, product, expected in unrelated_clause_cases:
+        got = pd._medical_treatment_claims(product)
+        check(f"F22.7 同子句口径：{name}：{expected} 仍可正常宣称",
+              expected in got, f"实际 claims={got}")
 
     return True
 
