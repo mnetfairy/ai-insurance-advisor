@@ -142,8 +142,8 @@
       },
       "fallback_pool_count": 7
     },
-    "version": "2.4.138",
-    "updated_at": "2026-12-27T16:03:00+00:00",
+    "version": "2.4.139",
+    "updated_at": "2026-12-28T02:03:23+00:00",
     "description": "保险产品库整理版，保留在售及有效产品",
     "total_products": 2625,
     "active_products": 553,
@@ -200,7 +200,7 @@
       "科技保险": 5
     },
     "active_count": 553,
-    "lastUpdated": "2026-12-27T16:02:55.167803+00:00",
+    "lastUpdated": "2026-12-28T02:03:17.553034+00:00",
     "policy_validity_check_at": "2026-07-12T17:15:47.479462+00:00",
     "policy_validity_check_summary": {
       "targets_total": 105,
@@ -237,29 +237,6 @@
       }
     },
     "repair_history": [
-      {
-        "at": "2026-12-18T01:06:59+00:00",
-        "action": "meta_unify",
-        "before": {
-          "active_count": 552,
-          "active_products": 552,
-          "total_active": 552,
-          "total_products": 2620,
-          "total_inactive": 2068,
-          "enriched_count": 0,
-          "verified_count": 50
-        },
-        "after": {
-          "active_count": 552,
-          "active_products": 552,
-          "total_active": 552,
-          "total_products": 2620,
-          "total_inactive": 2068,
-          "enriched_count": 0,
-          "verified_count": 50
-        },
-        "note": "All _meta counts recomputed from actual library state (P2-11)"
-      },
       {
         "at": "2026-12-18T16:08:36+00:00",
         "action": "meta_unify",
@@ -676,6 +653,29 @@
       },
       {
         "at": "2026-12-27T16:03:00+00:00",
+        "action": "meta_unify",
+        "before": {
+          "active_count": 553,
+          "active_products": 553,
+          "total_active": 553,
+          "total_products": 2625,
+          "total_inactive": 2072,
+          "enriched_count": 0,
+          "verified_count": 50
+        },
+        "after": {
+          "active_count": 553,
+          "active_products": 553,
+          "total_active": 553,
+          "total_products": 2625,
+          "total_inactive": 2072,
+          "enriched_count": 0,
+          "verified_count": 50
+        },
+        "note": "All _meta counts recomputed from actual library state (P2-11)"
+      },
+      {
+        "at": "2026-12-28T02:03:23+00:00",
         "action": "meta_unify",
         "before": {
           "active_count": 553,
@@ -148974,7 +148974,7 @@
       "type": "医疗险",
       "company": "众安保险",
       "source": "discovery_channel",
-      "source_url": "https://www.xiaoyusan.com/shk/wkpage/bxzs/300015416?type=11",
+      "source_url": "https://news.vobao.com/article/1154877882175361868.shtml",
       "needs_human_review": false,
       "is_active": false,
       "addedAt": "2026-12-16T16:03:08.372893+00:00",
