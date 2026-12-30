@@ -142,11 +142,11 @@
       },
       "fallback_pool_count": 7
     },
-    "version": "2.4.149",
-    "updated_at": "2026-12-30T16:03:03+00:00",
+    "version": "2.4.142",
+    "updated_at": "2026-12-30T22:38:23.533612+00:00",
     "description": "保险产品库整理版，保留在售及有效产品",
-    "total_products": 2625,
-    "active_products": 553,
+    "total_products": 2628,
+    "active_products": 556,
     "dedup_applied": true,
     "verified_count": 50,
     "enriched_count": 0,
@@ -179,7 +179,7 @@
     "enriched_products": 239,
     "cleanup_round2": "removed 8 additional garbage entries",
     "daily_updated_at": "2026-12-31",
-    "total_active": 553,
+    "total_active": 556,
     "total_inactive": 2072,
     "last_updated": "2026-12-06",
     "total_stats": {
@@ -199,7 +199,7 @@
       "健康险": 6,
       "科技保险": 5
     },
-    "active_count": 553,
+    "active_count": 556,
     "lastUpdated": "2026-12-30T16:02:57.266789+00:00",
     "policy_validity_check_at": "2026-07-12T17:15:47.479462+00:00",
     "policy_validity_check_summary": {
@@ -213,8 +213,8 @@
       "needs_review": 0,
       "errors": 0
     },
-    "last_refreshed_at": "2026-12-30T09:07:59.375463+00:00",
-    "refresh_count": 231,
+    "last_refreshed_at": "2026-12-30T22:38:23.533612+00:00",
+    "refresh_count": 233,
     "duplicate_count": 78,
     "action_a_applied": {
       "at": "2026-07-26T19:54",
@@ -150201,6 +150201,42 @@
       "validity_status": "信息缺失",
       "validity_status_last_updated": "2026-12-27T02:02:58.547745+00:00",
       "validity_status_verified_at": "2026-12-27T02:02:58.547745+00:00"
+    },
+    {
+      "name": "好医保2026版",
+      "company": "中国人保健康",
+      "type": "医疗险",
+      "is_active": true,
+      "validity_status": "信息缺失",
+      "source": "discovery_channel",
+      "source_url": "https://m.vobao.com/news/1172764546085373753.shtml",
+      "addedAt": "2026-12-30T22:38:23.533612+00:00",
+      "needs_human_review": true,
+      "id": "gen-3371db1b5748"
+    },
+    {
+      "name": "中国人保金医保3号少儿中高端医疗险（0免赔）",
+      "company": "中国人保健康",
+      "type": "医疗险",
+      "is_active": true,
+      "validity_status": "信息缺失",
+      "source": "discovery_channel",
+      "source_url": "https://zhuanlan.zhihu.com/p/689526156",
+      "addedAt": "2026-12-30T22:38:23.533612+00:00",
+      "needs_human_review": true,
+      "id": "gen-f52e21781e09"
+    },
+    {
+      "name": "增多多10号（分红型）",
+      "company": "富德生命人寿",
+      "type": "寿险",
+      "is_active": true,
+      "validity_status": "信息缺失",
+      "source": "discovery_channel",
+      "source_url": "https://zhuanlan.zhihu.com/p/581148428",
+      "addedAt": "2026-12-30T22:38:23.533612+00:00",
+      "needs_human_review": true,
+      "id": "gen-775b96531a27"
     }
   ]
 }
