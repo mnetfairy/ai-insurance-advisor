@@ -142,8 +142,8 @@
       },
       "fallback_pool_count": 7
     },
-    "version": "2.4.148",
-    "updated_at": "2026-12-30T09:03:21+00:00",
+    "version": "2.4.149",
+    "updated_at": "2026-12-30T16:03:03+00:00",
     "description": "保险产品库整理版，保留在售及有效产品",
     "total_products": 2625,
     "active_products": 553,
@@ -178,7 +178,7 @@
     "new_2025_products_added": 12,
     "enriched_products": 239,
     "cleanup_round2": "removed 8 additional garbage entries",
-    "daily_updated_at": "2026-12-30",
+    "daily_updated_at": "2026-12-31",
     "total_active": 553,
     "total_inactive": 2072,
     "last_updated": "2026-12-06",
@@ -200,7 +200,7 @@
       "科技保险": 5
     },
     "active_count": 553,
-    "lastUpdated": "2026-12-30T09:03:16.085478+00:00",
+    "lastUpdated": "2026-12-30T16:02:57.266789+00:00",
     "policy_validity_check_at": "2026-07-12T17:15:47.479462+00:00",
     "policy_validity_check_summary": {
       "targets_total": 105,
@@ -213,8 +213,8 @@
       "needs_review": 0,
       "errors": 0
     },
-    "last_refreshed_at": "2026-12-30T02:07:02.737196+00:00",
-    "refresh_count": 230,
+    "last_refreshed_at": "2026-12-30T09:07:59.375463+00:00",
+    "refresh_count": 231,
     "duplicate_count": 78,
     "action_a_applied": {
       "at": "2026-07-26T19:54",
@@ -237,29 +237,6 @@
       }
     },
     "repair_history": [
-      {
-        "at": "2026-12-22T16:07:47+00:00",
-        "action": "meta_unify",
-        "before": {
-          "active_count": 552,
-          "active_products": 552,
-          "total_active": 552,
-          "total_products": 2622,
-          "total_inactive": 2070,
-          "enriched_count": 0,
-          "verified_count": 50
-        },
-        "after": {
-          "active_count": 552,
-          "active_products": 552,
-          "total_active": 552,
-          "total_products": 2622,
-          "total_inactive": 2070,
-          "enriched_count": 0,
-          "verified_count": 50
-        },
-        "note": "All _meta counts recomputed from actual library state (P2-11)"
-      },
       {
         "at": "2026-12-23T02:04:50+00:00",
         "action": "meta_unify",
@@ -676,6 +653,29 @@
       },
       {
         "at": "2026-12-30T09:03:21+00:00",
+        "action": "meta_unify",
+        "before": {
+          "active_count": 553,
+          "active_products": 553,
+          "total_active": 553,
+          "total_products": 2625,
+          "total_inactive": 2072,
+          "enriched_count": 0,
+          "verified_count": 50
+        },
+        "after": {
+          "active_count": 553,
+          "active_products": 553,
+          "total_active": 553,
+          "total_products": 2625,
+          "total_inactive": 2072,
+          "enriched_count": 0,
+          "verified_count": 50
+        },
+        "note": "All _meta counts recomputed from actual library state (P2-11)"
+      },
+      {
+        "at": "2026-12-30T16:03:03+00:00",
         "action": "meta_unify",
         "before": {
           "active_count": 553,
