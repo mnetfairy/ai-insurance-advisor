@@ -142,11 +142,11 @@
       },
       "fallback_pool_count": 7
     },
-    "version": "2.4.144",
+    "version": "2.4.152",
     "updated_at": "2026-12-31T16:02:59+00:00",
     "description": "保险产品库整理版，保留在售及有效产品",
-    "total_products": 2638,
-    "active_products": 556,
+    "total_products": 2634,
+    "active_products": 553,
     "dedup_applied": true,
     "verified_count": 50,
     "enriched_count": 0,
@@ -179,8 +179,8 @@
     "enriched_products": 239,
     "cleanup_round2": "removed 8 additional garbage entries",
     "daily_updated_at": "2027-01-01",
-    "total_active": 556,
-    "total_inactive": 2072,
+    "total_active": 553,
+    "total_inactive": 2081,
     "last_updated": "2026-12-06",
     "total_stats": {
       "重疾险": 174,
@@ -199,7 +199,7 @@
       "健康险": 6,
       "科技保险": 5
     },
-    "active_count": 556,
+    "active_count": 553,
     "lastUpdated": "2026-12-31T16:02:53.464672+00:00",
     "policy_validity_check_at": "2026-07-12T17:15:47.479462+00:00",
     "policy_validity_check_summary": {
@@ -127144,7 +127144,83 @@
       "premium_30m_20y": "6556",
       "premium_30f_20y": "5960",
       "is_duplicate": false,
-      "source": "comprehensive_scraper"
+      "source": "comprehensive_scraper",
+      "validity_reason": "validity_reason: keyword hit: 停售/下架",
+      "merged_from_removed": [
+        {
+          "field": "validity_reason",
+          "value": "validity_reason: keyword hit: 停售/下架",
+          "from_index": 2425,
+          "from_name": "守卫者7号"
+        },
+        {
+          "field": "last_source",
+          "value": "comprehensive_scraper",
+          "from_index": 2425,
+          "from_name": "守卫者7号"
+        },
+        {
+          "field": "delisting_reason",
+          "value": "老产品下线",
+          "from_index": 2425,
+          "from_name": "守卫者7号"
+        },
+        {
+          "field": "delisting_reason_last_updated",
+          "value": "2026-11-30T16:03:45.442432+00:00",
+          "from_index": 2425,
+          "from_name": "守卫者7号"
+        },
+        {
+          "field": "delisting_reason_verified_at",
+          "value": "2026-11-30T16:03:45.442432+00:00",
+          "from_index": 2425,
+          "from_name": "守卫者7号"
+        },
+        {
+          "field": "addedAt",
+          "value": "2026-07-17T22:08:52.498270+00:00",
+          "from_index": 2425,
+          "from_name": "守卫者7号"
+        },
+        {
+          "field": "validity_checked_at",
+          "value": "2026-11-05T17:40:10.606260+00:00",
+          "from_index": 2425,
+          "from_name": "守卫者7号"
+        },
+        {
+          "field": "status_sync_evidence",
+          "value": {
+            "source": "validity_reason",
+            "signal": "停售",
+            "snippet": "keyword hit: 停售/下架",
+            "before": {
+              "is_active": true,
+              "validity_status": "DISCONTINUED"
+            },
+            "synced_at": "2026-11-05T17:40:10.606261+00:00"
+          },
+          "from_index": 2425,
+          "from_name": "守卫者7号"
+        }
+      ],
+      "last_source": "comprehensive_scraper",
+      "delisting_reason": "老产品下线",
+      "delisting_reason_last_updated": "2026-11-30T16:03:45.442432+00:00",
+      "delisting_reason_verified_at": "2026-11-30T16:03:45.442432+00:00",
+      "addedAt": "2026-07-17T22:08:52.498270+00:00",
+      "validity_checked_at": "2026-11-05T17:40:10.606260+00:00",
+      "status_sync_evidence": {
+        "source": "validity_reason",
+        "signal": "停售",
+        "snippet": "keyword hit: 停售/下架",
+        "before": {
+          "is_active": true,
+          "validity_status": "DISCONTINUED"
+        },
+        "synced_at": "2026-11-05T17:40:10.606261+00:00"
+      }
     },
     {
       "id": "new_yb_2025_001",
@@ -142249,46 +142325,6 @@
       }
     },
     {
-      "name": "守卫者7号",
-      "type": "重疾险",
-      "company": "君龙人寿",
-      "source": "comprehensive_scraper",
-      "is_active": false,
-      "validity_status": "已停售",
-      "validity_reason": "validity_reason: keyword hit: 停售/下架",
-      "coverage_period": "未明确",
-      "min_coverage": null,
-      "max_coverage": null,
-      "coverage_period_duration_value": null,
-      "coverage_period_duration_unit": null,
-      "coverage_period_is_lifetime": false,
-      "coverage_period_guaranteed_renewable": false,
-      "id": "noid-cb0595545795",
-      "last_source": "comprehensive_scraper",
-      "tags": [
-        "健康险",
-        "疾病保险",
-        "重疾险"
-      ],
-      "delisting_reason": "老产品下线",
-      "tags_last_updated": "2026-11-30T16:03:45.442432+00:00",
-      "tags_verified_at": "2026-11-30T16:03:45.442432+00:00",
-      "delisting_reason_last_updated": "2026-11-30T16:03:45.442432+00:00",
-      "delisting_reason_verified_at": "2026-11-30T16:03:45.442432+00:00",
-      "addedAt": "2026-07-17T22:08:52.498270+00:00",
-      "validity_checked_at": "2026-11-05T17:40:10.606260+00:00",
-      "status_sync_evidence": {
-        "source": "validity_reason",
-        "signal": "停售",
-        "snippet": "keyword hit: 停售/下架",
-        "before": {
-          "is_active": true,
-          "validity_status": "DISCONTINUED"
-        },
-        "synced_at": "2026-11-05T17:40:10.606261+00:00"
-      }
-    },
-    {
       "name": "星相守",
       "type": "医疗险",
       "company": "复星联合健康保险",
@@ -142594,7 +142630,37 @@
           "validity_status": "DISCONTINUED"
         },
         "synced_at": "2026-11-05T17:40:10.606290+00:00"
-      }
+      },
+      "source_url": "https://xuexi.huize.com/study/detal-427215.html",
+      "merged_from_removed": [
+        {
+          "field": "source_url",
+          "value": "https://xuexi.huize.com/study/detal-427215.html",
+          "from_index": 2556,
+          "from_name": "小淘气5号重疾险"
+        },
+        {
+          "field": "validity_status_last_updated",
+          "value": "2026-11-30T16:03:45.442584+00:00",
+          "from_index": 2556,
+          "from_name": "小淘气5号重疾险"
+        },
+        {
+          "field": "validity_status_verified_at",
+          "value": "2026-11-30T16:03:45.442584+00:00",
+          "from_index": 2556,
+          "from_name": "小淘气5号重疾险"
+        },
+        {
+          "field": "needs_human_review",
+          "value": true,
+          "from_index": 2556,
+          "from_name": "小淘气5号重疾险"
+        }
+      ],
+      "validity_status_last_updated": "2026-11-30T16:03:45.442584+00:00",
+      "validity_status_verified_at": "2026-11-30T16:03:45.442584+00:00",
+      "needs_human_review": true
     },
     {
       "name": "星海慧选",
@@ -143428,7 +143494,23 @@
       "competitive_edge_last_updated": "2026-11-30T16:03:45.442467+00:00",
       "competitive_edge_verified_at": "2026-11-30T16:03:45.442467+00:00",
       "addedAt": "2026-07-17T22:08:52.498293+00:00",
-      "needs_human_review": true
+      "needs_human_review": true,
+      "validity_status_last_updated": "2026-12-05T16:40:46.239110+00:00",
+      "merged_from_removed": [
+        {
+          "field": "validity_status_last_updated",
+          "value": "2026-12-05T16:40:46.239110+00:00",
+          "from_index": 2608,
+          "from_name": "小顽童8号意外险"
+        },
+        {
+          "field": "validity_status_verified_at",
+          "value": "2026-12-05T16:40:46.239110+00:00",
+          "from_index": 2608,
+          "from_name": "小顽童8号意外险"
+        }
+      ],
+      "validity_status_verified_at": "2026-12-05T16:40:46.239110+00:00"
     },
     {
       "name": "i无忧2.0",
@@ -145631,31 +145713,6 @@
       "needs_human_review": true
     },
     {
-      "name": "达尔文宝贝计划12号",
-      "type": "重疾险",
-      "company": "阳光人寿保险",
-      "source": "discovery_channel",
-      "source_url": "https://www.pulanbx.com/bxzs/234498.html",
-      "is_active": true,
-      "id": "noid-692b350259f2",
-      "tags": [
-        "大公司品牌",
-        "健康险",
-        "疾病保险",
-        "重疾险"
-      ],
-      "competitive_edge": [
-        "大公司品牌（服务有保障）"
-      ],
-      "validity_status": "信息缺失",
-      "tags_last_updated": "2026-11-30T16:03:45.442545+00:00",
-      "tags_verified_at": "2026-11-30T16:03:45.442545+00:00",
-      "competitive_edge_last_updated": "2026-11-30T16:03:45.442545+00:00",
-      "competitive_edge_verified_at": "2026-11-30T16:03:45.442545+00:00",
-      "validity_status_last_updated": "2026-11-30T16:03:45.442545+00:00",
-      "validity_status_verified_at": "2026-11-30T16:03:45.442545+00:00"
-    },
-    {
       "name": "安享健康保险产品计划",
       "type": "健康险",
       "company": "中美大都会人寿",
@@ -146272,27 +146329,6 @@
       "validity_status_last_updated": "2026-11-30T16:03:45.442583+00:00",
       "validity_status_verified_at": "2026-11-30T16:03:45.442583+00:00",
       "addedAt": "2026-11-12T17:32:54.092100+00:00",
-      "needs_human_review": true
-    },
-    {
-      "name": "小淘气5号重疾险",
-      "type": "重疾险",
-      "company": "招商仁和人寿",
-      "source": "discovery_channel",
-      "source_url": "https://xuexi.huize.com/study/detal-427215.html",
-      "is_active": true,
-      "id": "noid-65486728b64b",
-      "tags": [
-        "健康险",
-        "疾病保险",
-        "重疾险"
-      ],
-      "validity_status": "信息缺失",
-      "tags_last_updated": "2026-11-30T16:03:45.442584+00:00",
-      "tags_verified_at": "2026-11-30T16:03:45.442584+00:00",
-      "validity_status_last_updated": "2026-11-30T16:03:45.442584+00:00",
-      "validity_status_verified_at": "2026-11-30T16:03:45.442584+00:00",
-      "addedAt": "2026-11-13T17:33:34.330316+00:00",
       "needs_human_review": true
     },
     {
@@ -147626,33 +147662,6 @@
       "competitive_edge_verified_at": "2026-12-05T16:40:46.239108+00:00",
       "validity_status_last_updated": "2026-12-05T16:40:46.239108+00:00",
       "validity_status_verified_at": "2026-12-05T16:40:46.239108+00:00"
-    },
-    {
-      "name": "小顽童8号意外险",
-      "type": "意外险",
-      "company": "平安人寿保险",
-      "source": "discovery_channel",
-      "source_url": "https://post.smzdm.com/p/ae6n8p93",
-      "needs_human_review": true,
-      "is_active": true,
-      "addedAt": "2026-12-03T16:03:31.240722+00:00",
-      "id": "noid-7a0775f8203f",
-      "tags": [
-        "大公司品牌",
-        "意外医疗",
-        "综合意外",
-        "意外险"
-      ],
-      "competitive_edge": [
-        "大公司品牌（服务有保障）"
-      ],
-      "validity_status": "信息缺失",
-      "tags_last_updated": "2026-12-05T16:40:46.239110+00:00",
-      "tags_verified_at": "2026-12-05T16:40:46.239110+00:00",
-      "competitive_edge_last_updated": "2026-12-05T16:40:46.239110+00:00",
-      "competitive_edge_verified_at": "2026-12-05T16:40:46.239110+00:00",
-      "validity_status_last_updated": "2026-12-05T16:40:46.239110+00:00",
-      "validity_status_verified_at": "2026-12-05T16:40:46.239110+00:00"
     },
     {
       "name": "大护甲8号意外险",
