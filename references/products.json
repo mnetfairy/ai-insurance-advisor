@@ -142,10 +142,10 @@
       },
       "fallback_pool_count": 7
     },
-    "version": "2.4.151",
-    "updated_at": "2026-12-31T06:54:05+00:00",
+    "version": "2.4.144",
+    "updated_at": "2026-12-31T16:02:59+00:00",
     "description": "保险产品库整理版，保留在售及有效产品",
-    "total_products": 2628,
+    "total_products": 2638,
     "active_products": 556,
     "dedup_applied": true,
     "verified_count": 50,
@@ -178,7 +178,7 @@
     "new_2025_products_added": 12,
     "enriched_products": 239,
     "cleanup_round2": "removed 8 additional garbage entries",
-    "daily_updated_at": "2026-12-31",
+    "daily_updated_at": "2027-01-01",
     "total_active": 556,
     "total_inactive": 2072,
     "last_updated": "2026-12-06",
@@ -200,7 +200,7 @@
       "科技保险": 5
     },
     "active_count": 556,
-    "lastUpdated": "2026-12-31T06:53:59.278295+00:00",
+    "lastUpdated": "2026-12-31T16:02:53.464672+00:00",
     "policy_validity_check_at": "2026-07-12T17:15:47.479462+00:00",
     "policy_validity_check_summary": {
       "targets_total": 105,
@@ -213,8 +213,8 @@
       "needs_review": 0,
       "errors": 0
     },
-    "last_refreshed_at": "2026-12-31T02:07:04.546809+00:00",
-    "refresh_count": 234,
+    "last_refreshed_at": "2026-12-31T16:00:07.357966+00:00",
+    "refresh_count": 236,
     "duplicate_count": 78,
     "action_a_applied": {
       "at": "2026-07-26T19:54",
@@ -231,35 +231,12 @@
       "pre_repair_2026_07_26": {
         "active_products": 556,
         "total_active": 556,
-        "active_count": 556,
-        "total_products": 2628,
+        "active_count": 566,
+        "total_products": 2638,
         "note": "old contradictory fields preserved for audit"
       }
     },
     "repair_history": [
-      {
-        "at": "2026-12-24T02:04:47+00:00",
-        "action": "meta_unify",
-        "before": {
-          "active_count": 553,
-          "active_products": 552,
-          "total_active": 552,
-          "total_products": 2623,
-          "total_inactive": 2070,
-          "enriched_count": 0,
-          "verified_count": 50
-        },
-        "after": {
-          "active_count": 552,
-          "active_products": 552,
-          "total_active": 552,
-          "total_products": 2623,
-          "total_inactive": 2071,
-          "enriched_count": 0,
-          "verified_count": 50
-        },
-        "note": "All _meta counts recomputed from actual library state (P2-11)"
-      },
       {
         "at": "2026-12-24T16:04:25+00:00",
         "action": "meta_unify",
@@ -691,6 +668,29 @@
           "active_products": 556,
           "total_active": 556,
           "total_products": 2628,
+          "total_inactive": 2072,
+          "enriched_count": 0,
+          "verified_count": 50
+        },
+        "note": "All _meta counts recomputed from actual library state (P2-11)"
+      },
+      {
+        "at": "2026-12-31T16:02:59+00:00",
+        "action": "meta_unify",
+        "before": {
+          "active_count": 566,
+          "active_products": 556,
+          "total_active": 556,
+          "total_products": 2638,
+          "total_inactive": 2072,
+          "enriched_count": 0,
+          "verified_count": 50
+        },
+        "after": {
+          "active_count": 556,
+          "active_products": 556,
+          "total_active": 556,
+          "total_products": 2638,
           "total_inactive": 2072,
           "enriched_count": 0,
           "verified_count": 50
@@ -8399,7 +8399,7 @@
     {
       "id": "mi-taikang-esheng",
       "name": "泰康健康尊享2024百万医疗",
-      "company": "泰康人寿保险",
+      "company": "泰康健康",
       "type": "医疗险",
       "subtype": "百万医疗",
       "premium_per_10k": 1,
@@ -8454,7 +8454,7 @@
     {
       "id": "mi-taikang-yibao",
       "name": "泰康健康安心医疗保险",
-      "company": "泰康人寿保险",
+      "company": "泰康健康",
       "type": "医疗险",
       "subtype": "小额医疗",
       "premium_per_10k": 42,
@@ -10447,7 +10447,7 @@
     {
       "id": "tl-taiping-yangguang",
       "name": "阳光定期寿险2024",
-      "company": "太平洋人寿",
+      "company": "阳光人寿保险",
       "type": "定期寿险",
       "subtype": "定额定期寿险",
       "premium_per_10k": 32,
@@ -11383,7 +11383,7 @@
     {
       "id": "tl-huagui-dingqi",
       "name": "华贵大麦定期寿险",
-      "company": "华泰人寿",
+      "company": "华贵人寿",
       "type": "定期寿险",
       "subtype": "定额定期寿险",
       "premium_per_10k": 28,
@@ -11438,7 +11438,7 @@
     {
       "id": "tl-huagui-jiankou",
       "name": "华贵大麦减额定期寿险",
-      "company": "华泰人寿",
+      "company": "华贵人寿",
       "type": "定期寿险",
       "subtype": "减额定期寿险",
       "premium_per_10k": 18,
@@ -19113,7 +19113,7 @@
     {
       "id": "fc-huagui-fangai",
       "name": "华贵保险金色年华防癌险",
-      "company": "华泰人寿",
+      "company": "华贵人寿",
       "type": "防癌险",
       "subtype": "防癌险",
       "premium_per_10k": 290,
@@ -20168,7 +20168,7 @@
     {
       "id": "tl-huagui-jiating2",
       "name": "华贵保险爱她宝夫妻定期寿险",
-      "company": "华泰人寿",
+      "company": "华贵人寿",
       "type": "定期寿险",
       "subtype": "定额定期寿险",
       "premium_per_10k": 28,
@@ -20325,7 +20325,7 @@
     {
       "id": "ac-huagui-haofeng",
       "name": "华贵保险好意综合意外险",
-      "company": "华泰人寿",
+      "company": "华贵人寿",
       "type": "意外险",
       "subtype": "综合意外",
       "premium_per_10k": 20,
@@ -114585,7 +114585,7 @@
     },
     {
       "name": "泰康健康相伴2024豁免保费疾病保险",
-      "company": "泰康人寿保险",
+      "company": "泰康健康",
       "type": "重疾险",
       "subtype": "重疾豁免保费",
       "delisting_time": "仍在售",
@@ -116605,7 +116605,7 @@
     {
       "id": "ext-众安-尊享e生2025",
       "name": "尊享e生2025版医疗保险",
-      "company": "众安财险",
+      "company": "平安健康保险",
       "type": "医疗险",
       "subtype": "百万医疗",
       "delisting_time": "仍在售",
@@ -120004,7 +120004,7 @@
     {
       "id": "ext-TBJK-JKRS",
       "name": "太保健康人生医疗保险（2024版A款）",
-      "company": "太保安联健康",
+      "company": "太平洋健康",
       "type": "医疗险",
       "subtype": "百万医疗",
       "delisting_time": "仍在售",
@@ -126176,7 +126176,7 @@
     {
       "id": "34",
       "name": "众安尊享e生2025版医疗保险",
-      "company": "众安财险",
+      "company": "平安健康保险",
       "type": "医疗险",
       "subtype": "",
       "premium_per_10k": 34,
@@ -126252,7 +126252,7 @@
     {
       "id": "35",
       "name": "泰康健康尊享2024百万医疗险",
-      "company": "泰康人寿保险",
+      "company": "泰康健康",
       "type": "医疗险",
       "subtype": "",
       "premium_per_10k": 40,
@@ -127086,7 +127086,7 @@
     {
       "id": "new_crx_2025_003",
       "name": "守卫者7号重疾险",
-      "company": "和泰人寿",
+      "company": "君龙人寿",
       "type": "重疾险",
       "subtype": "多次分组赔付",
       "premium_per_10k": 298,
@@ -127143,7 +127143,8 @@
       "sales_channel": "互联网|经纪|代理",
       "premium_30m_20y": "6556",
       "premium_30f_20y": "5960",
-      "is_duplicate": false
+      "is_duplicate": false,
+      "source": "comprehensive_scraper"
     },
     {
       "id": "new_yb_2025_001",
@@ -131986,7 +131987,7 @@
     {
       "id": "阳光家庭版定期寿险-587",
       "name": "阳光家庭版定期寿险",
-      "company": "泰康人寿保险",
+      "company": "阳光人寿保险",
       "type": "定期寿险",
       "subtype": "家庭版定期寿险",
       "premium_per_10k": 272,
@@ -132593,7 +132594,7 @@
     {
       "id": "大麦减额定期寿险-502",
       "name": "华贵大麦2026A款定期寿险（互联网专属）",
-      "company": "复星联合健康保险",
+      "company": "华贵人寿",
       "type": "定期寿险",
       "subtype": "减额定期寿险",
       "premium_per_10k": 217,
@@ -132752,7 +132753,7 @@
     {
       "id": "阳光定额定期寿险-644",
       "name": "阳光定额定期寿险",
-      "company": "华安财险",
+      "company": "阳光人寿保险",
       "type": "定期寿险",
       "subtype": "定额定期寿险",
       "premium_per_10k": 101,
@@ -132901,7 +132902,7 @@
     {
       "id": "大麦定期寿险-957",
       "name": "大麦定期寿险",
-      "company": "工银安盛人寿",
+      "company": "华贵人寿",
       "type": "定期寿险",
       "subtype": "定期寿险",
       "premium_per_10k": 205,
@@ -142210,7 +142211,7 @@
     {
       "name": "大黄蜂15号",
       "type": "重疾险",
-      "company": "北京人寿",
+      "company": "招商仁和人寿",
       "source": "comprehensive_scraper",
       "is_active": false,
       "validity_status": "已停售",
@@ -142323,7 +142324,7 @@
     {
       "name": "小淘气6号",
       "type": "重疾险",
-      "company": "招商信诺人寿",
+      "company": "招商仁和人寿",
       "source": "comprehensive_scraper",
       "is_active": false,
       "validity_status": "已停售",
@@ -142363,7 +142364,7 @@
     {
       "name": "完美人生8号",
       "type": "重疾险",
-      "company": "复星联合健康保险",
+      "company": "完美人生",
       "source": "comprehensive_scraper",
       "is_active": true,
       "validity_status": "在售常规",
@@ -142558,7 +142559,7 @@
     {
       "name": "小淘气5号",
       "type": "重疾险",
-      "company": "招商信诺人寿",
+      "company": "招商仁和人寿",
       "source": "comprehensive_scraper",
       "is_active": false,
       "validity_status": "已停售",
@@ -142809,7 +142810,7 @@
     {
       "name": "养多多7号",
       "type": "年金险",
-      "company": "招商仁和人寿",
+      "company": "利安人寿",
       "source": "comprehensive_scraper",
       "is_active": true,
       "validity_status": "在售老品",
@@ -143142,7 +143143,7 @@
     {
       "name": "超级玛丽10号",
       "type": "重疾险",
-      "company": "君龙人寿",
+      "company": "复星联合健康保险",
       "source": "comprehensive_scraper",
       "is_active": false,
       "validity_status": "已停售",
@@ -143225,7 +143226,7 @@
     {
       "name": "超级玛丽16号",
       "type": "重疾险",
-      "company": "君龙人寿",
+      "company": "复星联合健康保险",
       "source": "comprehensive_scraper",
       "is_active": false,
       "validity_status": "已停售",
@@ -143399,7 +143400,7 @@
     {
       "name": "小顽童8号",
       "type": "意外险",
-      "company": "中国平安",
+      "company": "平安人寿保险",
       "source": "comprehensive_scraper",
       "is_active": true,
       "coverage_period": "未明确",
@@ -144261,7 +144262,7 @@
     {
       "name": "超级玛丽12号",
       "type": "重疾险",
-      "company": "君龙人寿",
+      "company": "复星联合健康保险",
       "source": "comprehensive_scraper",
       "is_active": true,
       "validity_status": "在售老品",
@@ -144941,7 +144942,7 @@
     {
       "name": "超级玛丽11号",
       "type": "重疾险",
-      "company": "君龙人寿",
+      "company": "复星联合健康保险",
       "source": "comprehensive_scraper",
       "is_active": false,
       "validity_status": "已停售",
@@ -145027,7 +145028,7 @@
     {
       "name": "超级玛丽13号",
       "type": "重疾险",
-      "company": "君龙人寿",
+      "company": "复星联合健康保险",
       "source": "comprehensive_scraper",
       "is_active": true,
       "id": "noid-06f7005bb213",
@@ -145045,7 +145046,7 @@
     {
       "name": "超级玛丽17号",
       "type": "重疾险",
-      "company": "君龙人寿",
+      "company": "复星联合健康保险",
       "source": "discovery_channel",
       "source_url": "https://finance.sina.com.cn/roll/2026-01-08/doc-inhfqtyt1356919.shtml",
       "is_active": true,
@@ -145380,7 +145381,7 @@
     {
       "name": "超级玛丽15号",
       "type": "重疾险",
-      "company": "君龙人寿",
+      "company": "复星联合健康保险",
       "source": "discovery_channel",
       "source_url": "https://m.huize.com/study/detail-493470.html",
       "is_active": true,
@@ -145461,7 +145462,7 @@
     {
       "name": "增多多10号",
       "type": "寿险",
-      "company": "人保养老保险",
+      "company": "富德生命人寿",
       "source": "discovery_channel",
       "source_url": "https://zhuanlan.zhihu.com/p/581148428",
       "is_active": true,
@@ -145632,7 +145633,7 @@
     {
       "name": "达尔文宝贝计划12号",
       "type": "重疾险",
-      "company": "平安人寿保险",
+      "company": "阳光人寿保险",
       "source": "discovery_channel",
       "source_url": "https://www.pulanbx.com/bxzs/234498.html",
       "is_active": true,
@@ -145669,7 +145670,7 @@
     {
       "name": "达尔文宝贝计划12号",
       "type": "重疾险",
-      "company": "人保养老保险",
+      "company": "阳光人寿保险",
       "source": "discovery_channel",
       "source_url": "https://m.sohu.com/a/1089758903_120815119?scm=10001.325_13-325_13.0.0-0-0-0-0.5_1334",
       "is_active": true,
@@ -145963,7 +145964,7 @@
     {
       "name": "增多多9号",
       "type": "寿险",
-      "company": "人保养老保险",
+      "company": "富德生命人寿",
       "source": "discovery_channel",
       "source_url": "https://zhuanlan.zhihu.com/p/581148428",
       "is_active": true,
@@ -146078,7 +146079,7 @@
     {
       "name": "小淘气1号",
       "type": "少儿重疾险",
-      "company": "招商信诺人寿",
+      "company": "招商仁和人寿",
       "source": "discovery_channel",
       "source_url": "https://xuexi.huize.com/study/detal-482362.html",
       "is_active": true,
@@ -146161,7 +146162,7 @@
     {
       "name": "微医保",
       "type": "医疗险",
-      "company": "新华人寿保险",
+      "company": "微民保险",
       "source": "discovery_channel",
       "source_url": "https://app.xinhuanet.com/news/article.html?articleId=2026053019b41bbbcff64781ac4759597af6092d",
       "is_active": true,
@@ -146262,7 +146263,7 @@
     {
       "name": "小淘气2号",
       "type": "少儿重疾险",
-      "company": "华贵人寿",
+      "company": "招商仁和人寿",
       "source": "discovery_channel",
       "source_url": "https://xuexi.huize.com/study/detal-427215.html",
       "is_active": true,
@@ -146276,7 +146277,7 @@
     {
       "name": "小淘气5号重疾险",
       "type": "重疾险",
-      "company": "华贵人寿",
+      "company": "招商仁和人寿",
       "source": "discovery_channel",
       "source_url": "https://xuexi.huize.com/study/detal-427215.html",
       "is_active": true,
@@ -146360,7 +146361,7 @@
     {
       "name": "微医保・百万医疗险",
       "type": "医疗险",
-      "company": "人保养老保险",
+      "company": "微民保险",
       "source": "discovery_channel",
       "source_url": "https://baike.baidu.com/item/众民保百万医疗险2026/69198658",
       "is_active": true,
@@ -146886,7 +146887,7 @@
     {
       "name": "性价比高的小淘气2号",
       "type": "少儿重疾险",
-      "company": "复星联合健康保险",
+      "company": "招商仁和人寿",
       "source": "discovery_channel",
       "source_url": "https://m.huize.com/special/detail-57754.html",
       "is_active": true,
@@ -147072,7 +147073,7 @@
     {
       "name": "微医保少儿长期重疾险",
       "type": "重疾险",
-      "company": "人保养老保险",
+      "company": "微民保险",
       "source": "discovery_channel",
       "source_url": null,
       "is_active": true,
@@ -147602,7 +147603,7 @@
     {
       "name": "超级玛丽18号",
       "type": "重疾险",
-      "company": "中国人民健康保险",
+      "company": "复星联合健康保险",
       "source": "discovery_channel",
       "source_url": "https://m.huize.com/special/detail-44063.html",
       "needs_human_review": true,
@@ -148236,7 +148237,7 @@
     {
       "name": "平安e生保2026百万医疗险",
       "type": "医疗险",
-      "company": "平安人寿保险",
+      "company": "平安健康保险",
       "source": "discovery_channel",
       "source_url": "https://fei.life/articles/medical-insurance-cancer-special-2026",
       "needs_human_review": false,
@@ -150257,6 +150258,183 @@
       "addedAt": "2026-12-30T22:38:23.533612+00:00",
       "needs_human_review": true,
       "id": "gen-775b96531a27"
+    },
+    {
+      "name": "超级玛丽12号",
+      "type": "重疾险",
+      "company": "君龙人寿",
+      "source": "comprehensive_scraper",
+      "id": "gen-9e97f814688a",
+      "tags": [
+        "重疾险",
+        "疾病保险",
+        "健康险"
+      ],
+      "validity_status": "信息缺失",
+      "tags_last_updated": "2026-12-31T16:02:53.626999+00:00",
+      "tags_verified_at": "2026-12-31T16:02:53.626999+00:00",
+      "validity_status_last_updated": "2026-12-31T16:02:53.626999+00:00",
+      "validity_status_verified_at": "2026-12-31T16:02:53.626999+00:00"
+    },
+    {
+      "name": "超级玛丽13号",
+      "type": "重疾险",
+      "company": "君龙人寿",
+      "source": "comprehensive_scraper",
+      "id": "gen-247141142175",
+      "tags": [
+        "重疾险",
+        "疾病保险",
+        "健康险"
+      ],
+      "validity_status": "信息缺失",
+      "tags_last_updated": "2026-12-31T16:02:53.627008+00:00",
+      "tags_verified_at": "2026-12-31T16:02:53.627008+00:00",
+      "validity_status_last_updated": "2026-12-31T16:02:53.627008+00:00",
+      "validity_status_verified_at": "2026-12-31T16:02:53.627008+00:00"
+    },
+    {
+      "name": "大黄蜂15号",
+      "type": "重疾险",
+      "company": "北京人寿",
+      "source": "comprehensive_scraper",
+      "id": "gen-90fe9fe61099",
+      "tags": [
+        "重疾险",
+        "疾病保险",
+        "健康险"
+      ],
+      "validity_status": "信息缺失",
+      "tags_last_updated": "2026-12-31T16:02:53.627011+00:00",
+      "tags_verified_at": "2026-12-31T16:02:53.627011+00:00",
+      "validity_status_last_updated": "2026-12-31T16:02:53.627011+00:00",
+      "validity_status_verified_at": "2026-12-31T16:02:53.627011+00:00"
+    },
+    {
+      "name": "小顽童8号",
+      "type": "意外险",
+      "company": "中国平安",
+      "source": "comprehensive_scraper",
+      "id": "gen-c2289c43b023",
+      "tags": [
+        "意外医疗",
+        "大公司品牌",
+        "综合意外",
+        "意外险"
+      ],
+      "competitive_edge": [
+        "大公司品牌（服务有保障）"
+      ],
+      "validity_status": "信息缺失",
+      "tags_last_updated": "2026-12-31T16:02:53.627013+00:00",
+      "tags_verified_at": "2026-12-31T16:02:53.627013+00:00",
+      "competitive_edge_last_updated": "2026-12-31T16:02:53.627013+00:00",
+      "competitive_edge_verified_at": "2026-12-31T16:02:53.627013+00:00",
+      "validity_status_last_updated": "2026-12-31T16:02:53.627013+00:00",
+      "validity_status_verified_at": "2026-12-31T16:02:53.627013+00:00"
+    },
+    {
+      "name": "超级玛丽16号",
+      "type": "重疾险",
+      "company": "君龙人寿",
+      "source": "comprehensive_scraper",
+      "id": "gen-3f68280a889d",
+      "tags": [
+        "重疾险",
+        "疾病保险",
+        "健康险"
+      ],
+      "validity_status": "信息缺失",
+      "tags_last_updated": "2026-12-31T16:02:53.627015+00:00",
+      "tags_verified_at": "2026-12-31T16:02:53.627015+00:00",
+      "validity_status_last_updated": "2026-12-31T16:02:53.627015+00:00",
+      "validity_status_verified_at": "2026-12-31T16:02:53.627015+00:00"
+    },
+    {
+      "name": "超级玛丽11号",
+      "type": "重疾险",
+      "company": "君龙人寿",
+      "source": "comprehensive_scraper",
+      "id": "gen-fe64951862e8",
+      "tags": [
+        "重疾险",
+        "疾病保险",
+        "健康险"
+      ],
+      "validity_status": "信息缺失",
+      "tags_last_updated": "2026-12-31T16:02:53.627016+00:00",
+      "tags_verified_at": "2026-12-31T16:02:53.627016+00:00",
+      "validity_status_last_updated": "2026-12-31T16:02:53.627016+00:00",
+      "validity_status_verified_at": "2026-12-31T16:02:53.627016+00:00"
+    },
+    {
+      "name": "小淘气6号",
+      "type": "重疾险",
+      "company": "招商信诺",
+      "source": "comprehensive_scraper",
+      "id": "gen-077026e9c9e0",
+      "tags": [
+        "重疾险",
+        "疾病保险",
+        "健康险"
+      ],
+      "validity_status": "信息缺失",
+      "tags_last_updated": "2026-12-31T16:02:53.627017+00:00",
+      "tags_verified_at": "2026-12-31T16:02:53.627017+00:00",
+      "validity_status_last_updated": "2026-12-31T16:02:53.627017+00:00",
+      "validity_status_verified_at": "2026-12-31T16:02:53.627017+00:00"
+    },
+    {
+      "name": "完美人生8号",
+      "type": "重疾险",
+      "company": "复星联合健康",
+      "source": "comprehensive_scraper",
+      "id": "gen-e4d01ef48ae6",
+      "tags": [
+        "重疾险",
+        "疾病保险",
+        "健康险"
+      ],
+      "validity_status": "信息缺失",
+      "tags_last_updated": "2026-12-31T16:02:53.627019+00:00",
+      "tags_verified_at": "2026-12-31T16:02:53.627019+00:00",
+      "validity_status_last_updated": "2026-12-31T16:02:53.627019+00:00",
+      "validity_status_verified_at": "2026-12-31T16:02:53.627019+00:00"
+    },
+    {
+      "name": "养多多7号",
+      "type": "年金险",
+      "company": "招商仁和",
+      "source": "comprehensive_scraper",
+      "id": "gen-b3623e18450b",
+      "tags": [
+        "储蓄型",
+        "年金险",
+        "养老险",
+        "定期领取"
+      ],
+      "validity_status": "信息缺失",
+      "tags_last_updated": "2026-12-31T16:02:53.627020+00:00",
+      "tags_verified_at": "2026-12-31T16:02:53.627020+00:00",
+      "validity_status_last_updated": "2026-12-31T16:02:53.627020+00:00",
+      "validity_status_verified_at": "2026-12-31T16:02:53.627020+00:00"
+    },
+    {
+      "name": "小淘气5号",
+      "type": "重疾险",
+      "company": "招商信诺",
+      "source": "comprehensive_scraper",
+      "id": "gen-5fa316b993b6",
+      "tags": [
+        "重疾险",
+        "疾病保险",
+        "健康险"
+      ],
+      "validity_status": "信息缺失",
+      "tags_last_updated": "2026-12-31T16:02:53.627021+00:00",
+      "tags_verified_at": "2026-12-31T16:02:53.627021+00:00",
+      "validity_status_last_updated": "2026-12-31T16:02:53.627021+00:00",
+      "validity_status_verified_at": "2026-12-31T16:02:53.627021+00:00"
     }
   ]
 }
