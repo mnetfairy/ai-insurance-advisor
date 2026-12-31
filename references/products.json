@@ -142,8 +142,8 @@
       },
       "fallback_pool_count": 7
     },
-    "version": "2.4.142",
-    "updated_at": "2026-12-30T22:38:23.533612+00:00",
+    "version": "2.4.150",
+    "updated_at": "2026-12-31T02:03:08+00:00",
     "description": "保险产品库整理版，保留在售及有效产品",
     "total_products": 2628,
     "active_products": 556,
@@ -200,7 +200,7 @@
       "科技保险": 5
     },
     "active_count": 556,
-    "lastUpdated": "2026-12-30T16:02:57.266789+00:00",
+    "lastUpdated": "2026-12-31T02:03:02.973893+00:00",
     "policy_validity_check_at": "2026-07-12T17:15:47.479462+00:00",
     "policy_validity_check_summary": {
       "targets_total": 105,
@@ -229,37 +229,14 @@
     "extraction_merged_count": 116,
     "meta_history": {
       "pre_repair_2026_07_26": {
-        "active_products": 553,
-        "total_active": 553,
-        "active_count": 553,
-        "total_products": 2625,
+        "active_products": 556,
+        "total_active": 556,
+        "active_count": 556,
+        "total_products": 2628,
         "note": "old contradictory fields preserved for audit"
       }
     },
     "repair_history": [
-      {
-        "at": "2026-12-23T02:04:50+00:00",
-        "action": "meta_unify",
-        "before": {
-          "active_count": 552,
-          "active_products": 552,
-          "total_active": 552,
-          "total_products": 2622,
-          "total_inactive": 2070,
-          "enriched_count": 0,
-          "verified_count": 50
-        },
-        "after": {
-          "active_count": 552,
-          "active_products": 552,
-          "total_active": 552,
-          "total_products": 2622,
-          "total_inactive": 2070,
-          "enriched_count": 0,
-          "verified_count": 50
-        },
-        "note": "All _meta counts recomputed from actual library state (P2-11)"
-      },
       {
         "at": "2026-12-23T16:04:34+00:00",
         "action": "meta_unify",
@@ -691,6 +668,29 @@
           "active_products": 553,
           "total_active": 553,
           "total_products": 2625,
+          "total_inactive": 2072,
+          "enriched_count": 0,
+          "verified_count": 50
+        },
+        "note": "All _meta counts recomputed from actual library state (P2-11)"
+      },
+      {
+        "at": "2026-12-31T02:03:08+00:00",
+        "action": "meta_unify",
+        "before": {
+          "active_count": 556,
+          "active_products": 556,
+          "total_active": 556,
+          "total_products": 2628,
+          "total_inactive": 2072,
+          "enriched_count": 0,
+          "verified_count": 50
+        },
+        "after": {
+          "active_count": 556,
+          "active_products": 556,
+          "total_active": 556,
+          "total_products": 2628,
           "total_inactive": 2072,
           "enriched_count": 0,
           "verified_count": 50
@@ -150212,7 +150212,17 @@
       "source_url": "https://m.vobao.com/news/1172764546085373753.shtml",
       "addedAt": "2026-12-30T22:38:23.533612+00:00",
       "needs_human_review": true,
-      "id": "gen-3371db1b5748"
+      "id": "gen-3371db1b5748",
+      "tags": [
+        "大公司品牌"
+      ],
+      "competitive_edge": [
+        "大公司品牌（服务有保障）"
+      ],
+      "tags_last_updated": "2026-12-31T02:03:03.141713+00:00",
+      "tags_verified_at": "2026-12-31T02:03:03.141713+00:00",
+      "competitive_edge_last_updated": "2026-12-31T02:03:03.141713+00:00",
+      "competitive_edge_verified_at": "2026-12-31T02:03:03.141713+00:00"
     },
     {
       "name": "中国人保金医保3号少儿中高端医疗险（0免赔）",
@@ -150224,7 +150234,17 @@
       "source_url": "https://zhuanlan.zhihu.com/p/689526156",
       "addedAt": "2026-12-30T22:38:23.533612+00:00",
       "needs_human_review": true,
-      "id": "gen-f52e21781e09"
+      "id": "gen-f52e21781e09",
+      "tags": [
+        "大公司品牌"
+      ],
+      "competitive_edge": [
+        "大公司品牌（服务有保障）"
+      ],
+      "tags_last_updated": "2026-12-31T02:03:03.141721+00:00",
+      "tags_verified_at": "2026-12-31T02:03:03.141721+00:00",
+      "competitive_edge_last_updated": "2026-12-31T02:03:03.141721+00:00",
+      "competitive_edge_verified_at": "2026-12-31T02:03:03.141721+00:00"
     },
     {
       "name": "增多多10号（分红型）",
