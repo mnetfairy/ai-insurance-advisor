@@ -142,8 +142,8 @@
       },
       "fallback_pool_count": 7
     },
-    "version": "2.4.155",
-    "updated_at": "2027-01-02T02:05:39+00:00",
+    "version": "2.4.156",
+    "updated_at": "2027-01-02T12:57:14+00:00",
     "description": "保险产品库整理版，保留在售及有效产品",
     "total_products": 2634,
     "active_products": 552,
@@ -200,7 +200,7 @@
       "科技保险": 5
     },
     "active_count": 552,
-    "lastUpdated": "2027-01-02T02:02:48.904724+00:00",
+    "lastUpdated": "2027-01-02T12:54:38.592811+00:00",
     "policy_validity_check_at": "2026-07-12T17:15:47.479462+00:00",
     "policy_validity_check_summary": {
       "targets_total": 105,
@@ -213,8 +213,8 @@
       "needs_review": 0,
       "errors": 0
     },
-    "last_refreshed_at": "2027-01-01T16:09:37.961400+00:00",
-    "refresh_count": 239,
+    "last_refreshed_at": "2027-01-02T02:09:33.918136+00:00",
+    "refresh_count": 240,
     "duplicate_count": 78,
     "action_a_applied": {
       "at": "2026-07-26T19:54",
@@ -237,29 +237,6 @@
       }
     },
     "repair_history": [
-      {
-        "at": "2026-12-26T02:07:08+00:00",
-        "action": "meta_unify",
-        "before": {
-          "active_count": 552,
-          "active_products": 552,
-          "total_active": 552,
-          "total_products": 2624,
-          "total_inactive": 2072,
-          "enriched_count": 0,
-          "verified_count": 50
-        },
-        "after": {
-          "active_count": 552,
-          "active_products": 552,
-          "total_active": 552,
-          "total_products": 2624,
-          "total_inactive": 2072,
-          "enriched_count": 0,
-          "verified_count": 50
-        },
-        "note": "All _meta counts recomputed from actual library state (P2-11)"
-      },
       {
         "at": "2026-12-26T16:34:24+00:00",
         "action": "meta_unify",
@@ -676,6 +653,29 @@
       },
       {
         "at": "2027-01-02T02:05:39+00:00",
+        "action": "meta_unify",
+        "before": {
+          "active_count": 562,
+          "active_products": 552,
+          "total_active": 552,
+          "total_products": 2634,
+          "total_inactive": 2082,
+          "enriched_count": 0,
+          "verified_count": 50
+        },
+        "after": {
+          "active_count": 552,
+          "active_products": 552,
+          "total_active": 552,
+          "total_products": 2634,
+          "total_inactive": 2072,
+          "enriched_count": 0,
+          "verified_count": 50
+        },
+        "note": "All _meta counts recomputed from actual library state (P2-11)"
+      },
+      {
+        "at": "2027-01-02T12:57:14+00:00",
         "action": "meta_unify",
         "before": {
           "active_count": 562,
@@ -3711,7 +3711,7 @@
       "tags_last_updated": "2027-01-01T10:05:12.749804",
       "tags_verified_at": "2026-11-30T16:03:45.439579+00:00",
       "competitive_edge_last_updated": "2027-01-01T10:05:12.749730",
-      "competitive_edge_verified_at": "2027-01-02T02:02:49.084577+00:00",
+      "competitive_edge_verified_at": "2027-01-02T12:54:38.770825+00:00",
       "enriched_sources": [
         {
           "field": "key_benefits",
@@ -5350,7 +5350,7 @@
       "tags_last_updated": "2027-01-01T22:40:47.342528",
       "tags_verified_at": "2026-11-30T16:03:45.439596+00:00",
       "competitive_edge_last_updated": "2027-01-01T22:40:47.342459",
-      "competitive_edge_verified_at": "2027-01-02T02:02:49.084586+00:00",
+      "competitive_edge_verified_at": "2027-01-02T12:54:38.770833+00:00",
       "enriched_sources": [
         {
           "field": "key_benefits",
@@ -6572,7 +6572,7 @@
       "tags_last_updated": "2027-01-01T22:41:50.622357",
       "tags_verified_at": "2026-11-30T16:03:45.439606+00:00",
       "competitive_edge_last_updated": "2027-01-01T22:41:50.622273",
-      "competitive_edge_verified_at": "2027-01-02T02:02:49.084589+00:00",
+      "competitive_edge_verified_at": "2027-01-02T12:54:38.770836+00:00",
       "enriched_sources": [
         {
           "field": "key_benefits",
@@ -7924,7 +7924,7 @@
       "tags_last_updated": "2027-01-02T00:03:28.824366",
       "tags_verified_at": "2026-11-30T16:03:45.439622+00:00",
       "competitive_edge_last_updated": "2027-01-02T00:03:28.824298",
-      "competitive_edge_verified_at": "2026-11-30T16:03:45.439622+00:00",
+      "competitive_edge_verified_at": "2027-01-02T12:54:38.770838+00:00",
       "premium_type": "均衡保费",
       "popularity_score": 3,
       "category": "个人",
@@ -15956,9 +15956,9 @@
         "兼具确定利益与保单分红机会",
         "现金价值可支持保单贷款"
       ],
-      "tags_last_updated": "2027-01-02T10:03:08.964897",
+      "tags_last_updated": "2027-01-02T10:03:08.964892",
       "tags_verified_at": "2026-11-30T16:03:45.439770+00:00",
-      "competitive_edge_last_updated": "2027-01-02T10:03:08.964879",
+      "competitive_edge_last_updated": "2027-01-02T10:03:08.964856",
       "competitive_edge_verified_at": "2026-11-30T16:03:45.439770+00:00",
       "enriched_sources": [
         {
@@ -15969,16 +15969,6 @@
           "confidence": 0.82,
           "last_updated": "2026-12-26T10:06:08.938939",
           "query_used": "\"平安盛世金越（尊享版25）终身寿险（分红型）\" site:www.pingan.com",
-          "raw_snippet": null
-        },
-        {
-          "field": "coverage_amount",
-          "value": "# 平安盛世金越（尊享版 25）终身寿险（分红型）产品说明书\n## 主要保单利益\n### 1、保险责任\nl 身故保险金：\n\n① 所交保费的一定比例：根据被保人身故当时到达年龄，18（含）-40 周岁（含）/41（含） -60 周岁（含）/61 周岁及以上，分别为所交保费的 160%/140%/120%。 ② 当年度保额=基本保险金额×（1+2.0%）<sup>(n-1)</sup>,n 为身故当时的保单年度数。 ③ 以上“身故保险金”中所称的基本保险金额不包括因红利分配产生的相关利益。 说明：若本合同被保险人为两人，两人均身故后，我们按照如下约定给付身故保险金，本合 同终止。 （1） 若两人先后身故，我们向后身故的被保险人的受益人给付身故保险金，身故保险金的 计算按后身故的被保险人身故时是否满 18 周岁以及交费期是否届满判断,具体详见上述 示意图。 （2） 若两人同时身故或无法确定两名被保险人身故的先后顺序，我们分别计算两名被保险 人身故保险金金额，并按照计算后两者的较大值给付身故保险金，并按如下规则进行分 配。 [...] \n## 保单红利\n|红利来源|本产品的红利来源于死差益和利差益。 死差益是指，实际的死亡发生率与预计的死亡发生率出现偏差所产生 的盈余； 利差益是指，实际的投资收益高于预计的投资收益时所产生的盈余。|\n|---|---|\n|红利分配方式|现金红利，也就是直接以现金的形式将盈余分配给您。|\n|红利领取方式|您在投保时可选择以下任何一种红利领取方式： （1）累积生息：红利留存在本公司，按我们每年确定的利率储存生 息，并于您申请或本合同终止时给付。 （2）购买交清增额保险：依据被保险人当时的年龄，以红利作为一 次交清的净保险费购买交清增额保险，增加本合同的累积交清增额基本保 险金额。购买交清增额保险后，交清增额保险对应的身故保险金如下： 1、若被保险人为 1 人： （1）被保险人于 18 周岁之前（不含）、或 18 周岁之后（含）且| [...] \n-\n\n|交费期未满时身故，给付身故当时交清增额保险的现金价值 （2）被保险人于 18 周岁之后（含）且交费期已届满后身故，则身 故保险金为身故时交清增额保险的当年度保额、身故时交清增额保险的现 金价值两者取大给付。 被保险人身故时交清增额保险的当年度保额=被保险人身故时累积交 清增额基本保险金额×（1+2.0%）<sup>n-1</sup>,n 为身故当时的保单年度数。 2、若被保险人为 2 人： （1）两人先后身故，后身故的被保险人于 18 周岁之前（不含）、 或 18 周岁之后（含）且交费期未满时身故，给付身故当时交清增额保险 的现金价值。 （2）两人先后身故，后身故的被保险人于 18 周岁之后（含）且交 费期已届满后身故，我们向后身故的被保险人的身故保险金受益人给付身 故保险金，身故保险金为身故时交清增额保险的当年度保额、身故时交清 增额保险的现金价值两者取大给付。 （3）若两人同时身故或者无法确定两人身故的先后顺序，我们分别 计算两名被保险人交清增额保险对应的身故保险金金额，并按照计算后两 者的较大值给付身故保险金。具体的身故保险金给付规则，详见条款。",
-          "source_url": "https://life.pingan.com/ilife-home/product/getPlanClausePdf?planCode=1788&versionNo=1788-1&attachmentType=7",
-          "source_type": "official",
-          "confidence": 0.82,
-          "last_updated": "2026-12-26T10:06:10.469776",
-          "query_used": "\"平安盛世金越（尊享版25）终身寿险（分红型）\" \"平安人寿保险\" 条款 费率 site:www.pingan.com",
           "raw_snippet": null
         },
         {
@@ -16056,7 +16046,7 @@
       "coverage_amount": "有效保额每年以2.5%的比例递增，身故保障持续增长至终身",
       "coverage_amount_confidence": 0.86,
       "coverage_amount_source_type": "llm_inference",
-      "coverage_amount_last_updated": "2027-01-02T10:03:08.964905",
+      "coverage_amount_last_updated": "2027-01-02T10:03:08.964898",
       "verified_at": "2026-07-26T11:54",
       "verified": true,
       "premium_type": "均衡保费",
@@ -16071,7 +16061,7 @@
       "listing_time": "2025",
       "listing_time_confidence": 0.86,
       "listing_time_source_type": "llm_inference",
-      "listing_time_last_updated": "2027-01-02T10:03:08.964847",
+      "listing_time_last_updated": "2027-01-02T10:03:08.964798",
       "delisting_reason_confidence": 0.7,
       "delisting_reason_source_type": "official",
       "delisting_reason_last_updated": "2027-01-02T10:03:01.921037",
@@ -16084,7 +16074,7 @@
       "tags_source_type": "llm_inference",
       "weakness_confidence": 0.86,
       "weakness_source_type": "llm_inference",
-      "weakness_last_updated": "2027-01-02T10:03:08.964890"
+      "weakness_last_updated": "2027-01-02T10:03:08.964882"
     },
     {
       "id": "sa-ping-jiyin",
@@ -74987,21 +74977,21 @@
       "coverage_period_guaranteed_renewable": false,
       "validity_status": "在售老品",
       "tags": [
-        "消费型",
-        "终身保障",
-        "轻症保障",
-        "定期保障",
-        "健康险",
-        "疾病保险",
-        "重疾险"
+        "重疾险",
+        "定期重疾险",
+        "天安人寿",
+        "灵活保障期限",
+        "确诊即赔"
       ],
       "competitive_edge": [
-        "定期保障性价比极高，以低保费撬动高保额，适合家庭经济支柱",
-        "轻症保障"
+        "定期重疾险保费相对终身重疾险更低",
+        "保障期限选择灵活",
+        "可选30年或保至60/70/80周岁",
+        "确诊符合条件即赔"
       ],
-      "tags_last_updated": "2027-01-02T10:03:20.901932",
+      "tags_last_updated": "2027-01-02T10:03:20.901924",
       "tags_verified_at": "2026-11-30T16:03:45.441012+00:00",
-      "competitive_edge_last_updated": "2027-01-02T10:03:20.901918",
+      "competitive_edge_last_updated": "2027-01-02T10:03:20.901856",
       "competitive_edge_verified_at": "2026-11-30T16:03:45.441012+00:00",
       "premium_type": "均衡保费",
       "popularity_score": 3,
@@ -75061,10 +75051,10 @@
       "delisting_reason_confidence": 0.7,
       "delisting_reason_source_type": "news",
       "delisting_reason_last_updated": "2027-01-02T10:03:16.310171",
-      "competitive_edge_confidence": 0.7,
-      "competitive_edge_source_type": "third_party",
-      "tags_confidence": 0.7,
-      "tags_source_type": "third_party",
+      "competitive_edge_confidence": 0.32,
+      "competitive_edge_source_type": "llm_inference",
+      "tags_confidence": 0.32,
+      "tags_source_type": "llm_inference",
       "weakness_confidence": 0.32,
       "weakness_source_type": "llm_inference",
       "weakness_last_updated": "2027-01-02T10:03:20.901921"
@@ -78814,12 +78804,12 @@
         "原保单续保后无需重新核保",
         "合同生效后保障持续有效"
       ],
-      "delisting_reason": "产品升级迭代",
+      "delisting_reason": "监管叫停",
       "tags_last_updated": "2027-01-02T10:03:27.794567",
       "tags_verified_at": "2026-11-30T16:03:45.441096+00:00",
       "competitive_edge_last_updated": "2027-01-02T10:03:27.794562",
       "competitive_edge_verified_at": "2026-11-30T16:03:45.441096+00:00",
-      "delisting_reason_last_updated": "2027-01-02T10:03:27.794557",
+      "delisting_reason_last_updated": "2027-01-02T10:03:27.794517",
       "delisting_reason_verified_at": "2026-11-30T16:03:45.441096+00:00",
       "premium_type": "均衡保费",
       "popularity_score": 2,
@@ -78885,8 +78875,8 @@
           "raw_snippet": null
         }
       ],
-      "delisting_reason_confidence": 0.7,
-      "delisting_reason_source_type": "official",
+      "delisting_reason_confidence": 0.56,
+      "delisting_reason_source_type": "llm_inference",
       "competitive_edge_confidence": 0.56,
       "competitive_edge_source_type": "llm_inference",
       "weakness": [
@@ -104924,18 +104914,14 @@
       "coverage_period_guaranteed_renewable": false,
       "validity_status": "在售老品",
       "tags": [
-        "轻症保障",
-        "健康险",
-        "疾病保险",
-        "重疾险"
+        "重疾险",
+        "少儿重疾",
+        "终身重疾"
       ],
-      "competitive_edge": [
-        "少儿特定疾病保障充足，确诊即额外赔付，帮助家长为孩子建立终身健康屏障",
-        "轻症保障"
-      ],
-      "tags_last_updated": "2027-01-02T10:03:39.023230",
+      "competitive_edge": [],
+      "tags_last_updated": "2027-01-02T10:03:39.023222",
       "tags_verified_at": "2026-11-30T16:03:45.441670+00:00",
-      "competitive_edge_last_updated": "2027-01-02T10:03:39.023212",
+      "competitive_edge_last_updated": "2027-01-02T10:03:39.023144",
       "competitive_edge_verified_at": "2026-11-30T16:03:45.441670+00:00",
       "premium_type": "均衡保费",
       "popularity_score": 3,
@@ -104985,10 +104971,10 @@
       "delisting_reason_confidence": 0.7,
       "delisting_reason_source_type": "news",
       "delisting_reason_last_updated": "2027-01-02T10:03:35.167247",
-      "competitive_edge_confidence": 0.7,
-      "competitive_edge_source_type": "third_party",
-      "tags_confidence": 0.7,
-      "tags_source_type": "third_party",
+      "competitive_edge_confidence": 0.18,
+      "competitive_edge_source_type": "llm_inference",
+      "tags_confidence": 0.18,
+      "tags_source_type": "llm_inference",
       "weakness_confidence": 0.18,
       "weakness_source_type": "llm_inference",
       "weakness_last_updated": "2027-01-02T10:03:39.023219"
@@ -105213,20 +105199,22 @@
       "coverage_period_guaranteed_renewable": false,
       "validity_status": "在售老品",
       "tags": [
-        "消费型",
-        "轻症保障",
-        "定期保障",
-        "健康险",
-        "疾病保险",
-        "重疾险"
+        "重疾险",
+        "定期重疾险",
+        "多次赔付",
+        "疾病分组",
+        "递增赔付",
+        "健康保障"
       ],
       "competitive_edge": [
-        "定期保障性价比极高，以低保费撬动高保额，适合家庭经济支柱",
-        "轻症保障"
+        "定期重疾保障可选",
+        "重疾多次赔付",
+        "重症疾病分组保障且赔付保额递增",
+        "等待期较短"
       ],
-      "tags_last_updated": "2027-01-02T10:03:50.924525",
+      "tags_last_updated": "2027-01-02T10:03:50.924518",
       "tags_verified_at": "2026-11-30T16:03:45.441675+00:00",
-      "competitive_edge_last_updated": "2027-01-02T10:03:50.924514",
+      "competitive_edge_last_updated": "2027-01-02T10:03:50.924475",
       "competitive_edge_verified_at": "2026-11-30T16:03:45.441675+00:00",
       "premium_type": "均衡保费",
       "popularity_score": 3,
@@ -105294,16 +105282,17 @@
       "listing_time_confidence": 0.7,
       "listing_time_source_type": "news",
       "listing_time_last_updated": "2027-01-02T10:03:46.306337",
-      "delisting_reason_confidence": 0.7,
-      "delisting_reason_source_type": "news",
-      "delisting_reason_last_updated": "2027-01-02T10:03:50.924469",
-      "competitive_edge_confidence": 0.7,
-      "competitive_edge_source_type": "news",
-      "tags_confidence": 0.7,
-      "tags_source_type": "third_party",
+      "delisting_reason_confidence": 0.32,
+      "delisting_reason_source_type": "llm_inference",
+      "delisting_reason_last_updated": "2027-01-02T10:03:50.924426",
+      "competitive_edge_confidence": 0.32,
+      "competitive_edge_source_type": "llm_inference",
+      "tags_confidence": 0.32,
+      "tags_source_type": "llm_inference",
       "weakness_confidence": 0.32,
       "weakness_source_type": "llm_inference",
-      "weakness_last_updated": "2027-01-02T10:03:50.924516"
+      "weakness_last_updated": "2027-01-02T10:03:50.924516",
+      "delisting_reason": "监管合规要求"
     },
     {
       "id": "NEW_1505",
@@ -115982,9 +115971,9 @@
         "覆盖15种少儿高发疾病",
         "保障终身且交费期限灵活"
       ],
-      "tags_last_updated": "2027-01-02T10:04:03.232757",
+      "tags_last_updated": "2027-01-02T10:04:03.232751",
       "tags_verified_at": "2026-11-30T16:03:45.441891+00:00",
-      "competitive_edge_last_updated": "2027-01-02T10:04:03.232746",
+      "competitive_edge_last_updated": "2027-01-02T10:04:03.232725",
       "competitive_edge_verified_at": "2026-11-30T16:03:45.441891+00:00",
       "enriched_sources": [
         {
@@ -115995,16 +115984,6 @@
           "confidence": 0.82,
           "last_updated": "2026-12-26T10:06:40.064891",
           "query_used": "\"国寿康宁尊享重大疾病保险（2024版）\" site:www.chinalife.com.cn",
-          "raw_snippet": null
-        },
-        {
-          "field": "coverage_amount",
-          "value": "从1996年中国人寿推出整个行业首款重疾险——“重大疾病终身保险（96版）”到2018年康宁终身（至尊版）产品的隆重上市，二十多年来康宁系列产品畅销不衰，持续引领着行业健康险的发展。\n\n时间在变，爱心不变。从最初的承保10种重大疾病到现在的80种重大疾病加30种特定疾病，康宁系列产品伴随客户一起成长，累计实现总保费超过2000亿元，承保客户超过4000万人。一份份凝聚着中国人寿无限爱与责任的康宁保单为千家万户送去了健康保障，在客户心目中树立起中国人寿的卓越品牌。\n\n为满足客户日益多元化的保障需求，进一步提升和完善康宁系列产品老客户的健康保障，中国人寿面向全国特别推出“康宁1+1”保障升级活动。2018年5月1日-10月31日，只要您家中有中国人寿“康宁”系列12款产品的老保单，且生（复）效时间在1年以上，即可通过国寿e店按照老保单保额乘以指定倍数后的加总值投保国寿康宁嘉保疾病保险，在老保单疾病保障范围基础上实现新增40种重大疾病保障，扩充和升级原有的保障病种，拥有更全面的健康保障。",
-          "source_url": "https://www.chinalife.com.cn/chinalife/2018-06/06/article_2025112411321939262.html",
-          "source_type": "official",
-          "confidence": 0.82,
-          "last_updated": "2026-12-26T10:06:41.703186",
-          "query_used": "\"国寿康宁尊享重大疾病保险（2024版）\" \"中国人寿保险\" 条款 费率 site:www.chinalife.com.cn",
           "raw_snippet": null
         },
         {
@@ -116091,7 +116070,7 @@
       "coverage_amount": "基本保险金额；首次重疾保险金按基本保险金额、已交保费105%、现金价值三者较大值给付",
       "coverage_amount_confidence": 0.86,
       "coverage_amount_source_type": "llm_inference",
-      "coverage_amount_last_updated": "2027-01-02T10:04:03.232764",
+      "coverage_amount_last_updated": "2027-01-02T10:04:03.232759",
       "premium_type": "均衡保费",
       "popularity_score": 5,
       "category": "个人",
@@ -116101,11 +116080,11 @@
       "listing_time": "2024-09",
       "listing_time_confidence": 0.86,
       "listing_time_source_type": "llm_inference",
-      "listing_time_last_updated": "2027-01-02T10:04:03.232714",
+      "listing_time_last_updated": "2027-01-02T10:04:03.232673",
       "delisting_reason": "产品升级迭代",
       "delisting_reason_confidence": 0.86,
       "delisting_reason_source_type": "llm_inference",
-      "delisting_reason_last_updated": "2027-01-02T10:04:03.232722",
+      "delisting_reason_last_updated": "2027-01-02T10:04:03.232718",
       "competitive_edge_confidence": 0.86,
       "competitive_edge_source_type": "llm_inference",
       "tags_confidence": 0.86,
@@ -116473,9 +116452,9 @@
         "主险保险期间届满前按三项较大值给付重疾保险金",
         "附带身故保障"
       ],
-      "tags_last_updated": "2027-01-02T10:04:15.569237",
+      "tags_last_updated": "2027-01-02T10:04:15.569230",
       "tags_verified_at": "2026-11-30T16:03:45.441895+00:00",
-      "competitive_edge_last_updated": "2027-01-02T10:04:15.569224",
+      "competitive_edge_last_updated": "2027-01-02T10:04:15.569200",
       "competitive_edge_verified_at": "2026-11-30T16:03:45.441895+00:00",
       "enriched_sources": [
         {
@@ -116486,16 +116465,6 @@
           "confidence": 0.82,
           "last_updated": "2026-12-26T10:06:46.597593",
           "query_used": "\"平安附加守护百分百（2024）提前给付重大疾病保险\" site:www.pingan.com",
-          "raw_snippet": null
-        },
-        {
-          "field": "coverage_amount",
-          "value": "# 平安守护百分百全能（2024）两全保险产品说明书\n在本说明书中，“您”指投保人，“我们”、“本公司”均指中国平安人寿保险股份有限公司，“本主险” “合同”指平安守护百分百全能（2024）两全保险（简称“守护全能 24”）合同。\n\n## 产品特色\n\nl 满期给付生存金，为未来储备一笔资金 保险期间届满时生存可领取生存金，满足家庭生活所需 l 身故保障延续爱 保险期内不幸身故，身故保险金守护家人生活 l 保险期间自主选择 保险期间可选至 60/65/70/75/80 周岁保单周年日，按需规划\n\n## 主要保单利益\n\n## 1.保险责任\n\n在合同保险期间内，我们承担如下保险责任之一： l 满期生存保险金： （一） 附加了提前给付型重大疾病保险 保险期间届满时被保险人生存，我们按照届满时本主险基本保险金额确定的年交保险费 及提前给付型重大疾病保险基本保险金额确定的年交保险费之和×您与我们约定的交费年度 数给付满期生存保险金，合同终止。\n\n（二）未附加提前给付型重大疾病保险 保险期间届满时被保险人生存，我们按照合同主要保险利益摘要表载明金额给付满期生 存保险金，合同终止。",
-          "source_url": "https://life.pingan.com/ilife-home/product/getPlanClausePdf?planCode=1754&versionNo=1754-1&attachmentType=7",
-          "source_type": "official",
-          "confidence": 0.82,
-          "last_updated": "2026-12-26T10:06:48.124849",
-          "query_used": "\"平安附加守护百分百（2024）提前给付重大疾病保险\" \"平安人寿保险\" 条款 费率 site:www.pingan.com",
           "raw_snippet": null
         },
         {
@@ -116526,16 +116495,6 @@
           "confidence": 0.7,
           "last_updated": "2027-01-02T10:04:06.540086",
           "query_used": "\"平安附加守护百分百（2024）提前给付重大疾病保险\" 停售 下架",
-          "raw_snippet": ""
-        },
-        {
-          "field": "competitive_edge",
-          "value": "关注微信公众号\n\n获取最新保险测评\n\n添加客服微信，随时\n\n随地咨询保险问题\n\n深蓝保官方小程序\n\n收录4000+产品测评\n\n# 平安重疾险哪个险种好\n\n易立竞深蓝保测评推荐官\n\n平安重疾险的产品线较为丰富，不同险种适合不同需求的人群。以下是几款值得关注的产品：\n\n1.平安福满分2024：这款产品保障全面，涵盖轻症、中症、重疾，且重疾赔付后轻症和中症保障依然有效。适合追求全面保障的用户。\n\n2.平安御享福2024：主打多次赔付，重疾可赔付多次，且分组合理，提升了保障的持续性。适合注重长期保障的用户。\n\n3.平安安心百分百2024：这款产品保费相对较低，适合预算有限但希望获得基础重疾保障的用户。\n\n4.平安守护百分百2024：提供终身保障，且包含身故责任，适合希望终身保障且兼顾身故责任的用户。\n\n选择重疾险时，建议根据自身的健康状况、预算和保障需求来挑选合适的产品。如果需要更详细的对比和规划，可以在深蓝保平台提交问题，体验1对1保险规划服务。\n\n易立竞深蓝保测评推荐官\n深蓝保—中国最大的保险测评平台，帮你买对保险不踩坑。\n\n![](",
-          "source_url": "https://www.shenlanbao.com/wenda/12-651916",
-          "source_type": "third_party",
-          "confidence": 0.7,
-          "last_updated": "2027-01-02T10:04:08.459003",
-          "query_used": "\"平安附加守护百分百（2024）提前给付重大疾病保险\" 怎么样 评测 对比",
           "raw_snippet": ""
         },
         {
@@ -116601,7 +116560,7 @@
       "coverage_amount": "确诊时本附加险基本保险金额、主险及本附加险现金价值之和、主险与附加险年交保险费之和×已交费年度数三者中的最大值",
       "coverage_amount_confidence": 0.86,
       "coverage_amount_source_type": "llm_inference",
-      "coverage_amount_last_updated": "2027-01-02T10:04:15.569246",
+      "coverage_amount_last_updated": "2027-01-02T10:04:15.569241",
       "premium_type": "均衡保费",
       "popularity_score": 4,
       "category": "个人",
@@ -116611,10 +116570,10 @@
       "listing_time": "2024",
       "listing_time_confidence": 0.86,
       "listing_time_source_type": "llm_inference",
-      "listing_time_last_updated": "2027-01-02T10:04:15.569196",
+      "listing_time_last_updated": "2027-01-02T10:04:15.569149",
       "delisting_reason_confidence": 0.7,
-      "delisting_reason_source_type": "official",
-      "delisting_reason_last_updated": "2027-01-02T10:04:10.767159",
+      "delisting_reason_source_type": "news",
+      "delisting_reason_last_updated": "2027-01-02T10:04:06.540086",
       "competitive_edge_confidence": 0.86,
       "competitive_edge_source_type": "llm_inference",
       "tags_confidence": 0.86,
@@ -116690,9 +116649,9 @@
         "支持趸交及多种长期交费方式",
         "覆盖重大疾病、中症、轻症及疾病终末期保障"
       ],
-      "tags_last_updated": "2027-01-02T10:04:33.692307",
+      "tags_last_updated": "2027-01-02T10:04:33.692301",
       "tags_verified_at": "2026-11-30T16:03:45.441896+00:00",
-      "competitive_edge_last_updated": "2027-01-02T10:04:33.692288",
+      "competitive_edge_last_updated": "2027-01-02T10:04:33.692225",
       "competitive_edge_verified_at": "2026-11-30T16:03:45.441896+00:00",
       "enriched_sources": [
         {
@@ -116707,16 +116666,6 @@
         },
         {
           "field": "coverage_amount",
-          "value": "# 阅 读 指 引 请扫描以查询验证条款\n## 下面我们举例说明本产品提供哪些保障\n本例中王先生为投保人、<u>被保险人及受益人，平安人寿为保险人。</u>\n|保险金|领取人|给付金额|领取条件|\n|---|---|---|---|\n|重大疾病保 险金|王先生|主附险合同年交保险费之 和×已交费年度数×128% 与 20 万元的较大值|王先生经医院确诊初次发生合同所定义 的重大疾病 我们提供保障的重大疾病包括恶性肿 瘤、急性心肌梗塞等共 80 种|\n|特定重疾保 险金|王先生|20 万元×20%=4 万元|王先生经医院确诊初次发生合同所定义 的特定重疾（本例中的“特定重疾”指 “成人特定重疾”） 我们提供保障的成人特定重疾包括脑中 风后遗症、冠状动脉搭桥术、肝癌等共 6 种|\n|特定轻度重 疾保险金|王先生|20 万元×20%=4 万元|王先生经医院确诊初次发生合同所定义 的特定轻度重疾，且此前未发生合同所 定义的重大疾病 我们提供保障的特定轻度重疾包括早期 恶性病变、原位癌等共 20 种| [...] \n以上举例仅供您更好地理解产品之用，您所购买产品的具体保险利益以保险合同中载明的为准。 条款目录\n\n1.我们保什么、保多久 4.如何领取保险金 7.重大疾病释义\n1.1 保险责任 4.1 受益人 8.特定重疾释义\n1.2 保险期间 4.2 保险金申请 9.特定轻度重疾释义\n2.我们不保什么 4.3 保险金的给付 10.需关注的其他内容\n2.1 责任免除 5.如何退保 10.1 合同订立\n2.2 其他免责条款 5.1 犹豫期 10.2 合同生效\n3.如何支付保险费 5.2 您解除合同的手续 10.3 投保年龄\n3.1 保险费的支付 及风险 10.4 年龄错误\n3.2 宽限期 6.其他权益 10.5 效力终止\n3.3 效力中止与恢复 6.1 现金价值 10.6 适用主险合同条款\n险种简称：安心尊享重疾 险种代码：2054\n\n# 平安附加安心人生（尊享版）提前给付重大疾病保险条款\n\n在本条款中，“您”指投保人，“我们”、“本公司”均指中国平安人寿保险股份有限公司。",
-          "source_url": "https://life.pingan.com/ilife-home/product/getPlanClausePdf?planCode=2054&versionNo=2054-2&attachmentType=1",
-          "source_type": "official",
-          "confidence": 0.82,
-          "last_updated": "2026-12-26T10:06:54.899568",
-          "query_used": "\"平安关爱一生（2024）团体终身重大疾病保险\" \"平安人寿保险\" 条款 费率 site:www.pingan.com",
-          "raw_snippet": null
-        },
-        {
-          "field": "coverage_amount",
           "value": "基本保额50万元",
           "source_url": "",
           "source_type": "llm_inference",
@@ -116724,16 +116673,6 @@
           "last_updated": "2027-01-02T10:04:33.692311",
           "query_used": null,
           "raw_snippet": null
-        },
-        {
-          "field": "competitive_edge",
-          "value": "# 二、为什么平安的产品那么多？\n* 平安人寿：平安福、金鑫盛、智能星、智悦人生、安鑫保等，都是平安人寿的产品；\n* 平安产险：我们买的平安车险、家财险，就属于平安产险，还有短期的意外险、重疾险等；\n* 平安健康险：大家最熟悉的，莫过于平安e生保，2016年百万医疗险的先驱；\n* 平安养老险：虽然个人用户接触不多，但是团体保险市场也是比较大的。\n# 三、十款平安重疾险对比，哪款好？\n* 平安福2017\n* 平安金鑫盛2017\n* 平安关爱一生\n* 平安福享安康\n* 平安福佑安康\n如果确定要从平安这家公司购买重疾险，直接说结论：\n* 如果想最便宜：在平安所有的产品中，平安养老推出的关爱一生是价格最便宜的，保费和平安福相比打了一个6.5折，不过这款产品需要以公司团体名义投保，个人无法购买；\n* 如果不考虑性价比：如果对价格不敏感，想买一款保障型的重疾险，那么深蓝君推荐购买平安福2017；\n* 不推荐购买产品：不推荐安鑫保、安心人生、福享安康、福佑安康等返还型重疾险，普通人也不推荐购买智悦人生。",
-          "source_url": "https://shenlanbao.com/zhinan/2057",
-          "source_type": "third_party",
-          "confidence": 0.7,
-          "last_updated": "2027-01-02T10:04:22.605464",
-          "query_used": "\"平安关爱一生（2024）团体终身重大疾病保险\" 怎么样 评测 对比",
-          "raw_snippet": ""
         },
         {
           "field": "competitive_edge",
@@ -116796,10 +116735,10 @@
       "key_benefits_confidence": 0.82,
       "key_benefits_source_type": "official",
       "key_benefits_last_updated": "2026-12-26T10:06:53.339006",
-      "coverage_amount": "# 阅 读 指 引 请扫描以查询验证条款\n## 下面我们举例说明本产品提供哪些保障\n本例中王先生为投保人、<u>被保险人及受益人，平安人寿为保险人。</u>\n|保险金|领取人|给付金额|领取条件|\n|---|---|---|---|\n|重大疾病保 险金|王先生|主附险合同年交保险费之 和×已交费年度数×128% 与 20 万元的较大值|王先生经医院确诊初次发生合同所定义 的重大疾病 我们提供保障的重大疾病包括恶性肿 瘤、急性心肌梗塞等共 80 种|\n|特定重疾保 险金|王先生|20 万元×20%=4 万元|王先生经医院确诊初次发生合同所定义 的特定重疾（本例中的“特定重疾”指 “成人特定重疾”） 我们提供保障的成人特定重疾包括脑中 风后遗症、冠状动脉搭桥术、肝癌等共 6 种|\n|特定轻度重 疾保险金|王先生|20 万元×20%=4 万元|王先生经医院确诊初次发生合同所定义 的特定轻度重疾，且此前未发生合同所 定义的重大疾病 我们提供保障的特定轻度重疾包括早期 恶性病变、原位癌等共 20 种| [...] \n以上举例仅供您更好地理解产品之用，您所购买产品的具体保险利益以保险合同中载明的为准。 条款目录\n\n1.我们保什么、保多久 4.如何领取保险金 7.重大疾病释义\n1.1 保险责任 4.1 受益人 8.特定重疾释义\n1.2 保险期间 4.2 保险金申请 9.特定轻度重疾释义\n2.我们不保什么 4.3 保险金的给付 10.需关注的其他内容\n2.1 责任免除 5.如何退保 10.1 合同订立\n2.2 其他免责条款 5.1 犹豫期 10.2 合同生效\n3.如何支付保险费 5.2 您解除合同的手续 10.3 投保年龄\n3.1 保险费的支付 及风险 10.4 年龄错误\n3.2 宽限期 6.其他权益 10.5 效力终止\n3.3 效力中止与恢复 6.1 现金价值 10.6 适用主险合同条款\n险种简称：安心尊享重疾 险种代码：2054\n\n# 平安附加安心人生（尊享版）提前给付重大疾病保险条款\n\n在本条款中，“您”指投保人，“我们”、“本公司”均指中国平安人寿保险股份有限公司。",
-      "coverage_amount_confidence": 0.82,
-      "coverage_amount_source_type": "official",
-      "coverage_amount_last_updated": "2027-01-02T10:04:33.692319",
+      "coverage_amount": "基本保额50万元",
+      "coverage_amount_confidence": 0.72,
+      "coverage_amount_source_type": "llm_inference",
+      "coverage_amount_last_updated": "2027-01-02T10:04:33.692311",
       "verified_at": "2026-07-26T11:54",
       "verified": true,
       "premium_type": "均衡保费",
@@ -116826,7 +116765,7 @@
       "tags_source_type": "llm_inference",
       "weakness_confidence": 0.72,
       "weakness_source_type": "llm_inference",
-      "weakness_last_updated": "2027-01-02T10:04:33.692300",
+      "weakness_last_updated": "2027-01-02T10:04:33.692292",
       "premium_reference_confidence": 0.72,
       "premium_reference_source_type": "llm_inference",
       "premium_reference_last_updated": "2027-01-02T10:04:33.692309"
@@ -116889,9 +116828,9 @@
         "年领或月领方式灵活",
         "可搭配平安万能账户二次增值"
       ],
-      "tags_last_updated": "2027-01-02T10:04:51.841634",
+      "tags_last_updated": "2027-01-02T10:04:51.841630",
       "tags_verified_at": "2026-11-30T16:03:45.441897+00:00",
-      "competitive_edge_last_updated": "2027-01-02T10:04:51.841620",
+      "competitive_edge_last_updated": "2027-01-02T10:04:51.841595",
       "competitive_edge_verified_at": "2026-11-30T16:03:45.441897+00:00",
       "enriched_sources": [
         {
@@ -116902,16 +116841,6 @@
           "confidence": 0.82,
           "last_updated": "2026-12-26T10:06:59.898399",
           "query_used": "\"平安颐享延年（2024）养老年金保险\" site:www.pingan.com",
-          "raw_snippet": null
-        },
-        {
-          "field": "coverage_amount",
-          "value": "-1- 平安养老保险股份有限公司 平安富颐金生（臻享版）养老年金保险 产品说明书 在本说明书中， “您”指投保人， “我们” 、 “本公司”均指平安养老保险股份有限公司， “本 产品”指平安富颐金生（臻享版）养老年金保险产品。 -2- 一、投保须知 （一）投保年龄 指投保时被保险人的年龄，以周岁计算。本合同接受的被保险人投保年龄为0 周岁（含）至 65 周岁（含） ，且须符合我们当时的投保规定。投保时被保险人为0 周岁的，应当为出生满28 日 且已健康出院的婴儿。 （二）保险期间 本合同的保险期间自本合同生效时起至被保险人106 周岁的保单周年日零时止（不含106 周 岁的保单周年日） 。 （三）交费方式 本合同保险费的交费方式为分期支付。分期支付方式分为年交和月交，交费期间分为3 年、 5 年、10 年、15 年、20 年。 （四）等待期 本产品无等待期。 [...] 四、责任免除 因下列情形之一导致被保险人身故的，我们不承担给付身故保险金的责任： （一）投保人对被保险人的故意杀害、故意伤害； （二）被保险人自本合同成立或者本合同效力恢复之日起2 年内自杀，但被保险人自杀时为 无民事行为能力人的除外； （三）被保险人故意自伤、故意犯罪或者抗拒依法采取的刑事强制措施； （四）被保险人服用、吸食或注射毒品； -3- （五）被保险人酒后驾驶、无合法有效驾驶证驾驶，或驾驶无合法有效行驶证的机动车； （六）战争、军事冲突、暴乱或武装叛乱； （七）核爆炸、核辐射或核污染。 发生上述第（一）项情形导致被保险人身故的，本合同终止，并向投保人之外的被保险人的 继承人退还本合同的现金价值； 发生上述第（二）至（七）项情形导致被保险人身故的，本合同终止，并向您退还本合同的 现金价值。 除上述责任免除外， 本合同中还有一些免除本公司责任的条款， 详见平安富颐金生 （臻享版） 养老年金保险条款中加粗的内容： “1.3 犹豫期” 、 “5.2 保险事故通知” 、 “7.1 效力中止” 、 “9.1 明确 说明与如实告知”及“9.2 年龄计算及年龄性别错误的处理” 。",
-          "source_url": "https://yl.pingan.com/app_upload/file/20240619/P3791%20%E5%B9%B3%E5%AE%89%E5%AF%8C%E9%A2%90%E9%87%91%E7%94%9F%EF%BC%88%E8%87%BB%E4%BA%AB%E7%89%88%EF%BC%89%E5%85%BB%E8%80%81%E5%B9%B4%E9%87%91%E4%BF%9D%E9%99%A9%E4%BA%A7%E5%93%81%E8%AF%B4%E6%98%8E%E4%B9%A6-%E5%B9%B3%E4%BF%9D%E5%85%BB%E5%8F%91%E3%80%942024%E3%80%9531%E5%8F%B7_3008.pdf",
-          "source_type": "official",
-          "confidence": 0.82,
-          "last_updated": "2026-12-26T10:07:01.527617",
-          "query_used": "\"平安颐享延年（2024）养老年金保险\" \"平安人寿保险\" 条款 费率 site:www.pingan.com",
           "raw_snippet": null
         },
         {
@@ -116969,16 +116898,6 @@
         },
         {
           "field": "weakness",
-          "value": "# 个人养老金全面解析（四）\n## ‌一、按月领取的最长时间？‌\n### ‌产品层面：保险公司提供“终身月领”为法定选项‌\n所有纳入个人养老金目录的‌专属商业养老保险产品‌，均必须提供“终身领取”选项，且为监管强制要求：\n| 产品名称 | 领取方式 | 终身月领支持 | 来源依据 |\n|---|---|---|---|\n| ‌国寿鑫享宝（2024版）‌ | ✅ 保证返还账户价值终身月领/年领 | 是 | 中国人寿产品说明书 |\n| ‌泰康臻享百岁2026‌ | ✅ 保证给付账户价值终身月领/年领 | 是 | 泰康产品说明书 |\n| ‌平安颐享延年‌ | ✅ 终身领取（月/年） | 是 | 银保监会准入产品目录 |\n| ‌其他主流产品‌ | 均提供终身领取选项 | 是 | 国家金融监管总局统一规范 |",
-          "source_url": "https://zhuanlan.zhihu.com/p/2046176824787522479",
-          "source_type": "ugc",
-          "confidence": 0.7,
-          "last_updated": "2027-01-02T10:04:46.078365",
-          "query_used": "\"平安颐享延年（2024）养老年金保险\" site:zhihu.com OR site:xiaohongshu.com",
-          "raw_snippet": ""
-        },
-        {
-          "field": "weakness",
           "value": [
             "保障责任较基础，仅含养老年金和身故保险金",
             "未提供全残保障及航空意外额外赔",
@@ -117008,7 +116927,7 @@
       "coverage_amount": "基本保险金额6万元；年领为60000元/年，月领为基本保险金额的8.5%",
       "coverage_amount_confidence": 0.89,
       "coverage_amount_source_type": "llm_inference",
-      "coverage_amount_last_updated": "2027-01-02T10:04:51.841643",
+      "coverage_amount_last_updated": "2027-01-02T10:04:51.841637",
       "verified_at": "2026-07-26T11:54",
       "verified": true,
       "premium_type": "均衡保费",
@@ -117023,7 +116942,7 @@
       "listing_time": "2024",
       "listing_time_confidence": 0.89,
       "listing_time_source_type": "llm_inference",
-      "listing_time_last_updated": "2027-01-02T10:04:51.841591",
+      "listing_time_last_updated": "2027-01-02T10:04:51.841542",
       "delisting_reason_confidence": 0.7,
       "delisting_reason_source_type": "official",
       "delisting_reason_last_updated": "2027-01-02T10:04:46.588778",
@@ -117036,7 +116955,7 @@
       "tags_source_type": "llm_inference",
       "weakness_confidence": 0.89,
       "weakness_source_type": "llm_inference",
-      "weakness_last_updated": "2027-01-02T10:04:51.841628",
+      "weakness_last_updated": "2027-01-02T10:04:51.841622",
       "premium_reference_confidence": 0.89,
       "premium_reference_source_type": "llm_inference",
       "premium_reference_last_updated": "2027-01-02T10:04:51.841635"
@@ -117132,9 +117051,9 @@
         "60种特定疾病额外赔付30%基本保额，最多赔3次",
         "保障至终身，缴费期限选择灵活"
       ],
-      "tags_last_updated": "2027-01-02T10:05:09.786022",
+      "tags_last_updated": "2027-01-02T10:05:09.786017",
       "tags_verified_at": "2026-11-30T16:03:45.441898+00:00",
-      "competitive_edge_last_updated": "2027-01-02T10:05:09.786007",
+      "competitive_edge_last_updated": "2027-01-02T10:05:09.785982",
       "competitive_edge_verified_at": "2026-11-30T16:03:45.441898+00:00",
       "enriched_sources": [
         {
@@ -117145,16 +117064,6 @@
           "confidence": 0.82,
           "last_updated": "2026-12-26T10:07:06.621460",
           "query_used": "\"太保金生无忧2024重大疾病保险\" site:www.cpic.com.cn",
-          "raw_snippet": null
-        },
-        {
-          "field": "coverage_amount",
-          "value": "您现在的位置： 太平洋保险>保险资讯>行业动态\n\n# 重疾险费率分类，分为自然费率和均衡费率\n\n来源：中国太平洋保险（集团）股份有限公司官网\n\n重大疾病保险对于我们来说是非常有必要购买的，它可以在我们发生重大疾病的时候给我们保障，随着消费者保险意识不断增强，很多人购买一份重疾险，为未来增添一份保障。那么，您知道有哪些重大疾病保险费率吗？\n\n　　我们在购买重大疾病保险的时候需要知道的就是越早购买越好，我们都知道买重疾险的规律是年龄越小，重疾风险也越小，保费越便宜；年龄越大，疾病风险程度也越大，保费也越贵。重疾险费率分为自然费率和均衡费率。\n\n　　自然费率指的是什么意思呢？我们一起来看看这一问题的概念是什么，自然费率就是投保重疾险后，每年缴纳的保费根据年龄递增而递增。也就是说投保重疾险第一年缴费只需要三四百元，第二年被保险人会长一岁，那保费就随之贵一点，按复利计算，一般涨幅在8-10%左右，以此类推，一年一个价。例如如果某人30岁这一年投保十万附加重疾需要缴纳277元，那么到他60岁的时候，这一年则要缴纳5800元。\n\n　　均衡费率 [...] 就是经过保险公司估算风险后，把各年龄段的保费进行平衡，然后得出一个保费均值，也就是以后每年的保费都是一样的。但是由于各保险公司在均衡费率上都惯有保障年限，年限不同，均衡费率自然也就不同。\n\n　　相信大家通过以上文章中的介绍对于相关方面的知识已经有了深入的了解了，希望以上信息对您购买重疾险有所帮助，对投保将来选择保险产品时也有好处。\n\n\\本资料所载內容仅供您更好地理解保险知识之用；您所购买的产品保险利益等内容以保险合同载明为准。部分内容来源于网络，仅供参考\n* 车险报价\n* 免费咨询\n* 下载App\n本文标签： 费率 重疾险\n\n上一篇：40岁的年龄应该买什么保险，重疾险最合算  \n 下一篇：医疗保险保障范围，完善居民医疗保险制度\n\n相关文章 查看更多\n\n查看更多",
-          "source_url": "https://www.cpic.com.cn/c/2021-05-31/1834874.shtml",
-          "source_type": "official",
-          "confidence": 0.82,
-          "last_updated": "2026-12-26T10:07:08.091601",
-          "query_used": "\"太保金生无忧2024重大疾病保险\" \"太平洋人寿\" 条款 费率 site:www.cpic.com.cn",
           "raw_snippet": null
         },
         {
@@ -117241,7 +117150,7 @@
       "coverage_amount": "基本保险金额1万元/份",
       "coverage_amount_confidence": 0.88,
       "coverage_amount_source_type": "llm_inference",
-      "coverage_amount_last_updated": "2027-01-02T10:05:09.786032",
+      "coverage_amount_last_updated": "2027-01-02T10:05:09.786026",
       "verified_at": "2026-07-26T11:54",
       "verified": true,
       "premium_type": "均衡保费",
@@ -117256,7 +117165,7 @@
       "listing_time": "2024",
       "listing_time_confidence": 0.88,
       "listing_time_source_type": "llm_inference",
-      "listing_time_last_updated": "2027-01-02T10:05:09.785977",
+      "listing_time_last_updated": "2027-01-02T10:05:09.785931",
       "delisting_reason_confidence": 0.7,
       "delisting_reason_source_type": "news",
       "delisting_reason_last_updated": "2027-01-02T10:05:04.825034",
@@ -117269,7 +117178,7 @@
       "tags_source_type": "llm_inference",
       "weakness_confidence": 0.88,
       "weakness_source_type": "llm_inference",
-      "weakness_last_updated": "2027-01-02T10:05:09.786015",
+      "weakness_last_updated": "2027-01-02T10:05:09.786009",
       "original_name": "太保金生无忧2024（成人版）重大疾病保险",
       "original_name_confidence": 0.88,
       "original_name_source_type": "llm_inference",
@@ -117364,9 +117273,9 @@
         "特定疾病确诊后豁免余期保费",
         "身故或全残亦有保障"
       ],
-      "tags_last_updated": "2027-01-02T10:05:21.566746",
+      "tags_last_updated": "2027-01-02T10:05:21.566740",
       "tags_verified_at": "2026-11-30T16:03:45.441899+00:00",
-      "competitive_edge_last_updated": "2027-01-02T10:05:21.566735",
+      "competitive_edge_last_updated": "2027-01-02T10:05:21.566714",
       "competitive_edge_verified_at": "2026-11-30T16:03:45.441899+00:00",
       "enriched_sources": [
         {
@@ -117377,16 +117286,6 @@
           "confidence": 0.82,
           "last_updated": "2026-12-26T00:07:23.200503",
           "query_used": "\"太平洋金诺人生重大疾病保险\" site:www.cpic.com.cn",
-          "raw_snippet": null
-        },
-        {
-          "field": "coverage_amount",
-          "value": "您现在的位置： 太平洋保险>保险资讯>行业动态\n\n# 重疾险费率分类，分为自然费率和均衡费率\n\n来源：中国太平洋保险（集团）股份有限公司官网\n\n重大疾病保险对于我们来说是非常有必要购买的，它可以在我们发生重大疾病的时候给我们保障，随着消费者保险意识不断增强，很多人购买一份重疾险，为未来增添一份保障。那么，您知道有哪些重大疾病保险费率吗？\n\n　　我们在购买重大疾病保险的时候需要知道的就是越早购买越好，我们都知道买重疾险的规律是年龄越小，重疾风险也越小，保费越便宜；年龄越大，疾病风险程度也越大，保费也越贵。重疾险费率分为自然费率和均衡费率。\n\n　　自然费率指的是什么意思呢？我们一起来看看这一问题的概念是什么，自然费率就是投保重疾险后，每年缴纳的保费根据年龄递增而递增。也就是说投保重疾险第一年缴费只需要三四百元，第二年被保险人会长一岁，那保费就随之贵一点，按复利计算，一般涨幅在8-10%左右，以此类推，一年一个价。例如如果某人30岁这一年投保十万附加重疾需要缴纳277元，那么到他60岁的时候，这一年则要缴纳5800元。\n\n　　均衡费率 [...] 就是经过保险公司估算风险后，把各年龄段的保费进行平衡，然后得出一个保费均值，也就是以后每年的保费都是一样的。但是由于各保险公司在均衡费率上都惯有保障年限，年限不同，均衡费率自然也就不同。\n\n　　相信大家通过以上文章中的介绍对于相关方面的知识已经有了深入的了解了，希望以上信息对您购买重疾险有所帮助，对投保将来选择保险产品时也有好处。\n\n\\本资料所载內容仅供您更好地理解保险知识之用；您所购买的产品保险利益等内容以保险合同载明为准。部分内容来源于网络，仅供参考\n* 车险报价\n* 免费咨询\n* 下载App\n本文标签： 费率 重疾险\n\n上一篇：40岁的年龄应该买什么保险，重疾险最合算  \n 下一篇：医疗保险保障范围，完善居民医疗保险制度\n\n相关文章 查看更多\n\n查看更多",
-          "source_url": "https://www.cpic.com.cn/c/2021-05-31/1834874.shtml",
-          "source_type": "official",
-          "confidence": 0.82,
-          "last_updated": "2026-12-26T00:07:24.677227",
-          "query_used": "\"太平洋金诺人生重大疾病保险\" \"太平洋人寿\" 条款 费率 site:www.cpic.com.cn",
           "raw_snippet": null
         },
         {
@@ -117503,7 +117402,7 @@
       "coverage_amount": "基本保险金额最高300000元",
       "coverage_amount_confidence": 0.88,
       "coverage_amount_source_type": "llm_inference",
-      "coverage_amount_last_updated": "2027-01-02T10:05:21.566756",
+      "coverage_amount_last_updated": "2027-01-02T10:05:21.566751",
       "premium_type": "均衡保费",
       "popularity_score": 4,
       "category": "个人",
@@ -117513,11 +117412,11 @@
       "listing_time": "2018-07",
       "listing_time_confidence": 0.88,
       "listing_time_source_type": "llm_inference",
-      "listing_time_last_updated": "2027-01-02T10:05:21.566699",
+      "listing_time_last_updated": "2027-01-02T10:05:21.566652",
       "delisting_reason": "产品升级迭代",
       "delisting_reason_confidence": 0.88,
       "delisting_reason_source_type": "llm_inference",
-      "delisting_reason_last_updated": "2027-01-02T10:05:21.566709",
+      "delisting_reason_last_updated": "2027-01-02T10:05:21.566704",
       "competitive_edge_confidence": 0.88,
       "competitive_edge_source_type": "llm_inference",
       "tags_confidence": 0.88,
@@ -117667,9 +117566,9 @@
         "出生满28天至65岁均可投保",
         "保险期间可选保至60岁、70岁、80岁或终身"
       ],
-      "tags_last_updated": "2027-01-02T10:05:39.630729",
+      "tags_last_updated": "2027-01-02T10:05:39.630723",
       "tags_verified_at": "2026-11-30T16:03:45.441900+00:00",
-      "competitive_edge_last_updated": "2027-01-02T10:05:39.630712",
+      "competitive_edge_last_updated": "2027-01-02T10:05:39.630690",
       "competitive_edge_verified_at": "2026-11-30T16:03:45.441900+00:00",
       "enriched_sources": [
         {
@@ -117680,16 +117579,6 @@
           "confidence": 0.82,
           "last_updated": "2026-12-26T00:07:29.588896",
           "query_used": "\"太保爱心保（尊享版2024）重大疾病保险\" site:www.cpic.com.cn",
-          "raw_snippet": null
-        },
-        {
-          "field": "coverage_amount",
-          "value": "历史版本信息\n|  |  |  |  |  |  |\n|---|---|---|---|---|---|\n| 序号 | 产品名称及条款 | 费率表 | 产品现金价值表 | 产品说明/产品说明书 | 停用日期 |\n| 1 | 太保爱心保（尊享2024）重大疾病保险 | 太保爱心保（尊享2024）重大疾病保险保费表 | 太保爱心保（尊享2024）重大疾病保险现金价值全表 | 太保爱心保（尊享2024）重大疾病保险产品说明书 | 2025-2-14 |",
-          "source_url": "https://www.cpic.com.cn/c/2025-02-13/1869950.shtml?subMenu=1&inSub=3",
-          "source_type": "official",
-          "confidence": 0.82,
-          "last_updated": "2026-12-26T00:07:31.150158",
-          "query_used": "\"太保爱心保（尊享版2024）重大疾病保险\" \"太平洋人寿\" 条款 费率 site:www.cpic.com.cn",
           "raw_snippet": null
         },
         {
@@ -117711,16 +117600,6 @@
           "last_updated": "2027-01-02T10:05:39.630646",
           "query_used": null,
           "raw_snippet": null
-        },
-        {
-          "field": "competitive_edge",
-          "value": "太保爱心保（尊享2024）重大疾病保险\n\n个人\n\n投保范围\n\n0-65岁\n\n投保年龄\n\n保至60岁/70岁/80岁/终身\n\n投保年限\n\n属于健康保障产品，提供重疾保险金、特定疾病保险费豁免保障。\n\n产品描述\n\n太平洋人寿最新重磅升级回归的太平洋爱心保(尊享2024)重疾险，可保120种重疾赔付，自带60种轻症豁免，投保灵活，价格实惠，是新老客户加保优选产品!\n\n范围\n\n保障项目说明\n\n保障内容\n\n重疾保险金：120种，初次确诊给付100%基本保额\n\n特定疾病保险费豁免：初次确诊60种轻症特疾，豁免剩余应缴未缴保费，保障持续有效。\n\n投保须知\n\n投保范围：0-65周岁\n\n保险期间：保至60岁/70岁/80岁/终身\n\n交费期间：趸交/5/10/15/20年交\n\n等待期：180天\n\n相关保险方案推荐\n\n爱心保（尊享2024）\n\n2800元\n\n年缴保费\n\n300000元\n\n最高保额\n\n重疾险\n\n0岁\n\n查看方案\n\n推荐理由：保费低保障高，保障全面\n\n同类产品推荐\n\n同方全球新康健一生（智多保）重疾险\n\n0 岁（满 7 日）-55 岁\n\n保障期限\n\n终身\n\n咨询",
-          "source_url": "https://m.vobao.com/p/taipingyangbaoxian/1127309500841064718.shtml",
-          "source_type": "news",
-          "confidence": 0.7,
-          "last_updated": "2027-01-02T10:05:28.692660",
-          "query_used": "\"太保爱心保（尊享版2024）重大疾病保险\" 怎么样 评测 对比",
-          "raw_snippet": ""
         },
         {
           "field": "competitive_edge",
@@ -117785,7 +117664,7 @@
       "coverage_amount": "基本保额每份1万元，示例方案最高保额30万元",
       "coverage_amount_confidence": 0.93,
       "coverage_amount_source_type": "llm_inference",
-      "coverage_amount_last_updated": "2027-01-02T10:05:39.630736",
+      "coverage_amount_last_updated": "2027-01-02T10:05:39.630732",
       "verified_at": "2026-07-26T11:54",
       "verified": true,
       "premium_type": "均衡保费",
@@ -117800,7 +117679,7 @@
       "listing_time": "2025-02",
       "listing_time_confidence": 0.93,
       "listing_time_source_type": "llm_inference",
-      "listing_time_last_updated": "2027-01-02T10:05:39.630687",
+      "listing_time_last_updated": "2027-01-02T10:05:39.630646",
       "delisting_reason_confidence": 0.7,
       "delisting_reason_source_type": "official",
       "delisting_reason_last_updated": "2027-01-02T10:05:34.745711",
@@ -117813,7 +117692,7 @@
       "tags_source_type": "llm_inference",
       "weakness_confidence": 0.93,
       "weakness_source_type": "llm_inference",
-      "weakness_last_updated": "2027-01-02T10:05:39.630721",
+      "weakness_last_updated": "2027-01-02T10:05:39.630715",
       "premium_reference_confidence": 0.93,
       "premium_reference_source_type": "llm_inference",
       "premium_reference_last_updated": "2027-01-02T10:05:39.630730"
@@ -117885,8 +117764,8 @@
       "highlights": "重疾分6组最高赔6次，120种重疾+轻症全覆盖，多次赔付保障责任丰富",
       "suitable_for": "25-50岁家庭经济支柱，基础健康保障规划",
       "weakness": [
-        "等待期180天较长",
-        "相比90天等待期产品稍逊"
+        "等待期为180天",
+        "部分保障责任需附加选择"
       ],
       "sales_tip": "适合作为家庭基础保障配置，向客户强调\"保障全面+大公司服务\"双重价值",
       "premium_reference": {
@@ -117905,23 +117784,23 @@
       "coverage_period_guaranteed_renewable": false,
       "validity_status": "在售常规",
       "tags": [
+        "重疾险",
         "终身保障",
-        "轻症保障",
-        "健康险",
-        "疾病保险",
-        "大公司品牌",
-        "中症保障",
-        "重疾险"
+        "多次赔付",
+        "轻中重症",
+        "少儿特定疾病",
+        "特定失能疾病",
+        "长期交费"
       ],
       "competitive_edge": [
-        "重疾分6组最高赔6次，120种重疾+轻症全覆盖，多次赔付保障责任丰富",
-        "轻症保障",
-        "中症保障",
-        "大公司品牌（服务有保障）"
+        "保障至终身，最高涵盖190种疾病",
+        "轻中重疾三级守护",
+        "支持9年、19年、29年交费",
+        "基本责任与可选责任可灵活组合"
       ],
-      "tags_last_updated": "2026-11-30T16:03:45.441901+00:00",
+      "tags_last_updated": "2027-01-02T20:54:51.209937",
       "tags_verified_at": "2026-11-30T16:03:45.441901+00:00",
-      "competitive_edge_last_updated": "2026-11-30T16:03:45.441901+00:00",
+      "competitive_edge_last_updated": "2027-01-02T20:54:51.209926",
       "competitive_edge_verified_at": "2026-11-30T16:03:45.441901+00:00",
       "enriched_sources": [
         {
@@ -117943,21 +117822,111 @@
           "last_updated": "2026-12-26T00:07:37.620746",
           "query_used": "\"新华健康惠享重大疾病保险\" \"新华人寿保险\" 条款 费率 site:www.newchinalife.com",
           "raw_snippet": null
+        },
+        {
+          "field": "coverage_amount",
+          "value": "基本保额10万元起",
+          "source_url": "",
+          "source_type": "llm_inference",
+          "confidence": 0.88,
+          "last_updated": "2027-01-02T20:54:51.209941",
+          "query_used": null,
+          "raw_snippet": null
+        },
+        {
+          "field": "listing_time",
+          "value": "2023-08",
+          "source_url": "",
+          "source_type": "llm_inference",
+          "confidence": 0.88,
+          "last_updated": "2027-01-02T20:54:51.209833",
+          "query_used": null,
+          "raw_snippet": null
+        },
+        {
+          "field": "competitive_edge",
+          "value": "# 一、健康新享重疾险保障解析\n（3）可选看护疾病额外赔\n\n如果在18岁后得了下面这些看护疾病，则能多赔一半的保额。\n\n健康新享重疾险真的像保险业务员说得那么好吗？保障解析\n\n总的来说，新华健康新享重疾险的保障还算全面，该有的保障都有，但轻中症的赔付力度不大，价格也稍微有点贵。\n\n接下来，我们来讲解一下它的优缺点。\n\n### 二、健康新享重疾险真的像保险业务员说得那么好吗？\n\n优点：\n\n1、保障全面，有少儿特疾保险金和癌症额外赔、看护疾病额外赔等可选保障。\n\n2、新华保险出品，品牌知名度高，线下服务机构多。\n\n缺点：\n\n1、首次轻症赔付比例低，仅20%，市面上很多重疾险的轻症，都能赔到30%。\n\n2、最长交费期是19年，有些短，缴费压力比较大。即便是平安御享福等知名大公司产品，最长交费期也有20年。\n\n3、等待期长达180天，意味着这半年里确诊疾病，保险公司是不赔的。\n\n### 三、专心君总结\n\n如果作为一款成人重疾险，相比超级玛丽5号、达尔文5号重疾险，新华健康新享重疾险的性价比实在不高。",
+          "source_url": "https://post.smzdm.com/p/a850kdll",
+          "source_type": "news",
+          "confidence": 0.7,
+          "last_updated": "2027-01-02T20:54:43.887567",
+          "query_used": "\"新华健康惠享重大疾病保险\" 怎么样 评测 对比",
+          "raw_snippet": ""
+        },
+        {
+          "field": "competitive_edge",
+          "value": [
+            "保障至终身，最高涵盖190种疾病",
+            "轻中重疾三级守护",
+            "支持9年、19年、29年交费",
+            "基本责任与可选责任可灵活组合"
+          ],
+          "source_url": "",
+          "source_type": "llm_inference",
+          "confidence": 0.88,
+          "last_updated": "2027-01-02T20:54:51.209903",
+          "query_used": null,
+          "raw_snippet": null
+        },
+        {
+          "field": "tags",
+          "value": [
+            "重疾险",
+            "终身保障",
+            "多次赔付",
+            "轻中重症",
+            "少儿特定疾病",
+            "特定失能疾病",
+            "长期交费"
+          ],
+          "source_url": "",
+          "source_type": "llm_inference",
+          "confidence": 0.88,
+          "last_updated": "2027-01-02T20:54:51.209931",
+          "query_used": null,
+          "raw_snippet": null
+        },
+        {
+          "field": "weakness",
+          "value": [
+            "等待期为180天",
+            "部分保障责任需附加选择"
+          ],
+          "source_url": "",
+          "source_type": "llm_inference",
+          "confidence": 0.88,
+          "last_updated": "2027-01-02T20:54:51.209929",
+          "query_used": null,
+          "raw_snippet": null
         }
       ],
       "key_benefits_confidence": 0.82,
       "key_benefits_source_type": "official",
       "key_benefits_last_updated": "2026-12-26T00:07:36.047200",
-      "coverage_amount": "健康福享重大疾病保险费率表 新华人寿保险股份有限公司\n|健康福享重大疾病保险费率表||||||||||||||||||\n|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|\n|份数：1份 保险期间：至被保险人70周岁 性别：男||||||||||||||||||\n|单位：元||||||||||||||||||\n| 一次交清 | 5年交 | 10年交 | 20年交 | 交费方式 投保年龄 |\n| 保险金额 | 保险费率 | 保险金额 | 保险费率 | 保险金额 | 保险费率 | 保险金额 | 保险费率 |\n| 出生满30天不满1周岁 | 2821 | 448 | 11828 | 440 | 22372 | 435 | 38901 | 426 |\n| 1 | 2774 | 446 | 11660 | 439 | 22008 | 433 | 38356 | 425 |\n| 2 | 2726 | 445 | 11436 | 437 | 21637 | 432 | 37617 | 423 | [...] \n健康福享重大疾病保险费率表 新华人寿保险股份有限公司\n||健康福享重大疾病保险费率表|||||||||||||||||\n|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|\n| 份数：1份 保险期间：至被保险人70周岁 性别：女 单位：元 |  |  |  | 5年交 | 10年交 | 20年交 | 一次交清 保险金额 | 交费方式 投保年龄 保险费率 | 保险金额 | 保险费率 | 保险金额 | 保险费率 | 保险金额 | 保险费率 |\n| 出生满30天不满1周岁 | 3671 | 436 | 15353 | 427 | 28973 | 421 | 50136 | 410 |\n| 1 | 3614 | 434 | 15118 | 425 | 28465 | 418 | 49372 | 408 |\n| 2 | 3550 | 432 | 14852 | 423 | 27966 | 416 | 48501 | 406 | [...] \n| 3 | 3482 | 430 | 14567 | 421 | 27430 | 414 | 47449 | 403 |\n| 4 | 3419 | 429 | 14268 | 419 | 26867 | 412 | 46467 | 401 |\n| 5 | 3346 | 427 | 13962 | 417 | 26288 | 410 | 45345 | 398 |\n| 6 | 3272 | 425 | 13652 | 415 | 25702 | 408 | 44326 | 396 |\n| 7 | 3197 | 423 | 13308 | 412 | 25051 | 405 | 43191 | 393 |\n| 8 | 3124 | 421 | 13002 | 410 | 24470 | 403 | 42073 | 390 |",
-      "coverage_amount_confidence": 0.82,
-      "coverage_amount_source_type": "official",
-      "coverage_amount_last_updated": "2026-12-26T00:07:37.620746",
+      "coverage_amount": "基本保额10万元起",
+      "coverage_amount_confidence": 0.88,
+      "coverage_amount_source_type": "llm_inference",
+      "coverage_amount_last_updated": "2027-01-02T20:54:51.209950",
       "premium_type": "均衡保费",
       "popularity_score": 4,
       "category": "个人",
       "sales_channel": "个险|银保|经纪",
       "premium_30m_20y": 5800,
-      "premium_30f_20y": 5104
+      "premium_30f_20y": 5104,
+      "listing_time": "2023-08",
+      "listing_time_confidence": 0.88,
+      "listing_time_source_type": "llm_inference",
+      "listing_time_last_updated": "2027-01-02T20:54:51.209896",
+      "delisting_reason_confidence": 0.7,
+      "delisting_reason_source_type": "official",
+      "delisting_reason_last_updated": "2027-01-02T20:54:46.212179",
+      "competitive_edge_confidence": 0.88,
+      "competitive_edge_source_type": "llm_inference",
+      "tags_confidence": 0.88,
+      "tags_source_type": "llm_inference",
+      "weakness_confidence": 0.88,
+      "weakness_source_type": "llm_inference",
+      "weakness_last_updated": "2027-01-02T20:54:51.209929"
     },
     {
       "name": "新华健康新享重大疾病保险",
@@ -118018,8 +117987,9 @@
       "highlights": "保障120种重疾+60种轻症，含身故责任，大公司新华人寿品牌服务有保障",
       "suitable_for": "25-50岁家庭经济支柱，基础健康保障规划",
       "weakness": [
-        "等待期180天较长",
-        "相比90天等待期产品稍逊"
+        "互联网渠道可能受监管新规影响而停售",
+        "交费期仅支持9年或19年",
+        "投保年龄存在上限"
       ],
       "sales_tip": "适合作为家庭基础保障配置，向客户强调\"保障全面+大公司服务\"双重价值",
       "premium_reference": {
@@ -118038,19 +118008,23 @@
       "coverage_period_guaranteed_renewable": false,
       "validity_status": "在售常规",
       "tags": [
+        "重疾险",
         "终身保障",
-        "健康险",
-        "疾病保险",
-        "大公司品牌",
-        "重疾险"
+        "轻中重症三级保障",
+        "多次赔付",
+        "恶性肿瘤额外赔",
+        "特定看护疾病",
+        "新华人寿"
       ],
       "competitive_edge": [
-        "保障120种重疾+60种轻症，含身故责任，大公司新华人寿品牌服务有保障",
-        "大公司品牌（服务有保障）"
+        "终身保障",
+        "覆盖190种轻中重度疾病",
+        "轻症最高赔付6次",
+        "可选重度恶性肿瘤和特定看护疾病额外保障"
       ],
-      "tags_last_updated": "2026-11-30T16:03:45.441902+00:00",
+      "tags_last_updated": "2027-01-02T20:55:03.503441",
       "tags_verified_at": "2026-11-30T16:03:45.441902+00:00",
-      "competitive_edge_last_updated": "2026-11-30T16:03:45.441902+00:00",
+      "competitive_edge_last_updated": "2027-01-02T20:55:03.503432",
       "competitive_edge_verified_at": "2026-11-30T16:03:45.441902+00:00",
       "enriched_sources": [
         {
@@ -118072,6 +118046,93 @@
           "last_updated": "2026-12-26T00:07:44.121126",
           "query_used": "\"新华健康新享重大疾病保险\" \"新华人寿保险\" 条款 费率 site:www.newchinalife.com",
           "raw_snippet": null
+        },
+        {
+          "field": "coverage_amount",
+          "value": "基本保险金额，重疾保险金为100%基本保险金额；可选重度恶性肿瘤额外给付50%基本保险金额",
+          "source_url": "",
+          "source_type": "llm_inference",
+          "confidence": 0.78,
+          "last_updated": "2027-01-02T20:55:03.503443",
+          "query_used": null,
+          "raw_snippet": null
+        },
+        {
+          "field": "listing_time",
+          "value": "2021-12",
+          "source_url": "",
+          "source_type": "llm_inference",
+          "confidence": 0.78,
+          "last_updated": "2027-01-02T20:55:03.503361",
+          "query_used": null,
+          "raw_snippet": null
+        },
+        {
+          "field": "delisting_reason",
+          "value": "监管合规要求",
+          "source_url": "",
+          "source_type": "llm_inference",
+          "confidence": 0.78,
+          "last_updated": "2027-01-02T20:55:03.503407",
+          "query_used": null,
+          "raw_snippet": null
+        },
+        {
+          "field": "competitive_edge",
+          "value": "首页 测评 重疾保险\n\n# 新华健康新享重大疾病保险缺点是什么？怎么买？\n\n  原创 : 宁琳   联系小编   2025-07-24 00:43:27  阅读(1089)\n\n首先，保险费用相对较高，对于一些经济条件较差的人来说可能会造成一定的经济负担。 其次，保险责任范围有限，只针对特定的重大疾病，对于其他疾病或意外事故无法提供保障。\n\n新华健康新享重大疾病保险是一种针对重大疾病的保险产品，旨在为投保人提供全面的保障和经济支持。然而，就像任何一种保险产品一样，新华健康新享重大疾病保险也存在一些缺点。下面我们一起来看看新华健康新享重大疾病保险缺点是什么？\n\n### 一、新华健康新享重大疾病保险缺点是什么\n\n首先，保险费用相对较高，对于一些经济条件较差的人来说可能会造成一定的经济负担。\n\n其次，保险责任范围有限，只针对特定的重大疾病，对于其他疾病或意外事故无法提供保障。\n\n此外，保险合同中的条款较为复杂，需要投保人仔细阅读和理解，以免发生纠纷。",
+          "source_url": "https://www.bzfwy.com/195980.html",
+          "source_type": "news",
+          "confidence": 0.7,
+          "last_updated": "2027-01-02T20:54:56.328964",
+          "query_used": "\"新华健康新享重大疾病保险\" 怎么样 评测 对比",
+          "raw_snippet": ""
+        },
+        {
+          "field": "competitive_edge",
+          "value": [
+            "终身保障",
+            "覆盖190种轻中重度疾病",
+            "轻症最高赔付6次",
+            "可选重度恶性肿瘤和特定看护疾病额外保障"
+          ],
+          "source_url": "",
+          "source_type": "llm_inference",
+          "confidence": 0.78,
+          "last_updated": "2027-01-02T20:55:03.503412",
+          "query_used": null,
+          "raw_snippet": null
+        },
+        {
+          "field": "tags",
+          "value": [
+            "重疾险",
+            "终身保障",
+            "轻中重症三级保障",
+            "多次赔付",
+            "恶性肿瘤额外赔",
+            "特定看护疾病",
+            "新华人寿"
+          ],
+          "source_url": "",
+          "source_type": "llm_inference",
+          "confidence": 0.78,
+          "last_updated": "2027-01-02T20:55:03.503435",
+          "query_used": null,
+          "raw_snippet": null
+        },
+        {
+          "field": "weakness",
+          "value": [
+            "互联网渠道可能受监管新规影响而停售",
+            "交费期仅支持9年或19年",
+            "投保年龄存在上限"
+          ],
+          "source_url": "",
+          "source_type": "llm_inference",
+          "confidence": 0.78,
+          "last_updated": "2027-01-02T20:55:03.503433",
+          "query_used": null,
+          "raw_snippet": null
         }
       ],
       "key_benefits_confidence": 0.82,
@@ -118080,13 +118141,28 @@
       "coverage_amount": "健康福享重大疾病保险费率表 新华人寿保险股份有限公司\n|健康福享重大疾病保险费率表||||||||||||||||||\n|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|\n|份数：1份 保险期间：至被保险人70周岁 性别：男||||||||||||||||||\n|单位：元||||||||||||||||||\n| 一次交清 | 5年交 | 10年交 | 20年交 | 交费方式 投保年龄 |\n| 保险金额 | 保险费率 | 保险金额 | 保险费率 | 保险金额 | 保险费率 | 保险金额 | 保险费率 |\n| 出生满30天不满1周岁 | 2821 | 448 | 11828 | 440 | 22372 | 435 | 38901 | 426 |\n| 1 | 2774 | 446 | 11660 | 439 | 22008 | 433 | 38356 | 425 |\n| 2 | 2726 | 445 | 11436 | 437 | 21637 | 432 | 37617 | 423 | [...] \n健康福享重大疾病保险费率表 新华人寿保险股份有限公司\n||健康福享重大疾病保险费率表|||||||||||||||||\n|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|\n| 份数：1份 保险期间：至被保险人70周岁 性别：女 单位：元 |  |  |  | 5年交 | 10年交 | 20年交 | 一次交清 保险金额 | 交费方式 投保年龄 保险费率 | 保险金额 | 保险费率 | 保险金额 | 保险费率 | 保险金额 | 保险费率 |\n| 出生满30天不满1周岁 | 3671 | 436 | 15353 | 427 | 28973 | 421 | 50136 | 410 |\n| 1 | 3614 | 434 | 15118 | 425 | 28465 | 418 | 49372 | 408 |\n| 2 | 3550 | 432 | 14852 | 423 | 27966 | 416 | 48501 | 406 | [...] \n| 3 | 3482 | 430 | 14567 | 421 | 27430 | 414 | 47449 | 403 |\n| 4 | 3419 | 429 | 14268 | 419 | 26867 | 412 | 46467 | 401 |\n| 5 | 3346 | 427 | 13962 | 417 | 26288 | 410 | 45345 | 398 |\n| 6 | 3272 | 425 | 13652 | 415 | 25702 | 408 | 44326 | 396 |\n| 7 | 3197 | 423 | 13308 | 412 | 25051 | 405 | 43191 | 393 |\n| 8 | 3124 | 421 | 13002 | 410 | 24470 | 403 | 42073 | 390 |",
       "coverage_amount_confidence": 0.82,
       "coverage_amount_source_type": "official",
-      "coverage_amount_last_updated": "2026-12-26T00:07:44.121126",
+      "coverage_amount_last_updated": "2027-01-02T20:55:03.503449",
       "premium_type": "均衡保费",
       "popularity_score": 3,
       "category": "个人",
       "sales_channel": "个险|银保|经纪",
       "premium_30m_20y": 31200,
-      "premium_30f_20y": 27456
+      "premium_30f_20y": 27456,
+      "listing_time": "2021-12",
+      "listing_time_confidence": 0.78,
+      "listing_time_source_type": "llm_inference",
+      "listing_time_last_updated": "2027-01-02T20:55:03.503403",
+      "delisting_reason": "监管合规要求",
+      "delisting_reason_confidence": 0.78,
+      "delisting_reason_source_type": "llm_inference",
+      "delisting_reason_last_updated": "2027-01-02T20:55:03.503410",
+      "competitive_edge_confidence": 0.78,
+      "competitive_edge_source_type": "llm_inference",
+      "tags_confidence": 0.78,
+      "tags_source_type": "llm_inference",
+      "weakness_confidence": 0.78,
+      "weakness_source_type": "llm_inference",
+      "weakness_last_updated": "2027-01-02T20:55:03.503433"
     },
     {
       "name": "新华多倍保重大疾病保险",
@@ -118131,8 +118207,8 @@
       "highlights": "重疾分6组最高赔6次，120种重疾+轻症全覆盖，多次赔付保障责任丰富",
       "suitable_for": "25-50岁家庭经济支柱，基础健康保障规划",
       "weakness": [
-        "等待期180天较长",
-        "相比90天等待期产品稍逊"
+        "长期缴费可能带来一定缴费压力",
+        "产品条款与保障结构较复杂"
       ],
       "sales_tip": "适合作为家庭基础保障配置，向客户强调\"保障全面+大公司服务\"双重价值",
       "premium_reference": {
@@ -118151,23 +118227,22 @@
       "coverage_period_guaranteed_renewable": false,
       "validity_status": "在售老品",
       "tags": [
+        "重疾险",
         "多次赔付",
-        "保费豁免",
         "终身保障",
-        "健康险",
-        "疾病保险",
-        "大公司品牌",
-        "重疾险"
+        "重大疾病保障",
+        "分级赔付",
+        "新华保险"
       ],
       "competitive_edge": [
-        "重疾分6组最高赔6次，120种重疾+轻症全覆盖，多次赔付保障责任丰富",
-        "多次赔付",
-        "保费豁免",
-        "大公司品牌（服务有保障）"
+        "覆盖疾病种类多",
+        "针对不同病组进行多次赔付",
+        "保障病种丰富、分级守护",
+        "提供终身健康保障"
       ],
-      "tags_last_updated": "2026-11-30T16:03:45.441903+00:00",
+      "tags_last_updated": "2027-01-02T20:55:15.962656",
       "tags_verified_at": "2026-11-30T16:03:45.441903+00:00",
-      "competitive_edge_last_updated": "2026-11-30T16:03:45.441903+00:00",
+      "competitive_edge_last_updated": "2027-01-02T20:55:15.962644",
       "competitive_edge_verified_at": "2026-11-30T16:03:45.441903+00:00",
       "enriched_sources": [
         {
@@ -118189,6 +118264,71 @@
           "last_updated": "2026-12-26T00:07:49.242666",
           "query_used": "\"新华多倍保重大疾病保险\" site:www.newchinalife.com",
           "raw_snippet": null
+        },
+        {
+          "field": "listing_time",
+          "value": "2016-06",
+          "source_url": "",
+          "source_type": "llm_inference",
+          "confidence": 0.88,
+          "last_updated": "2027-01-02T20:55:15.962549",
+          "query_used": null,
+          "raw_snippet": null
+        },
+        {
+          "field": "competitive_edge",
+          "value": [
+            "覆盖疾病种类多",
+            "针对不同病组进行多次赔付",
+            "保障病种丰富、分级守护",
+            "提供终身健康保障"
+          ],
+          "source_url": "",
+          "source_type": "llm_inference",
+          "confidence": 0.88,
+          "last_updated": "2027-01-02T20:55:15.962617",
+          "query_used": null,
+          "raw_snippet": null
+        },
+        {
+          "field": "tags",
+          "value": [
+            "重疾险",
+            "多次赔付",
+            "终身保障",
+            "重大疾病保障",
+            "分级赔付",
+            "新华保险"
+          ],
+          "source_url": "",
+          "source_type": "llm_inference",
+          "confidence": 0.88,
+          "last_updated": "2027-01-02T20:55:15.962650",
+          "query_used": null,
+          "raw_snippet": null
+        },
+        {
+          "field": "weakness",
+          "value": [
+            "长期缴费可能带来一定缴费压力",
+            "产品条款与保障结构较复杂"
+          ],
+          "source_url": "",
+          "source_type": "llm_inference",
+          "confidence": 0.88,
+          "last_updated": "2027-01-02T20:55:15.962648",
+          "query_used": null,
+          "raw_snippet": null
+        },
+        {
+          "field": "original_name",
+          "value": "多倍保障重大疾病保险",
+          "source_url": "",
+          "source_type": "llm_inference",
+          "confidence": 0.88,
+          "last_updated": "2027-01-02T20:55:15.962657",
+          "query_used": null,
+          "raw_snippet": null
         }
       ],
       "key_benefits_confidence": 0.82,
@@ -118203,7 +118343,25 @@
       "category": "个人",
       "sales_channel": "个险|银保|经纪",
       "premium_30m_20y": 5800,
-      "premium_30f_20y": 5104
+      "premium_30f_20y": 5104,
+      "listing_time": "2016-06",
+      "listing_time_confidence": 0.88,
+      "listing_time_source_type": "llm_inference",
+      "listing_time_last_updated": "2027-01-02T20:55:15.962609",
+      "delisting_reason_confidence": 0.7,
+      "delisting_reason_source_type": "news",
+      "delisting_reason_last_updated": "2027-01-02T20:55:10.985635",
+      "competitive_edge_confidence": 0.88,
+      "competitive_edge_source_type": "llm_inference",
+      "tags_confidence": 0.88,
+      "tags_source_type": "llm_inference",
+      "weakness_confidence": 0.88,
+      "weakness_source_type": "llm_inference",
+      "weakness_last_updated": "2027-01-02T20:55:15.962648",
+      "original_name": "多倍保障重大疾病保险",
+      "original_name_confidence": 0.88,
+      "original_name_source_type": "llm_inference",
+      "original_name_last_updated": "2027-01-02T20:55:15.962657"
     },
     {
       "name": "泰康附加健康心享2024医疗保险（费率可调）",
@@ -118356,19 +118514,12 @@
       "highlights": "保障120种重疾+60种轻症，含身故责任，大公司泰康人寿品牌服务有保障",
       "suitable_for": "25-50岁家庭经济支柱，基础健康保障规划",
       "weakness": [
-        "无明显缺点",
-        "大公司产品条款规范",
-        "服务稳定"
+        "仅在发生合同约定风险后提供保费豁免，不属于独立疾病给付型保障",
+        "投保人与被豁免合同投保人须为同一人，投保关系限制较严",
+        "保险期间及保额与被豁免合同挂钩，单独投保的灵活性有限"
       ],
       "sales_tip": "适合作为家庭基础保障配置，向客户强调\"保障全面+大公司服务\"双重价值",
-      "premium_reference": {
-        "age_30_male_20y": 1800,
-        "age_30_female_20y": 1500,
-        "age_40_male_20y": 2600,
-        "age_40_female_20y": 2200,
-        "age_50_male_10y": null,
-        "note": "重疾豁免保费型产品"
-      },
+      "premium_reference": "年缴805元",
       "min_coverage": null,
       "max_coverage": null,
       "coverage_period_duration_value": null,
@@ -118377,18 +118528,23 @@
       "coverage_period_guaranteed_renewable": false,
       "validity_status": "在售新品",
       "tags": [
-        "大公司品牌",
-        "健康险",
+        "重疾险",
+        "豁免保费",
         "疾病保险",
-        "重疾险"
+        "轻中重症豁免",
+        "高残身故豁免",
+        "长期缴费",
+        "泰康人寿"
       ],
       "competitive_edge": [
-        "保障120种重疾+60种轻症，含身故责任，大公司泰康人寿品牌服务有保障",
-        "大公司品牌（服务有保障）"
+        "覆盖轻症、中症、重疾、高残及身故五类豁免情形",
+        "投保后发生约定风险可豁免主合同剩余保费，确保主合同继续有效",
+        "投保年龄18至75周岁，适用人群广泛",
+        "支持一次性交及2至29年分期交，缴费期间灵活"
       ],
-      "tags_last_updated": "2026-11-30T16:03:45.441906+00:00",
+      "tags_last_updated": "2027-01-02T20:55:30.831735",
       "tags_verified_at": "2026-11-30T16:03:45.441906+00:00",
-      "competitive_edge_last_updated": "2026-11-30T16:03:45.441906+00:00",
+      "competitive_edge_last_updated": "2027-01-02T20:55:30.831722",
       "competitive_edge_verified_at": "2026-11-30T16:03:45.441906+00:00",
       "enriched_sources": [
         {
@@ -118410,6 +118566,103 @@
           "last_updated": "2026-12-26T00:07:57.325627",
           "query_used": "\"泰康健康相伴2024豁免保费疾病保险\" \"泰康人寿保险\" 条款 费率 site:www.taikang.com",
           "raw_snippet": null
+        },
+        {
+          "field": "coverage_amount",
+          "value": "基本保险金额为被豁免合同的年交保险费，示例为1万元；豁免剩余16期保险费共16万元",
+          "source_url": "",
+          "source_type": "llm_inference",
+          "confidence": 0.78,
+          "last_updated": "2027-01-02T20:55:30.831740",
+          "query_used": null,
+          "raw_snippet": null
+        },
+        {
+          "field": "delisting_reason",
+          "value": "# 《泰康健康相伴 2023 豁免保费疾病保险》 产品停售原因及后续服务措施\n一、停止销售的原因 由于产品的更新换代，公司决定自 2024 年 8 月 31 日起 停止销售《泰康健康相伴 2023 豁免保费疾病保险》产品。\n\n二、停止销售的后续服务措施 公司在决定停售前已经与各相关部门、分支机构进行了 充分沟通，将切实做好产品停售后有效保单的维护工作，保 障客户权益。同时要求各分公司务必规范销售，合理引导， 严禁利用公司停售进行不实宣传和销售误导。",
+          "source_url": "https://www.taikanglife.com/uploader/pubProductFile/2024/08/31/ff078d0b-bfcf-4459-841f-25748e7b0de2.pdf",
+          "source_type": "news",
+          "confidence": 0.7,
+          "last_updated": "2027-01-02T20:55:19.228076",
+          "query_used": "\"泰康健康相伴2024豁免保费疾病保险\" 停售 下架",
+          "raw_snippet": ""
+        },
+        {
+          "field": "competitive_edge",
+          "value": "鑫享世家（分红型）：是一款终身寿险产品，兼具“保障”与“储备”两大功能，致力保障客户资金安全，下有确定现价，上有分红可期（非保证），为客户带来相对稳定的长久财富保障。\n\n豁免、医疗“双+”：保障加码让爱无忧\n\n在此基础上，“双加双享”保险方案还创新性引入豁免险（“健康相伴2024”）和医疗险（“健康心享2024”），即“双加”设计，进一步提升保障的全面性和实用性。\n\n豁免：健康相伴2024豁免险的加入，为客户提供了更加人性化的保障。这款豁免险覆盖了投保人轻症、中症、重疾、高残、身故五大豁免情形，一旦投保人遭遇不幸，被豁免合同的后续保费将自动豁免，被豁免合同继续有效，确保被豁免合同被保人的保障不受影响。这一设计为客户缓解了一定的后顾之忧，体现了泰康人寿对客户的人性化关怀。\n\n健康相伴2024特点显著：投保年龄（被豁免保险合同投保人年龄）广泛，为18周岁（含）至75周岁（含）；交费期间灵活，从1年至29年；豁免情形广泛：豁免覆盖五大风险场景，为客户提供全方位保障；彰显福利特性，以较低的成本助投保人“减负”。",
+          "source_url": "https://xinwen.bjd.com.cn/content/s675178dce4b00bb8087b2de3.html",
+          "source_type": "news",
+          "confidence": 0.7,
+          "last_updated": "2027-01-02T20:55:21.211836",
+          "query_used": "\"泰康健康相伴2024豁免保费疾病保险\" 怎么样 评测 对比",
+          "raw_snippet": ""
+        },
+        {
+          "field": "competitive_edge",
+          "value": "鑫享世家（分红型）：是一款终身寿险产品，兼具“保障”与“储备”两大功能，致力保障客户资金安全，下有确定现价，上有分红可期（非保证），为客户带来相对稳定的长久财富保障。\n\n豁免、医疗“双+”\n\n保障加码，让爱无忧\n\n在此基础上，“双加双享”保险方案还创新性引入豁免险（“健康相伴2024”）和医疗险（“健康心享2024”），即“双加”设计，进一步提升保障的全面性和实用性。\n\n+豁免：健康相伴2024豁免险的加入，为客户提供了更加人性化的保障。这款豁免险覆盖了投保人轻症、中症、重疾、高残、身故五大豁免情形，一旦投保人遭遇不幸，被豁免合同的后续保费将自动豁免，被豁免合同继续有效，确保被豁免合同被保人的保障不受影响。这一设计为客户解除一定后顾之忧，体现了泰康人寿对客户的人性化关怀。\n\n健康相伴2024特点显著：投保年龄（被豁免保险合同投保人年龄）广泛，为18周岁（含）至75周岁（含）；交费期间灵活，从1年至29年；豁免情形广泛：豁免覆盖五大风险场景，为客户提供全方位保障；彰显福利特性，以较低的成本助投保人“减负”。",
+          "source_url": "http://www.hxnews.com/news/jrpd/yxdt/202412/04/2183705.shtml",
+          "source_type": "news",
+          "confidence": 0.7,
+          "last_updated": "2027-01-02T20:55:21.211849",
+          "query_used": "\"泰康健康相伴2024豁免保费疾病保险\" 怎么样 评测 对比",
+          "raw_snippet": ""
+        },
+        {
+          "field": "competitive_edge",
+          "value": [
+            "覆盖轻症、中症、重疾、高残及身故五类豁免情形",
+            "投保后发生约定风险可豁免主合同剩余保费，确保主合同继续有效",
+            "投保年龄18至75周岁，适用人群广泛",
+            "支持一次性交及2至29年分期交，缴费期间灵活"
+          ],
+          "source_url": "",
+          "source_type": "llm_inference",
+          "confidence": 0.78,
+          "last_updated": "2027-01-02T20:55:30.831656",
+          "query_used": null,
+          "raw_snippet": null
+        },
+        {
+          "field": "tags",
+          "value": [
+            "重疾险",
+            "豁免保费",
+            "疾病保险",
+            "轻中重症豁免",
+            "高残身故豁免",
+            "长期缴费",
+            "泰康人寿"
+          ],
+          "source_url": "",
+          "source_type": "llm_inference",
+          "confidence": 0.78,
+          "last_updated": "2027-01-02T20:55:30.831729",
+          "query_used": null,
+          "raw_snippet": null
+        },
+        {
+          "field": "weakness",
+          "value": [
+            "仅在发生合同约定风险后提供保费豁免，不属于独立疾病给付型保障",
+            "投保人与被豁免合同投保人须为同一人，投保关系限制较严",
+            "保险期间及保额与被豁免合同挂钩，单独投保的灵活性有限"
+          ],
+          "source_url": "",
+          "source_type": "llm_inference",
+          "confidence": 0.78,
+          "last_updated": "2027-01-02T20:55:30.831726",
+          "query_used": null,
+          "raw_snippet": null
+        },
+        {
+          "field": "premium_reference",
+          "value": "年缴805元",
+          "source_url": "",
+          "source_type": "llm_inference",
+          "confidence": 0.78,
+          "last_updated": "2027-01-02T20:55:30.831739",
+          "query_used": null,
+          "raw_snippet": null
         }
       ],
       "key_benefits_confidence": 0.82,
@@ -118418,13 +118671,29 @@
       "coverage_amount": "90 天 被保人罹患特定疾病，有检查 需求即可联系PMA 启动服务 服务注意事项 1、若涉及服务除外、条款免责事项、在等待期内出险等情况，将不能享受健康服务； 2、若诊断证明不符合服务启动条件的，将不能享受健康服务； 3、若申请服务的医院、医生或药品、治疗方式等未在保险公司覆盖清单内，将不能享 受此项服务； 4、健康服务相关时效与要求须在相关医院规定下协调，如违反医院规定，则无法提供 相关服务。 5、泰康在线仅提供健康服务的协调沟通，不干涉医院内治疗、诊断等相关医疗行为， 医疗服务请遵守医院规定。 客户须知 1.\n健康服务是泰康在线财产保险股份有限公司（以下简称“泰康在线”）向客户提供 的保单增值服务，并非泰康在线应当承担的保险义务。客户向泰康在线申请健康服 务，应当符合泰康在线的要求与条件，认可本服务手册。 2.\n客户出险情况不符合泰康在线健康服务条件的，泰康在线有权拒绝提供相关健康 服务。 3.\n泰康在线向客户提供的所有健康服务，并不必然代表客户可获得保险理赔。客户 申请理赔，应当按照泰康在线要求履行理赔手续。 4. [...] 专业陪诊 根据客户需求，在客户就医过程中全程陪同，协助完 成导诊、检查、取药等全程就医环节，本服务随专家 门诊一起提供，不可单独使用； 专家病房（含 手术病房加 急） 根据客户的需求，在开出住院单的前提下，10 个工 作日内提供指定网络医院内住院加急服务； 2.2 服务规则 服务项目 服务使用人 服务等待期 服务启动条件 就医路径规划 被保人及其家人 无 无 专家门诊 被保人 30 天 有就医需求即可 专业陪诊 被保人 30 天 随专家门诊一起提供服务， 不可单独使用 专家病房（含手 术病房加急） 被保人 30 天 需开出住院单 2.3 服务流程 第一步、服务申请 客户通过PMA 就医助理提交全国找医服务申请； 第二步、提交材料，具体材料要求如下： ①被保险人身份证； ②就诊人意向就诊医院、科室； ③（如有）就诊人相关病历及诊断证明，门急诊病历或出院记录、具有相应资质的医 生出具的疾病诊断证明书，以及与该疾病诊断证明书相关的病理显微镜检查、血液检 验及其他科学方法检验报告。 [...] 复旦大学附属华山医院 中山大学附属第一医院 浙江大学医学院附属第一医院 浙江大学医学院附属第二医院 北京大学第一医院 空军军医大学西京医院 北京大学第三医院 骨科、运动医学 中南大学湘雅医院 中国医科大学附属第一医院 上海交通大学医学院附属仁济医院 南方医科大学南方医院 郑州大学第一附属医院 中南大学湘雅二医院 北京大学人民医院 血液科 江苏省人民医院（南京医科大学第一附属 医院） 上海交通大学医学院附属第九人民医院 山东大学齐鲁医院 中国医学科学院肿瘤医院 肿瘤内科、肝胆外科、结直肠外科、泌尿外 科、头颈外科、胸外科 首都医科大学附属北京天坛医院 神经内科、神经外科 中山大学肿瘤防治中心 肿瘤内科 复旦大学附属肿瘤医院 肿瘤内科 陆军军医大学第一附属医院 中国医学科学院阜外医院 心血管科 广州医科大学附属第一医院 上海市第六人民医院 中国医科大学附属盛京医院 广东省人民医院 南京大学医学院附属鼓楼医院 首都医科大学附属北京同仁医院 耳鼻喉科、眼底科、小儿眼科 首都医科大学宣武医院 神经内科、神经外科 四川省医学科学院·四川省人民医院 海军军医大学第一附属医院 武汉大学人民医院",
       "coverage_amount_confidence": 0.82,
       "coverage_amount_source_type": "official",
-      "coverage_amount_last_updated": "2026-12-26T00:07:57.325627",
+      "coverage_amount_last_updated": "2027-01-02T20:55:30.831748",
       "premium_type": "均衡保费",
       "popularity_score": 3,
       "category": "个人",
       "sales_channel": "个险|银保|经纪",
       "premium_30m_20y": 5800,
-      "premium_30f_20y": 5104
+      "premium_30f_20y": 5104,
+      "listing_time_confidence": 0.7,
+      "listing_time_source_type": "news",
+      "listing_time_last_updated": "2027-01-02T20:55:23.519495",
+      "delisting_reason_confidence": 0.7,
+      "delisting_reason_source_type": "news",
+      "delisting_reason_last_updated": "2027-01-02T20:55:23.519563",
+      "competitive_edge_confidence": 0.78,
+      "competitive_edge_source_type": "llm_inference",
+      "tags_confidence": 0.78,
+      "tags_source_type": "llm_inference",
+      "weakness_confidence": 0.78,
+      "weakness_source_type": "llm_inference",
+      "weakness_last_updated": "2027-01-02T20:55:30.831726",
+      "premium_reference_confidence": 0.78,
+      "premium_reference_source_type": "llm_inference",
+      "premium_reference_last_updated": "2027-01-02T20:55:30.831739"
     },
     {
       "name": "泰康惠健康重大疾病保险",
@@ -118576,8 +118845,9 @@
       "highlights": "重疾分6组最高赔6次，120种重疾+轻症全覆盖，多次赔付保障责任丰富",
       "suitable_for": "25-50岁家庭经济支柱，基础健康保障规划",
       "weakness": [
-        "分组多次赔付注意疾病分组",
-        "同组分疾病只赔一次"
+        "保障责任较为单一，无可选责任",
+        "价格偏贵",
+        "缺失慢性肾功能衰竭、昏迷48小时、单耳失聪等高发轻中症"
       ],
       "sales_tip": "适合作为家庭基础保障配置，向客户强调\"保障全面+大公司服务\"双重价值",
       "premium_reference": {
@@ -118596,30 +118866,117 @@
       "coverage_period_guaranteed_renewable": false,
       "validity_status": "在售新品",
       "tags": [
+        "重疾险",
         "终身保障",
-        "轻症保障",
-        "健康险",
-        "疾病保险",
-        "大公司品牌",
-        "中症保障",
-        "重疾险"
+        "多次赔付",
+        "重疾分组",
+        "豁免保费",
+        "失能额外赔",
+        "太平人寿"
       ],
       "competitive_edge": [
-        "重疾分6组最高赔6次，120种重疾+轻症全覆盖，多次赔付保障责任丰富",
-        "轻症保障",
-        "中症保障",
-        "大公司品牌（服务有保障）"
+        "120种重疾分6组，最多可赔付6次",
+        "重疾、中症、轻症合计保障180种疾病",
+        "确诊轻症、中症或重疾后可豁免后续保费",
+        "特定失能疾病可额外赔付50%基本保额"
       ],
-      "tags_last_updated": "2026-11-30T16:03:45.441908+00:00",
+      "tags_last_updated": "2027-01-02T20:55:44.401338",
       "tags_verified_at": "2026-11-30T16:03:45.441908+00:00",
-      "competitive_edge_last_updated": "2026-11-30T16:03:45.441908+00:00",
+      "competitive_edge_last_updated": "2027-01-02T20:55:44.401328",
       "competitive_edge_verified_at": "2026-11-30T16:03:45.441908+00:00",
       "premium_type": "均衡保费",
       "popularity_score": 4,
       "category": "个人",
       "sales_channel": "个险|银保|经纪",
       "premium_30m_20y": 5800,
-      "premium_30f_20y": 5104
+      "premium_30f_20y": 5104,
+      "enriched_sources": [
+        {
+          "field": "listing_time",
+          "value": "2024",
+          "source_url": "",
+          "source_type": "llm_inference",
+          "confidence": 0.9,
+          "last_updated": "2027-01-02T20:55:44.401258",
+          "query_used": null,
+          "raw_snippet": null
+        },
+        {
+          "field": "competitive_edge",
+          "value": [
+            "120种重疾分6组，最多可赔付6次",
+            "重疾、中症、轻症合计保障180种疾病",
+            "确诊轻症、中症或重疾后可豁免后续保费",
+            "特定失能疾病可额外赔付50%基本保额"
+          ],
+          "source_url": "",
+          "source_type": "llm_inference",
+          "confidence": 0.9,
+          "last_updated": "2027-01-02T20:55:44.401305",
+          "query_used": null,
+          "raw_snippet": null
+        },
+        {
+          "field": "tags",
+          "value": [
+            "重疾险",
+            "终身保障",
+            "多次赔付",
+            "重疾分组",
+            "豁免保费",
+            "失能额外赔",
+            "太平人寿"
+          ],
+          "source_url": "",
+          "source_type": "llm_inference",
+          "confidence": 0.9,
+          "last_updated": "2027-01-02T20:55:44.401332",
+          "query_used": null,
+          "raw_snippet": null
+        },
+        {
+          "field": "weakness",
+          "value": [
+            "保障责任较为单一，无可选责任",
+            "价格偏贵",
+            "缺失慢性肾功能衰竭、昏迷48小时、单耳失聪等高发轻中症"
+          ],
+          "source_url": "",
+          "source_type": "llm_inference",
+          "confidence": 0.9,
+          "last_updated": "2027-01-02T20:55:44.401330",
+          "query_used": null,
+          "raw_snippet": null
+        },
+        {
+          "field": "coverage_amount",
+          "value": "基本保额；重疾每次赔基本保额，特定失能疾病可赔基本保额的150%",
+          "source_url": "",
+          "source_type": "llm_inference",
+          "confidence": 0.9,
+          "last_updated": "2027-01-02T20:55:44.401340",
+          "query_used": null,
+          "raw_snippet": null
+        }
+      ],
+      "listing_time": "2024",
+      "listing_time_confidence": 0.9,
+      "listing_time_source_type": "llm_inference",
+      "listing_time_last_updated": "2027-01-02T20:55:44.401299",
+      "delisting_reason_confidence": 0.7,
+      "delisting_reason_source_type": "news",
+      "delisting_reason_last_updated": "2027-01-02T20:55:38.447406",
+      "competitive_edge_confidence": 0.9,
+      "competitive_edge_source_type": "llm_inference",
+      "tags_confidence": 0.9,
+      "tags_source_type": "llm_inference",
+      "weakness_confidence": 0.9,
+      "weakness_source_type": "llm_inference",
+      "weakness_last_updated": "2027-01-02T20:55:44.401330",
+      "coverage_amount": "基本保额；重疾每次赔基本保额，特定失能疾病可赔基本保额的150%",
+      "coverage_amount_confidence": 0.9,
+      "coverage_amount_source_type": "llm_inference",
+      "coverage_amount_last_updated": "2027-01-02T20:55:44.401340"
     },
     {
       "name": "太平福寿连连两全保险",
@@ -118862,8 +119219,9 @@
       "highlights": "重疾分6组最高赔6次，120种重疾+轻症全覆盖，多次赔付保障责任丰富",
       "suitable_for": "25-50岁家庭经济支柱，基础健康保障规划",
       "weakness": [
-        "分组多次赔付注意疾病分组",
-        "同组分疾病只赔一次"
+        "轻症和中症保障需选择附加责任",
+        "多次重大疾病保障需选择附加责任",
+        "具体基本保额及保费价格未披露"
       ],
       "sales_tip": "适合作为家庭基础保障配置，向客户强调\"保障全面+大公司服务\"双重价值",
       "premium_reference": {
@@ -118882,24 +119240,23 @@
       "coverage_period_guaranteed_renewable": false,
       "validity_status": "在售新品",
       "tags": [
-        "多次赔付",
-        "保费豁免",
+        "重疾险",
         "终身保障",
-        "轻症保障",
-        "健康险",
-        "疾病保险",
-        "中症保障",
-        "重疾险"
+        "多次赔付",
+        "轻症赔付",
+        "中症赔付",
+        "保费豁免",
+        "灵活缴费"
       ],
       "competitive_edge": [
-        "重疾分6组最高赔6次，120种重疾+轻症全覆盖，多次赔付保障责任丰富",
-        "多次赔付",
-        "轻症保障",
-        "中症保障"
+        "覆盖120种重大疾病",
+        "可选轻症和中症多次赔付",
+        "可选多次重大疾病赔付",
+        "终身保障且交费期限灵活"
       ],
-      "tags_last_updated": "2026-11-30T16:03:45.441912+00:00",
+      "tags_last_updated": "2027-01-02T20:55:56.747851",
       "tags_verified_at": "2026-11-30T16:03:45.441912+00:00",
-      "competitive_edge_last_updated": "2026-11-30T16:03:45.441912+00:00",
+      "competitive_edge_last_updated": "2027-01-02T20:55:56.747841",
       "competitive_edge_verified_at": "2026-11-30T16:03:45.441912+00:00",
       "premium_type": "均衡保费",
       "popularity_score": 4,
@@ -118927,6 +119284,93 @@
           "last_updated": "2026-12-26T00:08:11.492572",
           "query_used": "\"阳光人寿阳光保2024重大疾病保险\" \"阳光人寿保险\" 条款 费率 site:www.sinosig.com",
           "raw_snippet": null
+        },
+        {
+          "field": "coverage_amount",
+          "value": "基本保额；身故或全残按基本保额或已交保费给付",
+          "source_url": "",
+          "source_type": "llm_inference",
+          "confidence": 0.72,
+          "last_updated": "2027-01-02T20:55:56.747852",
+          "query_used": null,
+          "raw_snippet": null
+        },
+        {
+          "field": "listing_time",
+          "value": "2024",
+          "source_url": "",
+          "source_type": "llm_inference",
+          "confidence": 0.72,
+          "last_updated": "2027-01-02T20:55:56.747761",
+          "query_used": null,
+          "raw_snippet": null
+        },
+        {
+          "field": "delisting_reason",
+          "value": "产品升级迭代",
+          "source_url": "",
+          "source_type": "llm_inference",
+          "confidence": 0.72,
+          "last_updated": "2027-01-02T20:55:56.747811",
+          "query_used": null,
+          "raw_snippet": null
+        },
+        {
+          "field": "competitive_edge",
+          "value": [
+            "覆盖120种重大疾病",
+            "可选轻症和中症多次赔付",
+            "可选多次重大疾病赔付",
+            "终身保障且交费期限灵活"
+          ],
+          "source_url": "",
+          "source_type": "llm_inference",
+          "confidence": 0.72,
+          "last_updated": "2027-01-02T20:55:56.747820",
+          "query_used": null,
+          "raw_snippet": null
+        },
+        {
+          "field": "tags",
+          "value": [
+            "重疾险",
+            "终身保障",
+            "多次赔付",
+            "轻症赔付",
+            "中症赔付",
+            "保费豁免",
+            "灵活缴费"
+          ],
+          "source_url": "",
+          "source_type": "llm_inference",
+          "confidence": 0.72,
+          "last_updated": "2027-01-02T20:55:56.747844",
+          "query_used": null,
+          "raw_snippet": null
+        },
+        {
+          "field": "policy_rate_change",
+          "value": "2024下调",
+          "source_url": "",
+          "source_type": "llm_inference",
+          "confidence": 0.72,
+          "last_updated": "2027-01-02T20:55:56.747818",
+          "query_used": null,
+          "raw_snippet": null
+        },
+        {
+          "field": "weakness",
+          "value": [
+            "轻症和中症保障需选择附加责任",
+            "多次重大疾病保障需选择附加责任",
+            "具体基本保额及保费价格未披露"
+          ],
+          "source_url": "",
+          "source_type": "llm_inference",
+          "confidence": 0.72,
+          "last_updated": "2027-01-02T20:55:56.747843",
+          "query_used": null,
+          "raw_snippet": null
         }
       ],
       "key_benefits_confidence": 0.82,
@@ -118935,7 +119379,26 @@
       "coverage_amount": "# 阳光百万医疗险【旗舰版】\n# 医疗险\n\n帮你报销日常看病住院费用，不限医保\n\n可报销医保外费用\n\n# 阳光百万医疗【15年】\n\n最高800万医疗保障，15年保证续保\n\n15年保证续保\n\n# 阳光防癌医疗险\n\n保障多种癌症治疗责任，减轻治病负担\n\n最高80周岁也可保\n\n# 重疾险\n\n# 暖洋洋一年期重疾险\n\n价格便宜，确诊后一次性赔付\n\n最高65周岁可保\n\n# 阳光重疾险【优选版】\n\n确诊一次性赔付，赔款不限用途\n\n最高65周岁可投保\n\n# 暖洋洋·互联网定期防癌险\n\n三高、慢病符合条件可保\n\n75周岁符合条件可保\n\n# 定期寿险\n\n# 阳光真爱·定期寿险\n\n50-300万身故/全残保障\n\n高性价比\n\n# 阳光顶梁柱定期寿险3.0\n\n50-1050万保障 含猝死责任\n\n核保宽松\n\n# 意外险\n\n# 教育金\n\n# 家财险\n\n# 车险\n\n# 车险直销\n\n5000元以下纯车损案件，报案后快至24小时赔付\n\n价格便宜，理赔快",
       "coverage_amount_confidence": 0.82,
       "coverage_amount_source_type": "official",
-      "coverage_amount_last_updated": "2026-12-26T00:08:11.492572"
+      "coverage_amount_last_updated": "2027-01-02T20:55:56.747858",
+      "listing_time": "2024",
+      "listing_time_confidence": 0.72,
+      "listing_time_source_type": "llm_inference",
+      "listing_time_last_updated": "2027-01-02T20:55:56.747807",
+      "delisting_reason": "产品升级迭代",
+      "delisting_reason_confidence": 0.72,
+      "delisting_reason_source_type": "llm_inference",
+      "delisting_reason_last_updated": "2027-01-02T20:55:56.747816",
+      "competitive_edge_confidence": 0.72,
+      "competitive_edge_source_type": "llm_inference",
+      "tags_confidence": 0.72,
+      "tags_source_type": "llm_inference",
+      "policy_rate_change": "2024下调",
+      "policy_rate_change_confidence": 0.72,
+      "policy_rate_change_source_type": "llm_inference",
+      "policy_rate_change_last_updated": "2027-01-02T20:55:56.747818",
+      "weakness_confidence": 0.72,
+      "weakness_source_type": "llm_inference",
+      "weakness_last_updated": "2027-01-02T20:55:56.747843"
     },
     {
       "name": "阳光人寿i保C款终身重大疾病保险",
@@ -119022,19 +119485,12 @@
       "highlights": "保障120种重疾+60种轻症，含身故责任，大公司阳光人寿品牌服务有保障",
       "suitable_for": "25-50岁家庭经济支柱，基础健康保障规划",
       "weakness": [
-        "无明显缺点",
-        "大公司产品条款规范",
-        "服务稳定"
+        "等待期为180天",
+        "部分高年龄段及特定地区最高保额受限",
+        "重疾保险金仅按基本保额给付，缺少额外赔付"
       ],
       "sales_tip": "适合作为家庭基础保障配置，向客户强调\"保障全面+大公司服务\"双重价值",
-      "premium_reference": {
-        "age_30_male_20y": 3800,
-        "age_30_female_20y": 3200,
-        "age_40_male_20y": 5200,
-        "age_40_female_20y": 4500,
-        "age_50_male_10y": null,
-        "note": "均衡保费，含身故责任，终身保障"
-      },
+      "premium_reference": "年缴6345元",
       "min_coverage": null,
       "max_coverage": null,
       "coverage_period_duration_value": null,
@@ -119043,17 +119499,23 @@
       "coverage_period_guaranteed_renewable": false,
       "validity_status": "在售老品",
       "tags": [
-        "健康险",
-        "疾病保险",
-        "终身保障",
-        "重疾险"
+        "重疾险",
+        "终身重疾保障",
+        "轻症多次赔付",
+        "双豁免",
+        "多种缴费期限",
+        "阳光人寿",
+        "邮件核保"
       ],
       "competitive_edge": [
-        "保障120种重疾+60种轻症，含身故责任，大公司阳光人寿品牌服务有保障"
+        "保障100种重大疾病和50种轻症疾病",
+        "轻症保险金最高可累计赔付5次，每次按基本保额30%给付",
+        "保障全面，包含轻症、重疾、身故及多类豁免责任",
+        "保险期间终身，支持多种缴费期限"
       ],
-      "tags_last_updated": "2026-11-30T16:03:45.441913+00:00",
+      "tags_last_updated": "2027-01-02T20:56:11.464836",
       "tags_verified_at": "2026-11-30T16:03:45.441913+00:00",
-      "competitive_edge_last_updated": "2026-11-30T16:03:45.441913+00:00",
+      "competitive_edge_last_updated": "2027-01-02T20:56:11.464825",
       "competitive_edge_verified_at": "2026-11-30T16:03:45.441913+00:00",
       "premium_type": "均衡保费",
       "popularity_score": 3,
@@ -119073,6 +119535,16 @@
           "raw_snippet": null
         },
         {
+          "field": "coverage_amount",
+          "value": "基本保额10万~50万元",
+          "source_url": "",
+          "source_type": "llm_inference",
+          "confidence": 0.84,
+          "last_updated": "2027-01-02T20:56:11.464839",
+          "query_used": null,
+          "raw_snippet": null
+        },
+        {
           "field": "key_benefits",
           "value": "# 阳光药诊保（互联网版）\n手机扫一扫查看详情\n\n# 阳光百万医疗险（0免赔额版）\n\n责任内0元免赔额， 意外、疾病住院都保障，测算保费\n\n手机扫一扫查看详情\n\n# 阳光百万医疗（20年保证续保）\n\n医保报销金额可抵扣免赔额， 有无医保都可买，400万保额\n\n手机扫一扫查看详情\n\n# 阳光百万医疗险（旗舰版）\n\n赔付自费药、进口药等， 提供就医、健康管理服务，立即查看\n\n手机扫一扫查看详情\n\n随时问诊，免费不限次， 0免赔，药费赔付80%，\n\n手机扫一扫查看详情\n\n驾乘意外险 价格实惠 意外医疗保额高\n\n# 驾乘意外险\n\n# 阳光出行保驾乘意外险（2025互联网版）\n\n意外医疗保额高， 保障更丰富，立即查看>\n\n手机扫一扫查看详情\n\n定期寿险保障家人生活\n\n# 定期寿险\n\n# 阳光真爱·定期寿险MAX\n\n适合有娃有房贷家庭， 保费便宜，高性价比，50-200万保额\n\n手机扫一扫查看详情\n\n重疾险弥补大病带来的经济损失\n\n# 重疾险\n\n# 阳光重疾险（优选版）\n\n保障100种高发重疾， 出险一次性赔付，30万保额\n\n手机扫一扫查看详情 [...] \n\n# 阳光车险理赔快服务好\n\n快算算今年车险多少钱\n\n立即算价 >\n\n## 2025-01-20\n\n# 阳光保险集团股份有限公司换发《保险许可证》公告\n\n阳光保险集团股份有限公司经国家金融监督管理总局批准，因变更机构住所换发《保险许可证》，现予以公告。机构名称：阳光保险集团股份有限公司业务范围：投资设立保险企业；监督管理控股投资企业的各种国内国际业务；国家法律法规允许的投资业务；经国家金融监督管理总局批准的保险业务；经国家金融监督管理总局批准的其他业务。批准日期：2007年06月22日机构住所：深圳市南山区粤海街道海珠社区兰芷二路66号",
           "source_url": "https://static.sinosig.com",
@@ -119081,15 +119553,123 @@
           "last_updated": "2026-12-26T00:08:16.595061",
           "query_used": "\"阳光人寿i保C款终身重大疾病保险\" site:www.sinosig.com",
           "raw_snippet": null
+        },
+        {
+          "field": "listing_time",
+          "value": "2019-03",
+          "source_url": "",
+          "source_type": "llm_inference",
+          "confidence": 0.84,
+          "last_updated": "2027-01-02T20:56:11.464747",
+          "query_used": null,
+          "raw_snippet": null
+        },
+        {
+          "field": "delisting_reason",
+          "value": "阳光人寿i保C款终身重大疾病保险 保障全面 双豁免更安心 支持邮件核保 该产品由阳光人寿保险股份有限公司承保并负责理赔 已保障63人 保障计划 保额 10万 20万 30万 40万 50万 轻症重疾保险金 30000 重大疾病保险金 100000 身故保险金 已交保费 身故保险金 100000 轻症疾病豁免保险费 豁免后期保险费 投保人重大疾病豁免 豁免后期保险费 投保人全残豁免 豁免后期保险费 投保人身故豁免 豁免后期保险费 保费试算 本页面由慧择保险经纪有限公司提供 保费 试算",
+          "source_url": "https://cps.qixin19.com/m/apps/cps/lyh1036126/product/detail?prodId=103891&planId=128226&tenantId=0",
+          "source_type": "news",
+          "confidence": 0.7,
+          "last_updated": "2027-01-02T20:56:00.181481",
+          "query_used": "\"阳光人寿i保C款终身重大疾病保险\" 停售 下架",
+          "raw_snippet": ""
+        },
+        {
+          "field": "competitive_edge",
+          "value": [
+            "保障100种重大疾病和50种轻症疾病",
+            "轻症保险金最高可累计赔付5次，每次按基本保额30%给付",
+            "保障全面，包含轻症、重疾、身故及多类豁免责任",
+            "保险期间终身，支持多种缴费期限"
+          ],
+          "source_url": "",
+          "source_type": "llm_inference",
+          "confidence": 0.84,
+          "last_updated": "2027-01-02T20:56:11.464800",
+          "query_used": null,
+          "raw_snippet": null
+        },
+        {
+          "field": "tags",
+          "value": [
+            "重疾险",
+            "终身重疾保障",
+            "轻症多次赔付",
+            "双豁免",
+            "多种缴费期限",
+            "阳光人寿",
+            "邮件核保"
+          ],
+          "source_url": "",
+          "source_type": "llm_inference",
+          "confidence": 0.84,
+          "last_updated": "2027-01-02T20:56:11.464829",
+          "query_used": null,
+          "raw_snippet": null
+        },
+        {
+          "field": "weakness",
+          "value": [
+            "等待期为180天",
+            "部分高年龄段及特定地区最高保额受限",
+            "重疾保险金仅按基本保额给付，缺少额外赔付"
+          ],
+          "source_url": "",
+          "source_type": "llm_inference",
+          "confidence": 0.84,
+          "last_updated": "2027-01-02T20:56:11.464827",
+          "query_used": null,
+          "raw_snippet": null
+        },
+        {
+          "field": "premium_reference",
+          "value": "年缴6345元",
+          "source_url": "",
+          "source_type": "llm_inference",
+          "confidence": 0.84,
+          "last_updated": "2027-01-02T20:56:11.464837",
+          "query_used": null,
+          "raw_snippet": null
+        },
+        {
+          "field": "original_name",
+          "value": "阳光i保C款",
+          "source_url": "",
+          "source_type": "llm_inference",
+          "confidence": 0.84,
+          "last_updated": "2027-01-02T20:56:11.464838",
+          "query_used": null,
+          "raw_snippet": null
         }
       ],
-      "coverage_amount": "{\"code\":\"0000\",\"data\":{\"content\":[{\"content\":\"\n\n2019年11月23日，由新华社中国财富传媒集团主办的“2019保险服务创新峰会暨第二届中国保险业金燕奖颁奖典礼”在四川成都举行。 阳光人寿保险股份有限公司在“第二届中国保险业金燕奖颁奖典礼”上荣获“年度最佳定期寿险奖”。\n\n\\n\n\n \n\n\\n\n\n作为阳光人寿热销定期寿险产品在2019年的最新力作，阳光i保麦满分系列定期寿险高性价比、免体检购买的特点获得了广大客户的欢迎。在本次评选中，阳光人寿出品的定期寿险凭借丰富的产品责任、智能定价的科技因子、高性价比的费率水平，以及综合公司实力、服务能力等因素，在参选的众多定期寿险当中脱颖而出，荣获重磅大奖。\n\n\\n\n\n \n\n\\n\n\n为了向消费者提供更加全面的保险保障服务，阳光人寿不断优化产品，经过多次升级后，阳光2019年热销的定期寿险坚持“以客户为中心”的原则，延续高性价比的特征，购买更加简单，定价更加精准。客户可在阳光保险官方网站(www.sinosig.com)或“阳光保险”微信公众号上直接购买本款保障计划。\n\n\\n\n\n \n\n\\n [...] \\n\n\n阳光人寿保险股份有限公司\n\n\\n\n\",\"filePath\":\"\",\"id\":\"1413112011983478785\",\"noticeType\":1,\"publishTime\":\"07-08 20:26\",\"publishTimePc\":\"2021-07-08\",\"showTimeFlag\":2,\"title\":\"阳光人寿外呼号码变更公告\",\"topFlag\":1},{\"content\":\"\n\n2019年11月23日，由新华社中国财富传媒集团主办的“2019保险服务创新峰会暨第二届中国保险业金燕奖颁奖典礼”在四川成都举行。 阳光人寿保险股份有限公司在“第二届中国保险业金燕奖颁奖典礼”上荣获“年度最佳定期寿险奖”。\n\n\\n\n\n \n\n\\n\n\n作为阳光人寿热销定期寿险产品在2019年的最新力作，阳光i保麦满分系列定期寿险高性价比、免体检购买的特点获得了广大客户的欢迎。在本次评选中，阳光人寿出品的定期寿险凭借丰富的产品责任、智能定价的科技因子、高性价比的费率水平，以及综合公司实力、服务能力等因素，在参选的众多定期寿险当中脱颖而出，荣获重磅大奖。\n\n\\n\n\n \n\n\\n [...] \n\n为了向消费者提供更加全面的保险保障服务，阳光人寿不断优化产品，经过多次升级后，阳光2019年热销的定期寿险坚持“以客户为中心”的原则，延续高性价比的特征，购买更加简单，定价更加精准。客户可在阳光保险官方网站(www.sinosig.com)或“阳光保险”微信公众号上直接购买本款保障计划。\n\n\\n\n\n \n\n\\n\n\n据了解，“金燕奖”是首个将精算技术、大数据分析技术以及消费者满意度引入评奖体系的奖项。2019年是“金燕奖”颁发的第二年，更具科学性、专业性、权威性都。奖项评选在利用大数据技术分析的基础上加入机构评测、消费者打分权重，部分奖项完全由公众在线投票产生，并通过严格的评选流程管理，确保更准确、客观地反映业界真实情况。",
-      "coverage_amount_confidence": 0.82,
-      "coverage_amount_source_type": "official",
-      "coverage_amount_last_updated": "2026-12-26T00:08:18.091951",
+      "coverage_amount": "基本保额10万~50万元",
+      "coverage_amount_confidence": 0.84,
+      "coverage_amount_source_type": "llm_inference",
+      "coverage_amount_last_updated": "2027-01-02T20:56:11.464844",
       "key_benefits_confidence": 0.82,
       "key_benefits_source_type": "official",
-      "key_benefits_last_updated": "2026-12-26T00:08:16.595061"
+      "key_benefits_last_updated": "2026-12-26T00:08:16.595061",
+      "listing_time": "2019-03",
+      "listing_time_confidence": 0.84,
+      "listing_time_source_type": "llm_inference",
+      "listing_time_last_updated": "2027-01-02T20:56:11.464794",
+      "delisting_reason_confidence": 0.7,
+      "delisting_reason_source_type": "news",
+      "delisting_reason_last_updated": "2027-01-02T20:56:04.370627",
+      "competitive_edge_confidence": 0.84,
+      "competitive_edge_source_type": "llm_inference",
+      "tags_confidence": 0.84,
+      "tags_source_type": "llm_inference",
+      "weakness_confidence": 0.84,
+      "weakness_source_type": "llm_inference",
+      "weakness_last_updated": "2027-01-02T20:56:11.464827",
+      "premium_reference_confidence": 0.84,
+      "premium_reference_source_type": "llm_inference",
+      "premium_reference_last_updated": "2027-01-02T20:56:11.464837",
+      "original_name": "阳光i保C款",
+      "original_name_confidence": 0.84,
+      "original_name_source_type": "llm_inference",
+      "original_name_last_updated": "2027-01-02T20:56:11.464838"
     },
     {
       "name": "阳光人寿倍享阳光关爱多重大疾病保险（2024版）",
@@ -119190,8 +119770,8 @@
       "highlights": "重疾分6组最高赔6次，120种重疾+轻症全覆盖，多次赔付保障责任丰富",
       "suitable_for": "25-50岁家庭经济支柱，基础健康保障规划",
       "weakness": [
-        "分组多次赔付注意疾病分组",
-        "同组分疾病只赔一次"
+        "可选责任较多，投保时需仔细辨别并选择",
+        "部分保费测算信息不完整，难以直接比较不同方案的年缴价格"
       ],
       "sales_tip": "适合作为家庭基础保障配置，向客户强调\"保障全面+大公司服务\"双重价值",
       "premium_reference": {
@@ -119210,19 +119790,23 @@
       "coverage_period_guaranteed_renewable": false,
       "validity_status": "在售新品",
       "tags": [
-        "保费豁免",
+        "重疾险",
         "终身保障",
-        "健康险",
-        "疾病保险",
-        "重疾险"
+        "少儿特定疾病",
+        "重疾不分组",
+        "额外赔付",
+        "可选责任",
+        "灵活缴费"
       ],
       "competitive_edge": [
-        "重疾分6组最高赔6次，120种重疾+轻症全覆盖，多次赔付保障责任丰富",
-        "保费豁免"
+        "重疾保障终身有效",
+        "重疾不分组且无同质条款",
+        "少儿特定疾病额外赔付100%保额",
+        "可选责任丰富，涵盖重疾、中症、老年疾病及恶性肿瘤额外保障"
       ],
-      "tags_last_updated": "2026-11-30T16:03:45.441914+00:00",
+      "tags_last_updated": "2027-01-02T20:56:23.825196",
       "tags_verified_at": "2026-11-30T16:03:45.441914+00:00",
-      "competitive_edge_last_updated": "2026-11-30T16:03:45.441914+00:00",
+      "competitive_edge_last_updated": "2027-01-02T20:56:23.825183",
       "competitive_edge_verified_at": "2026-11-30T16:03:45.441914+00:00",
       "premium_type": "均衡保费",
       "popularity_score": 4,
@@ -119242,6 +119826,16 @@
           "raw_snippet": null
         },
         {
+          "field": "coverage_amount",
+          "value": "基本保险金额30万元；重疾保险金为基本保险金额与已交保费的较大值，少儿特定疾病额外保险金为基本保险金额",
+          "source_url": "",
+          "source_type": "llm_inference",
+          "confidence": 0.86,
+          "last_updated": "2027-01-02T20:56:23.825198",
+          "query_used": null,
+          "raw_snippet": null
+        },
+        {
           "field": "key_benefits",
           "value": "31、2012年6月，世界品牌实验室（World Brand Lab）发布2012年《中国500最具价值品牌》排行榜，阳光保险集团以41.12亿元的品牌价值名列第321位、保险公司第6位；\n\n32、2012年 8月，阳光人寿保险创立的大病医保“襄阳模式”成为全国大病医保“八大模式”之一；\n\n33、2012 年 9月，2012年度“中国企业500强”榜单发布，阳光保险集团蝉联“中国企业500强”及“中国服务业企业百强”；\n\n34、2012年9月，阳光人寿首款婚姻保险“爱你一生婚姻保障计划”正式上市；\n\n35、2012年 10月，阳光保险集团与宁夏银行签署协议，拉开全面战略合作的帷幕；\n\n36、2012年 12月，阳光资产管理股份有限公司正式成立；\n\n37、2012年 12月，阳光保险集团董事长张维功当选“2012CCTV中国经济年度人物”；\n\n38、2013年4月，阳光保险集团向四川雅安“4·20”地震灾区捐款500万元；\n\n39、2013年 5月底，阳光保险 集团累计上缴税收突破100亿元；\n\n40、2013年6月24日，阳光产险航运保险运营中心 在上海正式开业； [...] \n# 投保指南\n*   “推荐功能”使用说明\n*   在线购买产品流程是怎样的\n### 支付方式\n*   怎样判断网上支付是否成功\n*   在线支付金额上限是多少\n*   支付宝支持哪些银行\n*   银行卡支付需要开通网银么\n### 电子保单指南\n*   邮箱里没有收到电子保单\n*   电子保单如何下载\n*   电子保单如何查询\n### 帮助信息\n*   如何进行身份验证\n*   什么是身份验证\n*   快捷登录流程是什么\n*   忘记用户名怎么办\n### 联系我们\n*   阳光保险电话寿险：95510\n*   阳光保险电话车险： 4000－000－000\n*   全国统一客户服务和维权电话：95510\n加盟阳光 | 隐私保护条款 | 反洗钱专栏 | [网站地图](",
           "source_url": "https://static.sinosig.com/common/about_sinosig/html/licheng.html",
@@ -119250,15 +119844,74 @@
           "last_updated": "2026-12-26T00:08:23.130179",
           "query_used": "\"阳光人寿倍享阳光关爱多重大疾病保险（2024版）\" site:www.sinosig.com",
           "raw_snippet": null
+        },
+        {
+          "field": "competitive_edge",
+          "value": [
+            "重疾保障终身有效",
+            "重疾不分组且无同质条款",
+            "少儿特定疾病额外赔付100%保额",
+            "可选责任丰富，涵盖重疾、中症、老年疾病及恶性肿瘤额外保障"
+          ],
+          "source_url": "",
+          "source_type": "llm_inference",
+          "confidence": 0.86,
+          "last_updated": "2027-01-02T20:56:23.825120",
+          "query_used": null,
+          "raw_snippet": null
+        },
+        {
+          "field": "tags",
+          "value": [
+            "重疾险",
+            "终身保障",
+            "少儿特定疾病",
+            "重疾不分组",
+            "额外赔付",
+            "可选责任",
+            "灵活缴费"
+          ],
+          "source_url": "",
+          "source_type": "llm_inference",
+          "confidence": 0.86,
+          "last_updated": "2027-01-02T20:56:23.825188",
+          "query_used": null,
+          "raw_snippet": null
+        },
+        {
+          "field": "weakness",
+          "value": [
+            "可选责任较多，投保时需仔细辨别并选择",
+            "部分保费测算信息不完整，难以直接比较不同方案的年缴价格"
+          ],
+          "source_url": "",
+          "source_type": "llm_inference",
+          "confidence": 0.86,
+          "last_updated": "2027-01-02T20:56:23.825185",
+          "query_used": null,
+          "raw_snippet": null
         }
       ],
-      "coverage_amount": "# 阳光百万医疗险【旗舰版】\n# 医疗险\n\n帮你报销日常看病住院费用，不限医保\n\n可报销医保外费用\n\n# 阳光百万医疗【15年】\n\n最高800万医疗保障，15年保证续保\n\n15年保证续保\n\n# 阳光防癌医疗险\n\n保障多种癌症治疗责任，减轻治病负担\n\n最高80周岁也可保\n\n# 重疾险\n\n# 暖洋洋一年期重疾险\n\n价格便宜，确诊后一次性赔付\n\n最高65周岁可保\n\n# 阳光重疾险【优选版】\n\n确诊一次性赔付，赔款不限用途\n\n最高65周岁可投保\n\n# 暖洋洋·互联网定期防癌险\n\n三高、慢病符合条件可保\n\n75周岁符合条件可保\n\n# 定期寿险\n\n# 阳光真爱·定期寿险\n\n50-300万身故/全残保障\n\n高性价比\n\n# 阳光顶梁柱定期寿险3.0\n\n50-1050万保障 含猝死责任\n\n核保宽松\n\n# 意外险\n\n# 教育金\n\n# 家财险\n\n# 车险\n\n# 车险直销\n\n5000元以下纯车损案件，报案后快至24小时赔付\n\n价格便宜，理赔快",
-      "coverage_amount_confidence": 0.82,
-      "coverage_amount_source_type": "official",
-      "coverage_amount_last_updated": "2026-12-26T00:08:24.611419",
+      "coverage_amount": "基本保险金额30万元；重疾保险金为基本保险金额与已交保费的较大值，少儿特定疾病额外保险金为基本保险金额",
+      "coverage_amount_confidence": 0.86,
+      "coverage_amount_source_type": "llm_inference",
+      "coverage_amount_last_updated": "2027-01-02T20:56:23.825204",
       "key_benefits_confidence": 0.82,
       "key_benefits_source_type": "official",
-      "key_benefits_last_updated": "2026-12-26T00:08:23.130179"
+      "key_benefits_last_updated": "2026-12-26T00:08:23.130179",
+      "listing_time_confidence": 0.7,
+      "listing_time_source_type": "news",
+      "listing_time_last_updated": "2027-01-02T20:56:18.978350",
+      "delisting_reason_confidence": 0.7,
+      "delisting_reason_source_type": "news",
+      "delisting_reason_last_updated": "2027-01-02T20:56:18.978415",
+      "competitive_edge_confidence": 0.86,
+      "competitive_edge_source_type": "llm_inference",
+      "tags_confidence": 0.86,
+      "tags_source_type": "llm_inference",
+      "weakness_confidence": 0.86,
+      "weakness_source_type": "llm_inference",
+      "weakness_last_updated": "2027-01-02T20:56:23.825185"
     },
     {
       "id": "ext-大家-传鑫终身寿",
@@ -119367,9 +120020,9 @@
       "highlights": "分红型终身寿险，保额递增+浮动分红，抵御通胀兼顾财富传承",
       "suitable_for": "40-60岁人群，兼顾保障与投资，抵御通胀的长期规划",
       "weakness": [
-        "分红金额不确定",
-        "取决于保险公司经营状况",
-        "非保证收益"
+        "分红收益不确定",
+        "减保每年上限为已交保费的20%",
+        "前期退保可能面临现金价值损失"
       ],
       "sales_tip": "面向40岁以上客户主推，强调\"保障+增值+传承\"三位一体功能",
       "premium_reference": {
@@ -119388,21 +120041,125 @@
       "coverage_period_guaranteed_renewable": false,
       "validity_status": "在售新品",
       "tags": [
-        "终身保障"
+        "终身寿险",
+        "分红型保险",
+        "2%复利",
+        "身故全残保障",
+        "减保取现",
+        "养老规划"
       ],
       "competitive_edge": [
-        "分红型终身寿险，保额递增+浮动分红，抵御通胀兼顾财富传承"
+        "基本保额按终身2%复利递增",
+        "额外享受浮动分红且领取方式灵活",
+        "合同生效满5年可减保取现且不收费",
+        "身故或全残提供终身保障"
       ],
-      "tags_last_updated": "2026-11-30T16:03:45.441916+00:00",
+      "tags_last_updated": "2027-01-02T20:56:35.899628",
       "tags_verified_at": "2026-11-30T16:03:45.441916+00:00",
-      "competitive_edge_last_updated": "2026-11-30T16:03:45.441916+00:00",
+      "competitive_edge_last_updated": "2027-01-02T20:56:35.899618",
       "competitive_edge_verified_at": "2026-11-30T16:03:45.441916+00:00",
       "premium_type": "均衡保费",
       "popularity_score": 3,
       "category": "个人",
       "sales_channel": "银保",
       "premium_30m_20y": 5800,
-      "premium_30f_20y": 5104
+      "premium_30f_20y": 5104,
+      "enriched_sources": [
+        {
+          "field": "listing_time",
+          "value": "2024-09",
+          "source_url": "",
+          "source_type": "llm_inference",
+          "confidence": 0.91,
+          "last_updated": "2027-01-02T20:56:35.899544",
+          "query_used": null,
+          "raw_snippet": null
+        },
+        {
+          "field": "competitive_edge",
+          "value": "18-40周岁，160%，41-60周岁，140%，61周岁及以上，120%\n\n大家久久鸿福终身寿险(分红型)支持出生满28日至66周岁人群投保，缴费期限丰富，最长可以选择20年交，这款产品保障内容主要含身故保险金，而且享有保单分红，保险期间内可共享公司分红保险业务经营成果，参与公司红利分配。\n\n大家久久鸿福终身寿险(分红型)还支持保单贷款权益，在合同有效期内，可在犹豫期后申请办理保单贷款，保单贷款最高可贷申请时现金价值扣除各项欠款后余额的80%，灵活应急。\n\n大家久久鸿福终身寿险(分红型)怎么样?领多少钱?现价表+案例\n\n刘女士，40周岁，投保大家久久鸿福终身寿险(分红型)，5年交，保障终身，保险费100000元，基本保险金额432800元。\n\n利益演示表：\n\n大家久久鸿福终身寿险(分红型)怎么样?领多少钱?现价表+案例\n\n以上为案例演示，具体以条款/实际情况为准!\n\n大家保险虽然有国企当大股东，但这并不足以让他直接成为国企，充其量还是一家股份有限公司。",
+          "source_url": "https://m.vobao.com/news/1118588911530203835.shtml",
+          "source_type": "news",
+          "confidence": 0.7,
+          "last_updated": "2027-01-02T20:56:28.948330",
+          "query_used": "\"大家久久鸿福终身寿险（分红型）\" 怎么样 评测 对比",
+          "raw_snippet": ""
+        },
+        {
+          "field": "competitive_edge",
+          "value": [
+            "基本保额按终身2%复利递增",
+            "额外享受浮动分红且领取方式灵活",
+            "合同生效满5年可减保取现且不收费",
+            "身故或全残提供终身保障"
+          ],
+          "source_url": "",
+          "source_type": "llm_inference",
+          "confidence": 0.91,
+          "last_updated": "2027-01-02T20:56:35.899594",
+          "query_used": null,
+          "raw_snippet": null
+        },
+        {
+          "field": "tags",
+          "value": [
+            "终身寿险",
+            "分红型保险",
+            "2%复利",
+            "身故全残保障",
+            "减保取现",
+            "养老规划"
+          ],
+          "source_url": "",
+          "source_type": "llm_inference",
+          "confidence": 0.91,
+          "last_updated": "2027-01-02T20:56:35.899621",
+          "query_used": null,
+          "raw_snippet": null
+        },
+        {
+          "field": "weakness",
+          "value": [
+            "分红收益不确定",
+            "减保每年上限为已交保费的20%",
+            "前期退保可能面临现金价值损失"
+          ],
+          "source_url": "",
+          "source_type": "llm_inference",
+          "confidence": 0.91,
+          "last_updated": "2027-01-02T20:56:35.899619",
+          "query_used": null,
+          "raw_snippet": null
+        },
+        {
+          "field": "coverage_amount",
+          "value": "基本保额按终身2%复利递增",
+          "source_url": "",
+          "source_type": "llm_inference",
+          "confidence": 0.91,
+          "last_updated": "2027-01-02T20:56:35.899631",
+          "query_used": null,
+          "raw_snippet": null
+        }
+      ],
+      "listing_time": "2024-09",
+      "listing_time_confidence": 0.91,
+      "listing_time_source_type": "llm_inference",
+      "listing_time_last_updated": "2027-01-02T20:56:35.899589",
+      "delisting_reason_confidence": 0.7,
+      "delisting_reason_source_type": "news",
+      "delisting_reason_last_updated": "2027-01-02T20:56:31.179481",
+      "competitive_edge_confidence": 0.91,
+      "competitive_edge_source_type": "llm_inference",
+      "tags_confidence": 0.91,
+      "tags_source_type": "llm_inference",
+      "weakness_confidence": 0.91,
+      "weakness_source_type": "llm_inference",
+      "weakness_last_updated": "2027-01-02T20:56:35.899619",
+      "coverage_amount": "基本保额按终身2%复利递增",
+      "coverage_amount_confidence": 0.91,
+      "coverage_amount_source_type": "llm_inference",
+      "coverage_amount_last_updated": "2027-01-02T20:56:35.899631"
     },
     {
       "id": "ext-中宏-健康双星2024重疾",
@@ -119456,9 +120213,9 @@
       "highlights": "保障120种重疾+60种轻症，含身故责任，大公司中宏人寿品牌服务有保障",
       "suitable_for": "25-50岁家庭经济支柱，基础健康保障规划",
       "weakness": [
-        "无明显缺点",
-        "大公司产品条款规范",
-        "服务稳定"
+        "给付首次重大疾病保险金后，其他相关保险责任终止",
+        "同一种轻症或中症疾病仅赔付一次",
+        "不同保险责任同时触发时仅赔付金额最高的一项"
       ],
       "sales_tip": "适合作为家庭基础保障配置，向客户强调\"保障全面+大公司服务\"双重价值",
       "premium_reference": {
@@ -119477,19 +120234,23 @@
       "coverage_period_guaranteed_renewable": false,
       "validity_status": "在售新品",
       "tags": [
-        "终身保障",
-        "健康险",
-        "疾病保险",
-        "中症保障",
-        "重疾险"
+        "重疾险",
+        "多次赔付",
+        "重疾递增赔",
+        "轻中症保障",
+        "特定肿瘤切除术",
+        "未成年人保障",
+        "终身保障"
       ],
       "competitive_edge": [
-        "保障120种重疾+60种轻症，含身故责任，大公司中宏人寿品牌服务有保障",
-        "中症保障"
+        "重疾跨组最多3次赔付，比例依次为100%、130%、150%",
+        "轻症45种最多赔3次，每次30%基本保额",
+        "中症25种最多赔3次，每次60%基本保额",
+        "特定肿瘤切除术可前置赔付10%基本保额"
       ],
-      "tags_last_updated": "2026-11-30T16:03:45.441917+00:00",
+      "tags_last_updated": "2027-01-02T20:56:50.419575",
       "tags_verified_at": "2026-11-30T16:03:45.441917+00:00",
-      "competitive_edge_last_updated": "2026-11-30T16:03:45.441917+00:00",
+      "competitive_edge_last_updated": "2027-01-02T20:56:50.419563",
       "competitive_edge_verified_at": "2026-11-30T16:03:45.441917+00:00",
       "premium_type": "均衡保费",
       "popularity_score": 3,
@@ -119517,6 +120278,83 @@
           "last_updated": "2026-12-18T00:10:08.796451",
           "query_used": "\"中宏健康双星2024重大疾病保险\" \"中宏人寿\" 条款 费率 site:www.manulife-sinochem.com",
           "raw_snippet": null
+        },
+        {
+          "field": "coverage_amount",
+          "value": "基本保险金额20万元；首次重疾100%、第二次重疾130%、第三次重疾150%基本保额；轻症每次30%、中症每次60%、特定肿瘤切除术10%、特定疾病额外最高50%基本保额",
+          "source_url": "",
+          "source_type": "llm_inference",
+          "confidence": 0.82,
+          "last_updated": "2027-01-02T20:56:50.419577",
+          "query_used": null,
+          "raw_snippet": null
+        },
+        {
+          "field": "listing_time",
+          "value": "2024",
+          "source_url": "",
+          "source_type": "llm_inference",
+          "confidence": 0.82,
+          "last_updated": "2027-01-02T20:56:50.419484",
+          "query_used": null,
+          "raw_snippet": null
+        },
+        {
+          "field": "competitive_edge",
+          "value": "重疾产品体系完整\n\n中宏保险重疾险产品线覆盖全人群。\n\n“健康双星守护版”\n\n定位多次赔付型重疾险，专为希望获得全面、长期重疾保障的客户设计。该产品创新引入特定肿瘤切除术赔付责任——若被保险人在合同约定的10个特定器官（心脏、肺脏、肝脏、胰脏、肾脏、膀胱、胃、小肠、大肠、食道）发生肿瘤切除术，即使肿瘤尚处于良性或交界性阶段，也可获得10%基本保险金额的前置赔付（资料来源：中宏保险健康双星2024重大疾病保险条款）。同时，产品覆盖45种轻症疾病（最多赔付3次，每次30%基本保额，不分组、无间隔期）、25种中症疾病（最多赔付3次，每次60%基本保额）、130种重大疾病（跨组分3组，最多赔付3次，依次赔付100%、130%、150%基本保额），形成了“肿瘤切除-轻症-中症-重疾”多层次的赔付链条。此外，针对合同约定的特定疾病，还可额外获得最高50%基本保险金额的专项赔付（资料来源：中宏保险健康双星2024重大疾病保险条款）。\n\n“健康魔方守护版”\n\n主打高性价比重疾保障，130种重疾保障终身，涵盖恶性肿瘤-重度、心血管系统、神经系统、器官功能严重受损等常见重大疾病。",
+          "source_url": "https://www.weiyangx.com/477009.html",
+          "source_type": "news",
+          "confidence": 0.7,
+          "last_updated": "2027-01-02T20:56:41.065233",
+          "query_used": "\"中宏健康双星2024重大疾病保险\" 怎么样 评测 对比",
+          "raw_snippet": ""
+        },
+        {
+          "field": "competitive_edge",
+          "value": [
+            "重疾跨组最多3次赔付，比例依次为100%、130%、150%",
+            "轻症45种最多赔3次，每次30%基本保额",
+            "中症25种最多赔3次，每次60%基本保额",
+            "特定肿瘤切除术可前置赔付10%基本保额"
+          ],
+          "source_url": "",
+          "source_type": "llm_inference",
+          "confidence": 0.82,
+          "last_updated": "2027-01-02T20:56:50.419535",
+          "query_used": null,
+          "raw_snippet": null
+        },
+        {
+          "field": "tags",
+          "value": [
+            "重疾险",
+            "多次赔付",
+            "重疾递增赔",
+            "轻中症保障",
+            "特定肿瘤切除术",
+            "未成年人保障",
+            "终身保障"
+          ],
+          "source_url": "",
+          "source_type": "llm_inference",
+          "confidence": 0.82,
+          "last_updated": "2027-01-02T20:56:50.419568",
+          "query_used": null,
+          "raw_snippet": null
+        },
+        {
+          "field": "weakness",
+          "value": [
+            "给付首次重大疾病保险金后，其他相关保险责任终止",
+            "同一种轻症或中症疾病仅赔付一次",
+            "不同保险责任同时触发时仅赔付金额最高的一项"
+          ],
+          "source_url": "",
+          "source_type": "llm_inference",
+          "confidence": 0.82,
+          "last_updated": "2027-01-02T20:56:50.419566",
+          "query_used": null,
+          "raw_snippet": null
         }
       ],
       "key_benefits_confidence": 0.82,
@@ -119525,7 +120363,21 @@
       "coverage_amount": "中宏人寿疾病保险 057 号\n\n请扫描以查询验证条款\n\n# 中宏健康双星守护版重大疾病保险条款阅读指引\n\n## 本阅读指引旨在帮助您（投保人）理解《中宏健康双星守护版重大疾病保险》的合同条款，本合同的具体内容 以条款约定为准。\n\nu 您拥有的重要权益：\n\nØ 犹豫期（签收本合同当日起的15日）内您可以按本合同的约定要求解除本合同................ 1.3\nØ 我们提供的保障会在保险责任条款中列明................................................ 2.3\nØ 犹豫期满后您也有解除本合同的权利.................................................... 4.1\n\nu 您应当特别注意的事项：\n\nØ 在某些情况下，我们不承担保险责任，请您注意............... 详见条款正文背景突出显示的内容\nØ 您应当如何交纳保险费................................................................ 3.1 [...] \n# 中宏健康双星守护版重大疾病保险条款\n## 第一部分 您与我们（中宏人寿保险有限公司）订立的保险合同\n|1.1|保险合同的构成|保险合同由基本保险合同（以下简称“本合同”）及附加保险合同（若 有）构成，其组成文件如下： 1、（电子）保险单或其他保险凭证； 2、（电子）条款； 3、与保险合同有关的（电子）投保文件、合法有效的声明、批注、 附贴批单及其他书面协议。|\n|---|---|---|\n|1.2|保险合同的成立与生效|您提出保险申请且经我们同意承保，本合同成立。本合同成立日期 在保险单上载明。 您按照约定交纳首期保险费后，我们签发本合同作为同意承保的标 志，签发日期即本合同的成立日期。除您与我们另行约定外，本合 同签发后即生效，本合同生效日期在保险单上载明。 保险合同周年日 <sup>1</sup>、 保单年度 <sup>2</sup>、交 费期满日及保险合同期满日均以保 险单上注明的保险合同生效日为计算标准。 除另有约定外，我们自本合同生效日 0 时开始承担保险责任。 1 保险合同周年日 ：指自保险合同生效日起的周年日期，如保险合同生效日为 2 月 29 日，则非闰年时保险合同周年日为 2 月 28 日。 2 保单年度 ：指从保险合同生效日或保单周年日 0 [...] \n## 第二部分 我们提供的保障\n6 专科医生： 专科医生应当同时满足以下四项资格条件： (1)具有有效的中华人民共和国《医师资格证书》； (2) 具有有效的中华人民共和国《医师执业证书》，并按期到相关部门登记注册； (3)具有有效的中华人民共和国主治医师或主治医师以上职称的《医师职称证书》； (4)在国家《医院分级管理标准》二级或二级以上医院的相应科室从事临床工作三年以上。 7 累计已交保险费： 按被保险人发生本合同约定的保险事故时的基本保险金额对应的期交保险费乘以已经过的交费期数 计算。 若保单按照本合同健康运动权益（仅适用于成年人保障计划 ） 的约定曾享受优享档费率的，则对应年度的保险 费按优享档费率计算。 8 意外伤害： 指遭受外来的、突发的、非本意的、非疾病的使身体受到伤害的客观事件。 猝死不属于意外伤害。|\n|---|---|---|",
       "coverage_amount_confidence": 0.82,
       "coverage_amount_source_type": "official",
-      "coverage_amount_last_updated": "2026-12-18T00:10:08.796451"
+      "coverage_amount_last_updated": "2027-01-02T20:56:50.419588",
+      "listing_time": "2024",
+      "listing_time_confidence": 0.82,
+      "listing_time_source_type": "llm_inference",
+      "listing_time_last_updated": "2027-01-02T20:56:50.419531",
+      "delisting_reason_confidence": 0.7,
+      "delisting_reason_source_type": "news",
+      "delisting_reason_last_updated": "2027-01-02T20:56:43.295729",
+      "competitive_edge_confidence": 0.82,
+      "competitive_edge_source_type": "llm_inference",
+      "tags_confidence": 0.82,
+      "tags_source_type": "llm_inference",
+      "weakness_confidence": 0.82,
+      "weakness_source_type": "llm_inference",
+      "weakness_last_updated": "2027-01-02T20:56:50.419566"
     },
     {
       "id": "ext-中宏-健康魔方2024重疾",
@@ -119615,9 +120467,8 @@
       "highlights": "保障120种重疾+60种轻症，含身故责任，大公司中宏人寿品牌服务有保障",
       "suitable_for": "25-50岁家庭经济支柱，基础健康保障规划",
       "weakness": [
-        "无明显缺点",
-        "大公司产品条款规范",
-        "服务稳定"
+        "同一种轻症或中症疾病仅给付一次",
+        "部分健康管理服务要求主险保额不低于20万元"
       ],
       "sales_tip": "适合作为家庭基础保障配置，向客户强调\"保障全面+大公司服务\"双重价值",
       "premium_reference": {
@@ -119636,17 +120487,23 @@
       "coverage_period_guaranteed_renewable": false,
       "validity_status": "在售新品",
       "tags": [
-        "健康险",
-        "疾病保险",
+        "重疾险",
         "终身保障",
-        "重疾险"
+        "高性价比",
+        "130种重疾",
+        "灵活可选责任",
+        "健康管理服务",
+        "附加医疗险"
       ],
       "competitive_edge": [
-        "保障120种重疾+60种轻症，含身故责任，大公司中宏人寿品牌服务有保障"
+        "130种重大疾病终身保障",
+        "重疾单次赔付，投保价格更亲民",
+        "可选责任灵活，可搭配附加医疗险",
+        "提供重疾康复、家庭医生及MDT会诊服务"
       ],
-      "tags_last_updated": "2026-11-30T16:03:45.441918+00:00",
+      "tags_last_updated": "2027-01-02T20:57:02.153399",
       "tags_verified_at": "2026-11-30T16:03:45.441918+00:00",
-      "competitive_edge_last_updated": "2026-11-30T16:03:45.441918+00:00",
+      "competitive_edge_last_updated": "2027-01-02T20:57:02.153388",
       "competitive_edge_verified_at": "2026-11-30T16:03:45.441918+00:00",
       "premium_type": "均衡保费",
       "popularity_score": 3,
@@ -119674,6 +120531,72 @@
           "last_updated": "2026-12-16T00:11:16.272848",
           "query_used": "\"中宏健康魔方2024重大疾病保险\" \"中宏人寿\" 条款 费率 site:www.manulife-sinochem.com",
           "raw_snippet": null
+        },
+        {
+          "field": "listing_time",
+          "value": "2024-04",
+          "source_url": "",
+          "source_type": "llm_inference",
+          "confidence": 0.88,
+          "last_updated": "2027-01-02T20:57:02.153321",
+          "query_used": null,
+          "raw_snippet": null
+        },
+        {
+          "field": "competitive_edge",
+          "value": [
+            "130种重大疾病终身保障",
+            "重疾单次赔付，投保价格更亲民",
+            "可选责任灵活，可搭配附加医疗险",
+            "提供重疾康复、家庭医生及MDT会诊服务"
+          ],
+          "source_url": "",
+          "source_type": "llm_inference",
+          "confidence": 0.88,
+          "last_updated": "2027-01-02T20:57:02.153365",
+          "query_used": null,
+          "raw_snippet": null
+        },
+        {
+          "field": "tags",
+          "value": [
+            "重疾险",
+            "终身保障",
+            "高性价比",
+            "130种重疾",
+            "灵活可选责任",
+            "健康管理服务",
+            "附加医疗险"
+          ],
+          "source_url": "",
+          "source_type": "llm_inference",
+          "confidence": 0.88,
+          "last_updated": "2027-01-02T20:57:02.153392",
+          "query_used": null,
+          "raw_snippet": null
+        },
+        {
+          "field": "weakness",
+          "value": [
+            "同一种轻症或中症疾病仅给付一次",
+            "部分健康管理服务要求主险保额不低于20万元"
+          ],
+          "source_url": "",
+          "source_type": "llm_inference",
+          "confidence": 0.88,
+          "last_updated": "2027-01-02T20:57:02.153390",
+          "query_used": null,
+          "raw_snippet": null
+        },
+        {
+          "field": "original_name",
+          "value": "中宏健康魔方II重大疾病保险",
+          "source_url": "",
+          "source_type": "llm_inference",
+          "confidence": 0.88,
+          "last_updated": "2027-01-02T20:57:02.153402",
+          "query_used": null,
+          "raw_snippet": null
         }
       ],
       "key_benefits_confidence": 0.82,
@@ -119682,7 +120605,25 @@
       "coverage_amount": "# 目 录\n中宏人寿疾病保险 007 号\n|第一部分|投保人与本公司订立的合同|\n|---|---|\n|第一条|附加保险合同的构成|\n|第二部分|本公司提供的保障|\n|第二条|保险责任|\n|第三条|责任免除|\n|第四条|合同成立与生效、保险责任的开始|\n|第五条|保险期间|\n|第三部分|如何缴纳保险费|\n|第六条|保险费率|\n|第四部分|如何申请保险金|\n|第七条|受益人的指定和变更|\n|第八条|保险事故通知与保险金申请|\n|第五部分|其他应当了解的重要事项|\n|第九条|现金价值权益|\n|第十条|投保人解除合同的处理|\n|第十一条|附加合同终止|\n|第十二条|重大疾病释义|\n|第十三条|额外疾病释义|\n|第十四条|术语释义|",
       "coverage_amount_confidence": 0.82,
       "coverage_amount_source_type": "official",
-      "coverage_amount_last_updated": "2026-12-16T00:11:16.272848"
+      "coverage_amount_last_updated": "2026-12-16T00:11:16.272848",
+      "listing_time": "2024-04",
+      "listing_time_confidence": 0.88,
+      "listing_time_source_type": "llm_inference",
+      "listing_time_last_updated": "2027-01-02T20:57:02.153362",
+      "delisting_reason_confidence": 0.7,
+      "delisting_reason_source_type": "news",
+      "delisting_reason_last_updated": "2027-01-02T20:56:57.762730",
+      "competitive_edge_confidence": 0.88,
+      "competitive_edge_source_type": "llm_inference",
+      "tags_confidence": 0.88,
+      "tags_source_type": "llm_inference",
+      "weakness_confidence": 0.88,
+      "weakness_source_type": "llm_inference",
+      "weakness_last_updated": "2027-01-02T20:57:02.153390",
+      "original_name": "中宏健康魔方II重大疾病保险",
+      "original_name_confidence": 0.88,
+      "original_name_source_type": "llm_inference",
+      "original_name_last_updated": "2027-01-02T20:57:02.153402"
     },
     {
       "id": "ext-大都会-幸福一生终身年金",
@@ -119719,18 +120660,12 @@
       "highlights": "分红型年金，浮动红利分享保险公司经营成果，收益上不封顶",
       "suitable_for": "35-55岁人群，10年缴年金稳健规划子女教育或养老",
       "weakness": [
-        "年金领取前退保现金价值可能低于已缴保费",
-        "流动性一般"
+        "分红不保证，部分年度红利可能为零",
+        "年交保费门槛较高",
+        "停售时间及停售原因未明确"
       ],
       "sales_tip": "向40-55岁客户主推养老规划，强调\"现在存钱，未来领钱\"的确定性现金流",
-      "premium_reference": {
-        "age_30_male_20y": 30000,
-        "age_30_female_20y": 27000,
-        "age_40_male_20y": 42000,
-        "age_40_female_20y": 38000,
-        "age_50_male_10y": null,
-        "note": "终身年金，活到老领到老"
-      },
+      "premium_reference": "年缴20000元",
       "min_coverage": null,
       "max_coverage": null,
       "coverage_period_duration_value": null,
@@ -119744,12 +120679,10 @@
         "年金险",
         "储蓄型"
       ],
-      "competitive_edge": [
-        "分红型年金，浮动红利分享保险公司经营成果，收益上不封顶"
-      ],
-      "tags_last_updated": "2026-11-30T16:03:45.441920+00:00",
+      "competitive_edge": "关注微信公众号\n\n获取最新保险测评\n\n添加客服微信，随时\n\n随地咨询保险问题\n\n深蓝保官方小程序\n\n收录4000+产品测评\n\n# 泰康幸福人生A款终身年金保险(分红型)怎么样？\n\n易立竞深蓝保测评推荐官\n\n泰康幸福人生A款终身年金保险(分红型)是一款兼具年金领取和分红功能的保险产品，适合有长期理财需求的人群。该产品提供终身年金领取，确保投保人在退休后能够获得稳定的现金流。同时，作为分红型保险，投保人还有机会分享保险公司的经营成果，获得额外的分红收益。\n\n这款产品的亮点在于其长期的保障和潜在的收益增长。年金部分能够为投保人提供稳定的收入来源，适合用于养老规划。分红部分则增加了产品的灵活性，投保人可以根据市场情况和保险公司的经营状况获得额外的收益。\n\n泰康幸福人生A款终身年金保险(分红型)在市场上具有一定的竞争力，尤其适合那些希望在退休后获得稳定收入并希望通过分红增加收益的人群。投保人可以根据自身的财务状况和理财目标，选择适合的缴费方式和领取方式。\n\n总的来说，泰康幸福人生A款终身年金保险(分红型)是一款值得考虑的长期理财工具，能够为投保人提供稳定的年金收入和潜在的分红收益。",
+      "tags_last_updated": "2027-01-02T20:57:14.685069",
       "tags_verified_at": "2026-11-30T16:03:45.441920+00:00",
-      "competitive_edge_last_updated": "2026-11-30T16:03:45.441920+00:00",
+      "competitive_edge_last_updated": "2027-01-02T20:57:14.685060",
       "competitive_edge_verified_at": "2026-11-30T16:03:45.441920+00:00",
       "premium_type": "均衡保费",
       "popularity_score": 3,
@@ -119777,6 +120710,112 @@
           "last_updated": "2026-12-16T00:11:24.099971",
           "query_used": "\"幸福一生终身年金保险（分红型）\" \"中美大都会人寿\" 条款 费率 site:www.metlife.com.cn",
           "raw_snippet": null
+        },
+        {
+          "field": "coverage_amount",
+          "value": "0周岁男性、年交20000元、缴费10年时基本保险金额为20000元",
+          "source_url": "",
+          "source_type": "llm_inference",
+          "confidence": 0.62,
+          "last_updated": "2027-01-02T20:57:14.685073",
+          "query_used": null,
+          "raw_snippet": null
+        },
+        {
+          "field": "listing_time",
+          "value": "2016-12",
+          "source_url": "",
+          "source_type": "llm_inference",
+          "confidence": 0.62,
+          "last_updated": "2027-01-02T20:57:14.684990",
+          "query_used": null,
+          "raw_snippet": null
+        },
+        {
+          "field": "competitive_edge",
+          "value": "关注微信公众号\n\n获取最新保险测评\n\n添加客服微信，随时\n\n随地咨询保险问题\n\n深蓝保官方小程序\n\n收录4000+产品测评\n\n# 泰康幸福人生A款终身年金保险(分红型)怎么样？\n\n易立竞深蓝保测评推荐官\n\n泰康幸福人生A款终身年金保险(分红型)是一款兼具年金领取和分红功能的保险产品，适合有长期理财需求的人群。该产品提供终身年金领取，确保投保人在退休后能够获得稳定的现金流。同时，作为分红型保险，投保人还有机会分享保险公司的经营成果，获得额外的分红收益。\n\n这款产品的亮点在于其长期的保障和潜在的收益增长。年金部分能够为投保人提供稳定的收入来源，适合用于养老规划。分红部分则增加了产品的灵活性，投保人可以根据市场情况和保险公司的经营状况获得额外的收益。\n\n泰康幸福人生A款终身年金保险(分红型)在市场上具有一定的竞争力，尤其适合那些希望在退休后获得稳定收入并希望通过分红增加收益的人群。投保人可以根据自身的财务状况和理财目标，选择适合的缴费方式和领取方式。\n\n总的来说，泰康幸福人生A款终身年金保险(分红型)是一款值得考虑的长期理财工具，能够为投保人提供稳定的年金收入和潜在的分红收益。",
+          "source_url": "https://shenlanbao.com/wenda/12-594256",
+          "source_type": "third_party",
+          "confidence": 0.7,
+          "last_updated": "2027-01-02T20:57:07.367266",
+          "query_used": "\"幸福一生终身年金保险（分红型）\" 怎么样 评测 对比",
+          "raw_snippet": ""
+        },
+        {
+          "field": "competitive_edge",
+          "value": "关注微信公众号\n\n获取最新保险测评\n\n添加客服微信，随时\n\n随地咨询保险问题\n\n深蓝保官方小程序\n\n收录4000+产品测评\n\n# 泰康幸福人生a款终身年金保险(分红型)怎么样\n\n易立竞深蓝保测评推荐官\n\n泰康幸福人生A款终身年金保险（分红型）是一款具有长期保障和收益的年金保险产品。它主要提供以下功能：\n\n1.终身保障：该产品为被保险人提供终身保障，确保在退休后能够持续获得年金收入，满足长期养老需求。\n\n2.分红收益：作为分红型保险，保单持有人有机会分享保险公司的经营成果，获得分红收益。分红金额根据保险公司的实际经营情况决定，可能带来额外的收益。\n\n3.灵活领取：年金领取方式灵活，可以根据个人需求选择一次性领取或分期领取，满足不同的财务规划需求。\n\n4.保障与收益结合：除了提供年金收益外，产品还包含一定的身故保障，为家庭提供额外的财务安全。\n\n泰康幸福人生A款终身年金保险（分红型）适合有长期养老规划需求的消费者，尤其是希望通过保险产品获得稳定年金收入并享受潜在分红收益的人群。具体选择时，可以根据个人财务状况、养老需求以及对分红收益的预期进行综合考虑。",
+          "source_url": "https://shenlanbao.com/wenda/12-622962",
+          "source_type": "third_party",
+          "confidence": 0.7,
+          "last_updated": "2027-01-02T20:57:07.367320",
+          "query_used": "\"幸福一生终身年金保险（分红型）\" 怎么样 评测 对比",
+          "raw_snippet": ""
+        },
+        {
+          "field": "competitive_edge",
+          "value": [
+            "保险期间终身",
+            "支持10年分期交费",
+            "基本保险金额随保障期间累积",
+            "分红型产品，具备潜在红利收益"
+          ],
+          "source_url": "",
+          "source_type": "llm_inference",
+          "confidence": 0.62,
+          "last_updated": "2027-01-02T20:57:14.685037",
+          "query_used": null,
+          "raw_snippet": null
+        },
+        {
+          "field": "tags",
+          "value": [
+            "终身年金险",
+            "分红型年金险",
+            "财富规划",
+            "养老规划",
+            "长期保障",
+            "分期交费"
+          ],
+          "source_url": "",
+          "source_type": "llm_inference",
+          "confidence": 0.62,
+          "last_updated": "2027-01-02T20:57:14.685063",
+          "query_used": null,
+          "raw_snippet": null
+        },
+        {
+          "field": "weakness",
+          "value": [
+            "分红不保证，部分年度红利可能为零",
+            "年交保费门槛较高",
+            "停售时间及停售原因未明确"
+          ],
+          "source_url": "",
+          "source_type": "llm_inference",
+          "confidence": 0.62,
+          "last_updated": "2027-01-02T20:57:14.685061",
+          "query_used": null,
+          "raw_snippet": null
+        },
+        {
+          "field": "premium_reference",
+          "value": "年缴20000元",
+          "source_url": "",
+          "source_type": "llm_inference",
+          "confidence": 0.62,
+          "last_updated": "2027-01-02T20:57:14.685070",
+          "query_used": null,
+          "raw_snippet": null
+        },
+        {
+          "field": "original_name",
+          "value": "太平幸福一生终身年金保险（分红型）",
+          "source_url": "",
+          "source_type": "llm_inference",
+          "confidence": 0.62,
+          "last_updated": "2027-01-02T20:57:14.685072",
+          "query_used": null,
+          "raw_snippet": null
         }
       ],
       "key_benefits_confidence": 0.82,
@@ -119785,7 +120824,27 @@
       "coverage_amount": "LA04-A 美满人生年金保险（分红型）条款 中美大都会人寿保险有限公司（以下简称“我们”） 阅 读 指 南 本阅读指南为帮助您理解本条款而设，对保险合同内容的解释以条款为准 您拥有的重要权利 您有权解除保险合同 您有权在签收保险合同后10 日内解除合同，并获取全额退还的保险费.........第十二条 您指定的受益人可以享受保险合同项下的保障利益..........................第二十条 您有权申请保险单贷款..................................................第二十五条 您应当特别注意的事项 在特定情况下，我们不承担保险责任，并作了显著标识，请您注意............第四、九、十二、 十三、十四、二十、二十三条 解除合同会给您造成一定的损失，请您慎重抉择............................第十二条 您应当按时交纳保险费..................................................第八条 [...] 第二十六条 减额交清 第二十七条 保险费的自动垫交 第二十八条 保单欠款的结清 第三部分 释义条款 第二十九条 释义 中美大都会人寿保险有限公司 中美大都会年金保险079 号 请扫描以查询验证条款 中美大都会人寿保险有限公司 LA04-A 第一部分 共同条款 第一条 保险合同的构成 1.1 本《美满人生年金保险（分红型）》合同（以下简称“本合同”）由保险单、现金价值表与减额交清保险基本保 额表、保险条款、投保单以及与本合同有关的其它投保文件、合法有效的声明、批注及其他书面协议构成。 第二条 保险合同成立与生效 2.1 投保人（以下简称“您”）提出保险申请、我们同意承保，本合同成立。我们将签发保险单作为保险凭证。 2.2 合同生效日期在保险单上载明。我们收到首期保险费后，自保险单上载明的保险单生效日（见释义）的24 时起承 担保险责任。保险单周年日（见释义）、保险单年度、保险单月份和保险费约定支付日均以保险单生效日计算。 如果当月无对应的同一日，则以该月最后一日为对应日。 第三条 受益人 3.1 您或被保险人可以指定一人或多人为身故保险金受益人。",
       "coverage_amount_confidence": 0.82,
       "coverage_amount_source_type": "official",
-      "coverage_amount_last_updated": "2026-12-16T00:11:24.099971"
+      "coverage_amount_last_updated": "2027-01-02T20:57:14.685080",
+      "listing_time_confidence": 0.7,
+      "listing_time_source_type": "news",
+      "listing_time_last_updated": "2027-01-02T20:57:14.685034",
+      "delisting_reason_confidence": 0.7,
+      "delisting_reason_source_type": "news",
+      "delisting_reason_last_updated": "2027-01-02T20:57:09.627935",
+      "competitive_edge_confidence": 0.7,
+      "competitive_edge_source_type": "third_party",
+      "tags_confidence": 0.7,
+      "tags_source_type": "third_party",
+      "weakness_confidence": 0.62,
+      "weakness_source_type": "llm_inference",
+      "weakness_last_updated": "2027-01-02T20:57:14.685061",
+      "premium_reference_confidence": 0.62,
+      "premium_reference_source_type": "llm_inference",
+      "premium_reference_last_updated": "2027-01-02T20:57:14.685070",
+      "original_name": "太平幸福一生终身年金保险（分红型）",
+      "original_name_confidence": 0.62,
+      "original_name_source_type": "llm_inference",
+      "original_name_last_updated": "2027-01-02T20:57:14.685072"
     },
     {
       "id": "ext-大都会-吉祥如意两全",
@@ -146358,7 +147417,7 @@
       "validity_status_last_updated": "2026-11-30T16:03:45.442584+00:00",
       "validity_status_verified_at": "2026-11-30T16:03:45.442584+00:00",
       "needs_human_review": true,
-      "validity_status_confidence": 0.026
+      "validity_status_confidence": 0.012
     },
     {
       "name": "星海慧选",
@@ -149116,7 +150175,7 @@
       "type": "意外险",
       "company": "平安人寿保险",
       "source": "discovery_channel",
-      "source_url": "https://post.smzdm.com/p/ae6n8p93",
+      "source_url": "https://xuexi.huize.com/study/detal-552335.html",
       "is_active": true,
       "id": "noid-fc3e1d8dc628",
       "validity_status": "信息缺失",
@@ -149421,7 +150480,7 @@
       "validity_status": "信息缺失",
       "validity_status_last_updated": "2026-11-30T16:03:45.442546+00:00",
       "validity_status_verified_at": "2026-11-30T16:03:45.442546+00:00",
-      "validity_status_confidence": 0.026
+      "validity_status_confidence": 0.012
     },
     {
       "name": "达尔文宝贝计划12号",
@@ -149449,7 +150508,7 @@
       "validity_status_verified_at": "2026-11-30T16:03:45.442547+00:00",
       "addedAt": "2026-11-06T17:33:11.230846+00:00",
       "needs_human_review": true,
-      "validity_status_confidence": 0.026
+      "validity_status_confidence": 0.012
     },
     {
       "name": "众民保",
@@ -149464,7 +150523,7 @@
       "validity_status_verified_at": "2026-11-30T16:03:45.442549+00:00",
       "addedAt": "2026-11-06T17:33:11.230856+00:00",
       "needs_human_review": true,
-      "validity_status_confidence": 0.026
+      "validity_status_confidence": 0.012
     },
     {
       "name": "君龙人寿-小青龙2号",
@@ -149486,7 +150545,7 @@
       "validity_status_verified_at": "2026-11-30T16:03:45.442550+00:00",
       "addedAt": "2026-11-06T17:33:11.230858+00:00",
       "needs_human_review": false,
-      "validity_status_confidence": 0.026
+      "validity_status_confidence": 0.012
     },
     {
       "name": "大黄蜂16号重疾险",
@@ -149506,7 +150565,7 @@
       "tags_verified_at": "2026-11-30T16:03:45.442551+00:00",
       "validity_status_last_updated": "2026-11-30T16:03:45.442551+00:00",
       "validity_status_verified_at": "2026-11-30T16:03:45.442551+00:00",
-      "validity_status_confidence": 0.026
+      "validity_status_confidence": 0.012
     },
     {
       "name": "中国平安小顽童8号少儿意外险",
@@ -149534,7 +150593,7 @@
       "validity_status_verified_at": "2026-11-30T16:03:45.442553+00:00",
       "addedAt": "2026-11-06T17:33:11.230867+00:00",
       "needs_human_review": false,
-      "validity_status_confidence": 0.026
+      "validity_status_confidence": 0.012
     },
     {
       "name": "养多多8号",
@@ -149555,7 +150614,7 @@
       "tags_verified_at": "2026-11-30T16:03:45.442554+00:00",
       "validity_status_last_updated": "2026-11-30T16:03:45.442554+00:00",
       "validity_status_verified_at": "2026-11-30T16:03:45.442554+00:00",
-      "validity_status_confidence": 0.026
+      "validity_status_confidence": 0.012
     },
     {
       "name": "安守护护理保险",
@@ -149578,7 +150637,7 @@
       "competitive_edge_verified_at": "2026-11-30T16:03:45.442555+00:00",
       "validity_status_last_updated": "2026-11-30T16:03:45.442555+00:00",
       "validity_status_verified_at": "2026-11-30T16:03:45.442555+00:00",
-      "validity_status_confidence": 0.026
+      "validity_status_confidence": 0.012
     },
     {
       "name": "达尔文宝贝计划15号",
@@ -149600,7 +150659,7 @@
       "validity_status_verified_at": "2026-11-30T16:03:45.442556+00:00",
       "addedAt": "2026-11-07T17:33:45.146972+00:00",
       "needs_human_review": true,
-      "validity_status_confidence": 0.026
+      "validity_status_confidence": 0.012
     },
     {
       "name": "大黄蜂12号",
@@ -149622,7 +150681,7 @@
       "validity_status_verified_at": "2026-11-30T16:03:45.442558+00:00",
       "addedAt": "2026-11-07T17:33:45.146982+00:00",
       "needs_human_review": true,
-      "validity_status_confidence": 0.026
+      "validity_status_confidence": 0.012
     },
     {
       "name": "金医保",
@@ -149635,7 +150694,7 @@
       "validity_status": "信息缺失",
       "validity_status_last_updated": "2026-11-30T16:03:45.442559+00:00",
       "validity_status_verified_at": "2026-11-30T16:03:45.442559+00:00",
-      "validity_status_confidence": 0.026
+      "validity_status_confidence": 0.012
     },
     {
       "name": "儿童高端医疗保险",
@@ -149650,7 +150709,7 @@
       "validity_status_verified_at": "2026-11-30T16:03:45.442560+00:00",
       "addedAt": "2026-11-08T17:33:32.666955+00:00",
       "needs_human_review": true,
-      "validity_status_confidence": 0.026
+      "validity_status_confidence": 0.012
     },
     {
       "name": "申根旅行险",
@@ -149665,7 +150724,7 @@
       "validity_status_verified_at": "2026-11-30T16:03:45.442561+00:00",
       "addedAt": "2026-11-08T17:33:32.666960+00:00",
       "needs_human_review": true,
-      "validity_status_confidence": 0.026
+      "validity_status_confidence": 0.012
     },
     {
       "name": "小青龙3号少儿重疾险",
@@ -149687,7 +150746,7 @@
       "validity_status_verified_at": "2026-11-30T16:03:45.442562+00:00",
       "addedAt": "2026-11-08T17:33:32.666966+00:00",
       "needs_human_review": true,
-      "validity_status_confidence": 0.026
+      "validity_status_confidence": 0.012
     },
     {
       "name": "尊享e生·百万医疗保险2026版",
@@ -149710,7 +150769,7 @@
       "competitive_edge_verified_at": "2026-11-30T16:03:45.442563+00:00",
       "validity_status_last_updated": "2026-11-30T16:03:45.442563+00:00",
       "validity_status_verified_at": "2026-11-30T16:03:45.442563+00:00",
-      "validity_status_confidence": 0.026
+      "validity_status_confidence": 0.012
     },
     {
       "name": "小神童6号少儿意外险",
@@ -149730,7 +150789,7 @@
       "tags_verified_at": "2026-11-30T16:03:45.442564+00:00",
       "validity_status_last_updated": "2026-11-30T16:03:45.442564+00:00",
       "validity_status_verified_at": "2026-11-30T16:03:45.442564+00:00",
-      "validity_status_confidence": 0.026
+      "validity_status_confidence": 0.012
     },
     {
       "name": "增多多9号",
@@ -149755,7 +150814,7 @@
       "validity_status_verified_at": "2026-11-30T16:03:45.442565+00:00",
       "addedAt": "2026-11-09T17:33:06.196734+00:00",
       "needs_human_review": true,
-      "validity_status_confidence": 0.026
+      "validity_status_confidence": 0.012
     },
     {
       "name": "小顽童8号少儿意外险",
@@ -149783,7 +150842,7 @@
       "validity_status_verified_at": "2026-11-30T16:03:45.442567+00:00",
       "addedAt": "2026-11-09T17:33:06.196741+00:00",
       "needs_human_review": true,
-      "validity_status_confidence": 0.026
+      "validity_status_confidence": 0.012
     },
     {
       "name": "金医保3号少儿中高端医疗险",
@@ -149808,7 +150867,7 @@
       "validity_status_verified_at": "2026-11-30T16:03:45.442568+00:00",
       "addedAt": "2026-11-10T17:32:40.158380+00:00",
       "needs_human_review": true,
-      "validity_status_confidence": 0.026
+      "validity_status_confidence": 0.012
     },
     {
       "name": "大黄蜂16号少儿重疾险",
@@ -149828,7 +150887,7 @@
       "tags_verified_at": "2026-11-30T16:03:45.442569+00:00",
       "validity_status_last_updated": "2026-11-30T16:03:45.442569+00:00",
       "validity_status_verified_at": "2026-11-30T16:03:45.442569+00:00",
-      "validity_status_confidence": 0.026
+      "validity_status_confidence": 0.012
     },
     {
       "name": "复星保德信大黄蜂16号",
@@ -149850,7 +150909,7 @@
       "validity_status_verified_at": "2026-11-30T16:03:45.442571+00:00",
       "addedAt": "2026-11-10T17:32:40.158387+00:00",
       "needs_human_review": false,
-      "validity_status_confidence": 0.026
+      "validity_status_confidence": 0.012
     },
     {
       "name": "小淘气1号",
@@ -149863,7 +150922,7 @@
       "validity_status": "信息缺失",
       "validity_status_last_updated": "2026-11-30T16:03:45.442572+00:00",
       "validity_status_verified_at": "2026-11-30T16:03:45.442572+00:00",
-      "validity_status_confidence": 0.026
+      "validity_status_confidence": 0.012
     },
     {
       "name": "漳州核电2号",
@@ -149885,7 +150944,7 @@
       "validity_status_verified_at": "2026-11-30T16:03:45.442573+00:00",
       "addedAt": "2026-11-10T17:32:40.158391+00:00",
       "needs_human_review": true,
-      "validity_status_confidence": 0.026
+      "validity_status_confidence": 0.012
     },
     {
       "name": "中国人保大护甲8号",
@@ -149911,7 +150970,7 @@
       "competitive_edge_verified_at": "2026-11-30T16:03:45.442574+00:00",
       "validity_status_last_updated": "2026-11-30T16:03:45.442574+00:00",
       "validity_status_verified_at": "2026-11-30T16:03:45.442574+00:00",
-      "validity_status_confidence": 0.026
+      "validity_status_confidence": 0.012
     },
     {
       "name": "中国人保大护甲6号",
@@ -149937,7 +150996,7 @@
       "competitive_edge_verified_at": "2026-11-30T16:03:45.442575+00:00",
       "validity_status_last_updated": "2026-11-30T16:03:45.442575+00:00",
       "validity_status_verified_at": "2026-11-30T16:03:45.442575+00:00",
-      "validity_status_confidence": 0.026
+      "validity_status_confidence": 0.012
     },
     {
       "name": "微医保",
@@ -149962,7 +151021,7 @@
       "validity_status_verified_at": "2026-11-30T16:03:45.442577+00:00",
       "addedAt": "2026-11-11T17:33:20.805324+00:00",
       "needs_human_review": true,
-      "validity_status_confidence": 0.026
+      "validity_status_confidence": 0.012
     },
     {
       "name": "长期护理保险",
@@ -149987,7 +151046,7 @@
       "validity_status_verified_at": "2026-11-30T16:03:45.442578+00:00",
       "addedAt": "2026-11-11T17:33:20.805333+00:00",
       "needs_human_review": true,
-      "validity_status_confidence": 0.026
+      "validity_status_confidence": 0.012
     },
     {
       "name": "中国人保意外保险",
@@ -150013,7 +151072,7 @@
       "competitive_edge_verified_at": "2026-11-30T16:03:45.442579+00:00",
       "validity_status_last_updated": "2026-11-30T16:03:45.442579+00:00",
       "validity_status_verified_at": "2026-11-30T16:03:45.442579+00:00",
-      "validity_status_confidence": 0.026
+      "validity_status_confidence": 0.012
     },
     {
       "name": "青云卫2号",
@@ -150028,7 +151087,7 @@
       "validity_status_verified_at": "2026-11-30T16:03:45.442581+00:00",
       "addedAt": "2026-11-12T17:32:54.092093+00:00",
       "needs_human_review": true,
-      "validity_status_confidence": 0.026
+      "validity_status_confidence": 0.012
     },
     {
       "name": "大黄蜂9号",
@@ -150043,7 +151102,7 @@
       "validity_status_verified_at": "2026-11-30T16:03:45.442582+00:00",
       "addedAt": "2026-11-12T17:32:54.092099+00:00",
       "needs_human_review": true,
-      "validity_status_confidence": 0.026
+      "validity_status_confidence": 0.012
     },
     {
       "name": "小淘气2号",
@@ -150058,7 +151117,7 @@
       "validity_status_verified_at": "2026-11-30T16:03:45.442583+00:00",
       "addedAt": "2026-11-12T17:32:54.092100+00:00",
       "needs_human_review": true,
-      "validity_status_confidence": 0.026
+      "validity_status_confidence": 0.012
     },
     {
       "name": "青云卫2号焕新版",
@@ -150080,7 +151139,7 @@
       "validity_status_verified_at": "2026-11-30T16:03:45.442585+00:00",
       "addedAt": "2026-11-13T17:33:34.330321+00:00",
       "needs_human_review": true,
-      "validity_status_confidence": 0.026
+      "validity_status_confidence": 0.012
     },
     {
       "name": "大黄蜂8号",
@@ -150102,7 +151161,7 @@
       "validity_status_verified_at": "2026-11-30T16:03:45.442586+00:00",
       "addedAt": "2026-11-13T17:33:34.330324+00:00",
       "needs_human_review": true,
-      "validity_status_confidence": 0.026
+      "validity_status_confidence": 0.012
     },
     {
       "name": "大黄蜂9号少儿重疾险",
@@ -150124,7 +151183,7 @@
       "validity_status_verified_at": "2026-11-30T16:03:45.442587+00:00",
       "addedAt": "2026-11-13T17:33:34.330325+00:00",
       "needs_human_review": true,
-      "validity_status_confidence": 0.026
+      "validity_status_confidence": 0.012
     },
     {
       "name": "微医保・百万医疗险",
@@ -150149,7 +151208,7 @@
       "validity_status_verified_at": "2026-11-30T16:03:45.442588+00:00",
       "addedAt": "2026-11-15T02:52:42.922419+00:00",
       "needs_human_review": true,
-      "validity_status_confidence": 0.026
+      "validity_status_confidence": 0.012
     },
     {
       "name": "人保百万医疗保险",
@@ -150174,7 +151233,7 @@
       "validity_status_verified_at": "2026-11-30T16:03:45.442590+00:00",
       "addedAt": "2026-11-15T02:52:42.922426+00:00",
       "needs_human_review": false,
-      "validity_status_confidence": 0.026
+      "validity_status_confidence": 0.012
     },
     {
       "name": "新华百万医疗险",
@@ -150199,7 +151258,7 @@
       "validity_status_verified_at": "2026-11-30T16:03:45.442591+00:00",
       "addedAt": "2026-11-15T02:52:42.922428+00:00",
       "needs_human_review": false,
-      "validity_status_confidence": 0.026
+      "validity_status_confidence": 0.012
     },
     {
       "name": "平安儿童意外险",
@@ -150227,7 +151286,7 @@
       "validity_status_verified_at": "2026-11-30T16:03:45.442592+00:00",
       "addedAt": "2026-11-15T02:52:42.922437+00:00",
       "needs_human_review": false,
-      "validity_status_confidence": 0.026
+      "validity_status_confidence": 0.012
     },
     {
       "name": "平安少儿意外险产品",
@@ -150255,7 +151314,7 @@
       "validity_status_verified_at": "2026-11-30T16:03:45.442594+00:00",
       "addedAt": "2026-11-15T02:52:42.922440+00:00",
       "needs_human_review": false,
-      "validity_status_confidence": 0.026
+      "validity_status_confidence": 0.012
     },
     {
       "name": "沪惠保",
@@ -150280,7 +151339,7 @@
       "validity_status_verified_at": "2026-11-30T16:03:45.442595+00:00",
       "addedAt": "2026-11-15T02:52:42.922443+00:00",
       "needs_human_review": true,
-      "validity_status_confidence": 0.026
+      "validity_status_confidence": 0.012
     },
     {
       "name": "达尔文超越版12号",
@@ -150300,7 +151359,7 @@
       "tags_verified_at": "2026-11-30T16:03:45.442596+00:00",
       "validity_status_last_updated": "2026-11-30T16:03:45.442596+00:00",
       "validity_status_verified_at": "2026-11-30T16:03:45.442596+00:00",
-      "validity_status_confidence": 0.026
+      "validity_status_confidence": 0.012
     },
     {
       "name": "小青龙8号D款",
@@ -150320,7 +151379,7 @@
       "tags_verified_at": "2026-11-30T16:03:45.442597+00:00",
       "validity_status_last_updated": "2026-11-30T16:03:45.442597+00:00",
       "validity_status_verified_at": "2026-11-30T16:03:45.442597+00:00",
-      "validity_status_confidence": 0.026
+      "validity_status_confidence": 0.012
     },
     {
       "name": "养多多7号青山版养老年金险",
@@ -150343,7 +151402,7 @@
       "validity_status_verified_at": "2026-11-30T16:03:45.442598+00:00",
       "addedAt": "2026-11-15T02:52:42.922452+00:00",
       "needs_human_review": true,
-      "validity_status_confidence": 0.026
+      "validity_status_confidence": 0.012
     },
     {
       "name": "养多多2号",
@@ -150364,7 +151423,7 @@
       "tags_verified_at": "2026-11-30T16:03:45.442600+00:00",
       "validity_status_last_updated": "2026-11-30T16:03:45.442600+00:00",
       "validity_status_verified_at": "2026-11-30T16:03:45.442600+00:00",
-      "validity_status_confidence": 0.026
+      "validity_status_confidence": 0.012
     },
     {
       "name": "新华增多多10号",
@@ -150389,7 +151448,7 @@
       "validity_status_verified_at": "2026-11-30T16:03:45.442601+00:00",
       "addedAt": "2026-11-15T17:33:06.118761+00:00",
       "needs_human_review": true,
-      "validity_status_confidence": 0.026
+      "validity_status_confidence": 0.012
     },
     {
       "name": "新蓝医保",
@@ -150414,7 +151473,7 @@
       "validity_status_verified_at": "2026-11-30T16:03:45.442602+00:00",
       "addedAt": "2026-11-15T17:33:06.118771+00:00",
       "needs_human_review": true,
-      "validity_status_confidence": 0.026
+      "validity_status_confidence": 0.012
     },
     {
       "name": "中国人保大护甲8号高龄版",
@@ -150440,7 +151499,7 @@
       "competitive_edge_verified_at": "2026-11-30T16:03:45.442603+00:00",
       "validity_status_last_updated": "2026-11-30T16:03:45.442603+00:00",
       "validity_status_verified_at": "2026-11-30T16:03:45.442603+00:00",
-      "validity_status_confidence": 0.026
+      "validity_status_confidence": 0.012
     },
     {
       "name": "升级好医保",
@@ -150463,7 +151522,7 @@
       "competitive_edge_verified_at": "2026-11-30T16:03:45.442605+00:00",
       "validity_status_last_updated": "2026-11-30T16:03:45.442605+00:00",
       "validity_status_verified_at": "2026-11-30T16:03:45.442605+00:00",
-      "validity_status_confidence": 0.026
+      "validity_status_confidence": 0.012
     },
     {
       "name": "大都会人寿安享健康保险产品计划",
@@ -150483,7 +151542,7 @@
       "tags_verified_at": "2026-11-30T16:03:45.442606+00:00",
       "validity_status_last_updated": "2026-11-30T16:03:45.442606+00:00",
       "validity_status_verified_at": "2026-11-30T16:03:45.442606+00:00",
-      "validity_status_confidence": 0.026
+      "validity_status_confidence": 0.012
     },
     {
       "name": "平安爱护女性特定疾病医疗保险",
@@ -150508,7 +151567,7 @@
       "validity_status_verified_at": "2026-11-30T16:03:45.442607+00:00",
       "addedAt": "2026-11-17T17:35:13.937015+00:00",
       "needs_human_review": false,
-      "validity_status_confidence": 0.026
+      "validity_status_confidence": 0.012
     },
     {
       "name": "长相安百万医疗",
@@ -150523,7 +151582,7 @@
       "validity_status_verified_at": "2026-11-30T16:03:45.442608+00:00",
       "addedAt": "2026-11-17T17:35:13.937020+00:00",
       "needs_human_review": true,
-      "validity_status_confidence": 0.026
+      "validity_status_confidence": 0.012
     },
     {
       "name": "养多多7号城心版",
@@ -150546,7 +151605,7 @@
       "validity_status_verified_at": "2026-11-30T16:03:45.442609+00:00",
       "addedAt": "2026-11-17T17:35:13.937025+00:00",
       "needs_human_review": true,
-      "validity_status_confidence": 0.026
+      "validity_status_confidence": 0.012
     },
     {
       "name": "利安人寿养多多7号青山版养老年金险",
@@ -150569,7 +151628,7 @@
       "validity_status_verified_at": "2026-11-30T16:03:45.442611+00:00",
       "addedAt": "2026-11-17T17:35:13.937026+00:00",
       "needs_human_review": false,
-      "validity_status_confidence": 0.026
+      "validity_status_confidence": 0.012
     },
     {
       "name": "孝心安8号",
@@ -150597,7 +151656,7 @@
       "validity_status_verified_at": "2026-11-30T16:03:45.442612+00:00",
       "addedAt": "2026-11-17T17:35:13.937031+00:00",
       "needs_human_review": true,
-      "validity_status_confidence": 0.026
+      "validity_status_confidence": 0.012
     },
     {
       "name": "海保福瑞未来2026养老年金险",
@@ -150620,7 +151679,7 @@
       "validity_status_verified_at": "2026-11-30T16:03:45.442613+00:00",
       "addedAt": "2026-11-21T00:15:45.317753+00:00",
       "needs_human_review": false,
-      "validity_status_confidence": 0.026
+      "validity_status_confidence": 0.012
     },
     {
       "name": "平安小神童7号少儿意外险",
@@ -150648,7 +151707,7 @@
       "validity_status_verified_at": "2026-11-30T16:03:45.442615+00:00",
       "addedAt": "2026-11-21T00:15:45.317764+00:00",
       "needs_human_review": false,
-      "validity_status_confidence": 0.026
+      "validity_status_confidence": 0.012
     },
     {
       "name": "百万医疗保险2026版",
@@ -150673,7 +151732,7 @@
       "validity_status_verified_at": "2026-11-30T16:03:45.442616+00:00",
       "addedAt": "2026-11-21T17:32:47.166370+00:00",
       "needs_human_review": true,
-      "validity_status_confidence": 0.026
+      "validity_status_confidence": 0.012
     },
     {
       "name": "性价比高的小淘气2号",
@@ -150688,7 +151747,7 @@
       "validity_status_verified_at": "2026-11-30T16:03:45.442617+00:00",
       "addedAt": "2026-11-21T17:32:47.166377+00:00",
       "needs_human_review": true,
-      "validity_status_confidence": 0.026
+      "validity_status_confidence": 0.012
     },
     {
       "name": "养多多7号养老年金险",
@@ -150711,7 +151770,7 @@
       "validity_status_verified_at": "2026-11-30T16:03:45.442618+00:00",
       "addedAt": "2026-11-21T17:32:47.166378+00:00",
       "needs_human_review": true,
-      "validity_status_confidence": 0.026
+      "validity_status_confidence": 0.012
     },
     {
       "name": "利安人寿养多多7号",
@@ -150726,7 +151785,7 @@
       "validity_status_verified_at": "2026-11-30T16:03:45.442620+00:00",
       "addedAt": "2026-11-23T17:33:43.688391+00:00",
       "needs_human_review": false,
-      "validity_status_confidence": 0.026
+      "validity_status_confidence": 0.012
     },
     {
       "name": "买长相安3号",
@@ -150751,7 +151810,7 @@
       "validity_status_verified_at": "2026-11-30T16:03:45.442621+00:00",
       "addedAt": "2026-11-24T17:33:24.006070+00:00",
       "needs_human_review": true,
-      "validity_status_confidence": 0.026
+      "validity_status_confidence": 0.012
     },
     {
       "name": "小顽童5号",
@@ -150779,7 +151838,7 @@
       "validity_status_verified_at": "2026-11-30T16:03:45.442622+00:00",
       "addedAt": "2026-11-26T17:33:10.181168+00:00",
       "needs_human_review": true,
-      "validity_status_confidence": 0.026
+      "validity_status_confidence": 0.012
     },
     {
       "name": "养多多8号城心版",
@@ -150802,7 +151861,7 @@
       "validity_status_verified_at": "2026-11-30T16:03:45.442623+00:00",
       "addedAt": "2026-11-27T16:03:10.960581+00:00",
       "needs_human_review": true,
-      "validity_status_confidence": 0.026
+      "validity_status_confidence": 0.012
     },
     {
       "name": "i她A款女性特定疾病保险",
@@ -150826,7 +151885,7 @@
       "validity_status_last_updated": "2026-11-30T16:03:45.442625+00:00",
       "validity_status_verified_at": "2026-11-30T16:03:45.442625+00:00",
       "needs_human_review": true,
-      "validity_status_confidence": 0.026
+      "validity_status_confidence": 0.012
     },
     {
       "name": "平安钟爱一生养老年金保险",
@@ -150854,7 +151913,7 @@
       "validity_status_last_updated": "2026-11-30T16:03:45.442626+00:00",
       "validity_status_verified_at": "2026-11-30T16:03:45.442626+00:00",
       "needs_human_review": true,
-      "validity_status_confidence": 0.026
+      "validity_status_confidence": 0.012
     },
     {
       "name": "恒大万年禧两全险",
@@ -150868,7 +151927,7 @@
       "validity_status_last_updated": "2026-11-30T16:03:45.442627+00:00",
       "validity_status_verified_at": "2026-11-30T16:03:45.442627+00:00",
       "needs_human_review": true,
-      "validity_status_confidence": 0.026
+      "validity_status_confidence": 0.012
     },
     {
       "name": "微医保少儿长期重疾险",
@@ -150895,7 +151954,7 @@
       "validity_status_last_updated": "2026-11-30T16:03:45.442628+00:00",
       "validity_status_verified_at": "2026-11-30T16:03:45.442628+00:00",
       "needs_human_review": true,
-      "validity_status_confidence": 0.026
+      "validity_status_confidence": 0.012
     },
     {
       "name": "长相安3号免健告医疗险",
@@ -150919,7 +151978,7 @@
       "validity_status_last_updated": "2026-11-30T16:03:45.442630+00:00",
       "validity_status_verified_at": "2026-11-30T16:03:45.442630+00:00",
       "needs_human_review": true,
-      "validity_status_confidence": 0.026
+      "validity_status_confidence": 0.012
     },
     {
       "name": "爱我宝贝少儿重大疾病保险",
@@ -150941,7 +152000,7 @@
       "tags_verified_at": "2026-12-01T16:03:28.419544+00:00",
       "validity_status_last_updated": "2026-12-01T16:03:28.419544+00:00",
       "validity_status_verified_at": "2026-12-01T16:03:28.419544+00:00",
-      "validity_status_confidence": 0.117
+      "validity_status_confidence": 0.057
     },
     {
       "name": "大黄蜂16号全能版",
@@ -150963,7 +152022,7 @@
       "tags_verified_at": "2026-12-01T16:03:28.419545+00:00",
       "validity_status_last_updated": "2026-12-01T16:03:28.419545+00:00",
       "validity_status_verified_at": "2026-12-01T16:03:28.419545+00:00",
-      "validity_status_confidence": 0.117
+      "validity_status_confidence": 0.057
     },
     {
       "name": "大黄蜂16号旗舰版",
@@ -150985,7 +152044,7 @@
       "tags_verified_at": "2026-12-01T16:03:28.419546+00:00",
       "validity_status_last_updated": "2026-12-01T16:03:28.419546+00:00",
       "validity_status_verified_at": "2026-12-01T16:03:28.419546+00:00",
-      "validity_status_confidence": 0.117
+      "validity_status_confidence": 0.057
     },
     {
       "name": "小青龙8号A款",
@@ -151007,7 +152066,7 @@
       "tags_verified_at": "2026-12-01T16:03:28.419547+00:00",
       "validity_status_last_updated": "2026-12-01T16:03:28.419547+00:00",
       "validity_status_verified_at": "2026-12-01T16:03:28.419547+00:00",
-      "validity_status_confidence": 0.117
+      "validity_status_confidence": 0.057
     },
     {
       "name": "人保大护甲系列意外险",
@@ -151177,7 +152236,7 @@
         "synced_at": "2026-12-01T16:16:08.249652+00:00"
       },
       "delisting_reason_verified_at": "2026-12-10T16:02:54.982098+00:00",
-      "validity_status_confidence": 0.026
+      "validity_status_confidence": 0.012
     },
     {
       "name": "微保年年裕年金险",
